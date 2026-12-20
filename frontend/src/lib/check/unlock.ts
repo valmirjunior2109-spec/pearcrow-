@@ -14,8 +14,8 @@ import type { CheckReport } from "./types";
  * e o Adaptive Pricing do Stripe mostra o valor na moeda local de quem paga (euro, libra etc.) quando dá.
  */
 export const REPORT_UNLOCK_PRICES = {
-  en: { amount: 900, currency: "usd", label: "US$ 9" },
-  pt: { amount: 4900, currency: "brl", label: "R$ 49" },
+  en: { amount: 2900, currency: "usd", label: "US$ 29" },
+  pt: { amount: 14900, currency: "brl", label: "R$ 149" },
 } as const satisfies Record<Locale, { amount: number; currency: string; label: string }>;
 
 export const reportUnlockPrice = (locale: Locale) => REPORT_UNLOCK_PRICES[locale];

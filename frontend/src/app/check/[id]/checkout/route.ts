@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/site";
 export const runtime = "nodejs";
 
 /**
- * GET /check/<id>/checkout → 303 para o Stripe Checkout do relatório completo desse teste (US$ 9, ou R$ 49 com ?l=pt;
+ * GET /check/<id>/checkout → 303 para o Stripe Checkout do relatório completo desse teste (US$ 29, ou R$ 149 com ?l=pt;
  * o mesmo do botão do relatório). Um link fixo para mandar por e-mail ou DM: quem clica cai direto no pagamento.
  * utm_* seguem para o metadata do Checkout. Relatório já liberado, teste ainda rodando ou falha do Checkout: manda
  * para o próprio relatório, onde o botão tenta de novo.
