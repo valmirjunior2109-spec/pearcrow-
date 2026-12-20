@@ -248,10 +248,15 @@ Revenue so far: zero. Questions for people who've been here:
 1. Did a one-time option help you convert to monthly, or just cannibalize it?
 2. Would you charge more for the one-time report?
 
-Link if you want to see the flow yourself (free, no sign-up): https://pearcrow.com/?utm_source=reddit&utm_medium=community&utm_campaign=launch&utm_content=microsaas
+Not dropping a link so this stays a pricing discussion. If anyone wants to see the flow, ask and I'll share it in the comments.
 ```
 
-Antes de postar: confira se o r/microsaas tem tópico semanal de autopromoção. Se tiver, poste lá. O título não tem cifrão de propósito, para não cair no filtro como o r/SideProject.
+Se alguém pedir o link, responda com:
+```
+Sure, it's my product: https://pearcrow.com/?utm_source=reddit&utm_medium=comment&utm_campaign=launch&utm_content=microsaas (free check, no sign-up)
+```
+
+Sem link no corpo de propósito: é o formato com menos risco. Antes de postar: confira se o r/microsaas tem tópico semanal de autopromoção. Se tiver, poste lá. O título não tem cifrão de propósito, para não cair no filtro como o r/SideProject.
 
 ---
 
