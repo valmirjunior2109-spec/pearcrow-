@@ -187,7 +187,7 @@ export async function openPullRequest(token: string, repo: string, input: { head
   }
 }
 
-export type ChecksVerdict = "pending" | "passed" | "failed";
+export type ChecksVerdict = "pending" | "passed" | "failed" | "none";
 
 /** O resultado dos checks do commit (check runs + commit statuses). Sem nenhum check configurado: passed. */
 export async function checksVerdict(token: string, repo: string, sha: string): Promise<ChecksVerdict> {
@@ -195,6 +195,8 @@ export async function checksVerdict(token: string, repo: string, sha: string): P
     gh<{ check_runs: { status: string; conclusion: string | null }[] }>(`/repos/${repo}/commits/${sha}/check-runs?per_page=100`, token),
     gh<{ state: string; statuses: unknown[] }>(`/repos/${repo}/commits/${sha}/status`, token),
   ]);
+  // nenhum check nem status: o repositório não tem CI (ou ainda não registrou), e "passou" não vale como aprovação
+  if (!runs.check_runs.length && !status.statuses.length) return "none";
   const bad = ["failure", "cancelled", "timed_out", "action_required", "startup_failure"];
   if (runs.check_runs.some((r) => r.status === "completed" && r.conclusion && bad.includes(r.conclusion))) return "failed";
   if (status.statuses.length && (status.state === "failure" || status.state === "error")) return "failed";
