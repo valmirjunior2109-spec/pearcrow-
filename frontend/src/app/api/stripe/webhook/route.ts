@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 /**
  * O webhook do Stripe da Pearcrow (um endpoint, com o próprio segredo). Separado pelo metadata:
- * - relatório completo do /check (pagamento único de US$ 9): checkout.session.completed → app_checks.unlocked_at
+ * - relatório completo do /check (pagamento único de US$ 29): checkout.session.completed → app_checks.unlocked_at
  *   (lib/server/unlock.ts);
  * - Founding Customers (assinatura): checkout.session.completed, customer.subscription.created/updated/deleted,
  *   invoice.paid e invoice.payment_failed → public.founding_subscriptions (lib/server/founding.ts);

@@ -96,7 +96,7 @@ Quick timeline, because the path matters more than the product right now:
 
 What it does now: you paste the URL of an app built with Lovable, Bolt, Cursor or Claude Code. It opens the app in a real browser, visits the public pages and lists what's broken, with the failing request, a screenshot and a prompt for your agent.
 
-Pricing: free check, $9 one-time for the full report, $19/month for a daily check. On that plan it can also open a pull request with the fix on your GitHub.
+Pricing: free check, $29 one-time for the full report, $19/month for a daily check. On that plan it can also open a pull request with the fix on your GitHub.
 
 Revenue so far: $0. That's why I'm here.
 

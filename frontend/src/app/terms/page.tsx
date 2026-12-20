@@ -29,7 +29,7 @@ export default function TermsPage() {
       <h2 id="full-report">Full report (one-time purchase)</h2>
       <p>
         The free app check shows a summary of what it found. When it finds more than one problem, the details of the others (evidence, steps to reproduce, the prompt for your coding agent and the list of
-        pages opened) are part of the full report, a one-time purchase of US$ 9 per check (R$ 49 on the Portuguese site), paid through Stripe. The full report covers that check and the re-checks you run from it to confirm your fixes. It has the same
+        pages opened) are part of the full report, a one-time purchase of US$ 29 per check (R$ 149 on the Portuguese site), paid through Stripe. The full report covers that check and the re-checks you run from it to confirm your fixes. It has the same
         limits as the free app check, and is not a subscription. Your payment is refundable on request within {FOUNDING_TERMS.refundDays} days. A Pearcrow Monitor subscription started from a report also unlocks that
         report.
       </p>

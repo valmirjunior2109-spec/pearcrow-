@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import type { FunnelExtras, FunnelRow } from "@/app/api/admin/funnel/route";
 
 /**
- * O funil da validação, por canal: visitantes → testes → relatórios com problema → viram a oferta → pagaram US$ 9.
+ * O funil da validação, por canal: visitantes → testes → relatórios com problema → viram a oferta → pagaram US$ 29.
  * A meta do teste de 21 dias: ~200 relatórios com problema; 4 pagamentos ou mais valida o relatório pago.
  */
 

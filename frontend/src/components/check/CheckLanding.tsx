@@ -64,7 +64,7 @@ const en = {
     },
     {
       q: "What's free, and what's paid?",
-      a: "The check is free and shows the result right away: how many problems, what kind, and the most serious one in full. The full report, with every problem, the evidence, steps to reproduce, the prompt for your coding agent and re-checks after your fixes, is US$ 9, one-time, unlocked right on the report. If the check finds at most one problem, the report is free in full.",
+      a: "The check is free and shows the result right away: how many problems, what kind, and the most serious one in full. The full report, with every problem, the evidence, steps to reproduce, the prompt for your coding agent and re-checks after your fixes, is US$ 29, one-time, unlocked right on the report. If the check finds at most one problem, the report is free in full.",
     },
     {
       q: "Will it change anything in my app?",
@@ -141,7 +141,7 @@ const pt: CheckCopy = {
     },
     {
       q: "O que é grátis e o que é pago?",
-      a: "O teste é grátis e mostra o resultado na hora: quantos problemas, de que tipo e o mais grave inteiro. O relatório completo, com todos os problemas, a evidência, os passos para reproduzir, o prompt para o seu agente de IA e o reteste depois das correções, custa R$ 49, pagamento único, e desbloqueia no próprio relatório. Se o teste achar no máximo um problema, o relatório sai inteiro de graça.",
+      a: "O teste é grátis e mostra o resultado na hora: quantos problemas, de que tipo e o mais grave inteiro. O relatório completo, com todos os problemas, a evidência, os passos para reproduzir, o prompt para o seu agente de IA e o reteste depois das correções, custa R$ 149, pagamento único, e desbloqueia no próprio relatório. Se o teste achar no máximo um problema, o relatório sai inteiro de graça.",
     },
     {
       q: "Ele muda alguma coisa no meu app?",

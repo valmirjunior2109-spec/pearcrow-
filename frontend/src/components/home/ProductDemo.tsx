@@ -20,7 +20,7 @@ const COPY = {
     title: "What Pearcrow does, start to finish.",
     sub: "Steps 1 and 2 are a real run on our demo app, which has bugs on purpose: try it free right now. Step 3 shows the GitHub fix of the US$ 19/month plan with an example repository.",
     tabs: ["1. Free check", "2. The report", "3. Fix on GitHub"],
-    tags: ["Free", "Free summary · full report US$ 9", "US$ 19/month"],
+    tags: ["Free", "Free summary · full report US$ 29", "US$ 19/month"],
     check: {
       steps: ["Opening the app in Chromium", "Desktop and phone-sized screens", "Visiting key pages, following internal links", "Recording crashes and failed requests"],
       found: "4 problems found in 41 s",
@@ -50,7 +50,7 @@ const COPY = {
     title: "O que a Pearcrow faz, do começo ao fim.",
     sub: "Os passos 1 e 2 são uma execução real no nosso app de demonstração, que tem bugs de propósito: teste agora, de graça. O passo 3 mostra a correção no GitHub do plano de US$ 19/mês com um repositório de exemplo.",
     tabs: ["1. Teste grátis", "2. O relatório", "3. Correção no GitHub"],
-    tags: ["Grátis", "Resumo grátis · completo R$ 49", "US$ 19/mês"],
+    tags: ["Grátis", "Resumo grátis · completo R$ 149", "US$ 19/mês"],
     check: {
       steps: ["Abrindo o app no Chromium", "Tela de computador e de celular", "Visitando as páginas principais e os links internos", "Registrando erros e requisições com falha"],
       found: "4 problemas encontrados em 41 s",

@@ -13,7 +13,7 @@ import { apiError, type Locale } from "@/lib/i18n";
 
 /**
  * O relatório trancado: a lista do que ficou escondido (só tipo e gravidade) e o botão que abre o Stripe Checkout
- * do relatório completo (US$ 9, ou R$ 49 em português; pagamento único). Na volta, o relatório confere o pagamento e abre inteiro.
+ * do relatório completo (US$ 29, ou R$ 149 em português; pagamento único). Na volta, o relatório confere o pagamento e abre inteiro.
  */
 
 const R = FOUNDING_TERMS.refundDays;

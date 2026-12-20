@@ -49,7 +49,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
  *
  * Posicionamento (2026-12-17, docs/marca/posicionamento.md): a Pearcrow é a marca; o stillworks (open source) é a
  * porta para quem usa terminal e agente, o formulário do hero é a porta do Cloud. O que se vende é o relatório
- * completo (US$ 9) e o Pearcrow Monitor (US$ 19/mês, automático), em #pricing. As âncoras #how-it-works, #pricing, #faq e
+ * completo (US$ 29) e o Pearcrow Monitor (US$ 19/mês, automático), em #pricing. As âncoras #how-it-works, #pricing, #faq e
  * #early-access continuam existindo: o cabeçalho e links antigos (README do stillworks, guias, posts) apontam para elas.
  */
 
@@ -426,7 +426,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               </a>
               <p className="mt-3 text-sm text-muted">{t.plans.free.note}</p>
             </div>
-            {/* o relatório completo pago (US$ 9): desbloqueia no próprio relatório, depois do resumo grátis */}
+            {/* o relatório completo pago (US$ 29): desbloqueia no próprio relatório, depois do resumo grátis */}
             <div className="mt-6 border-t border-line pt-5">
               <p className="flex items-center gap-2 font-semibold">
                 <Lock aria-hidden="true" className="h-4 w-4 text-accent" />

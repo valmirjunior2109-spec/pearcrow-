@@ -33,7 +33,7 @@ const COPY = {
       { icon: Bot, title: "A prompt for your agent", text: "Paste it into Lovable, Cursor or Claude Code: every problem, the evidence and where to start." },
       { icon: Film, title: "A replay of the visit", text: "An animated GIF of every page we opened, with the one that broke marked in red." },
     ],
-    price: "The summary is free: how many problems, what kind, and the most serious one in full. The full report, with every problem, the agent prompt and the replay, is a one-time US$ 9.",
+    price: "The summary is free: how many problems, what kind, and the most serious one in full. The full report, with every problem, the agent prompt and the replay, is a one-time US$ 29.",
   },
   pt: {
     genericTitle: "Seu app feito com IA está quebrado agora?",
@@ -50,7 +50,7 @@ const COPY = {
       { icon: Bot, title: "Um prompt para o seu agente", text: "Cole no Lovable, no Cursor ou no Claude Code: todos os problemas, a evidência e por onde começar." },
       { icon: Film, title: "Um replay da visita", text: "Um GIF animado de cada página que abrimos, com a que quebrou marcada em vermelho." },
     ],
-    price: "O resumo é grátis: quantos problemas, de que tipo, e o mais grave por inteiro. O relatório completo, com todos os problemas, o prompt para o agente e o replay, custa R$ 49, pagamento único.",
+    price: "O resumo é grátis: quantos problemas, de que tipo, e o mais grave por inteiro. O relatório completo, com todos os problemas, o prompt para o agente e o replay, custa R$ 149, pagamento único.",
   },
 } satisfies Record<Locale, unknown>;
 

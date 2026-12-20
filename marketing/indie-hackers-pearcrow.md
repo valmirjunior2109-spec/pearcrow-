@@ -37,7 +37,7 @@ Pearcrow opens your app in a real browser (desktop and phone), visits every publ
 
 On our demo app with planted bugs it finds 4 problems in 41 seconds.
 
-**The free check shows the worst problems. $9 unlocks all of them**, each with:
+**The free check shows the worst problems. $29 unlocks all of them**, each with:
 - the exact request that failed and a screenshot
 - steps to reproduce
 - a ready prompt: paste it into Cursor or Claude Code and the agent fixes it without guessing
@@ -61,7 +61,7 @@ Builder here. Happy to run the check on your app myself and tell you what I see:
 
 Two things I'd love to know:
 1. How do you check what your agent shipped today? Clicking around by hand?
-2. Would you rather pay $9 once to see everything, or $19/month to have it watched?
+2. Would you rather pay $29 once to see everything, or $19/month to have it watched?
 ```
 
 ## 4. Respostas prontas
@@ -83,7 +83,7 @@ Not yet. Today it covers public pages only. Login and checkout are next, and I'd
 
 **"It found problems, now what?"**
 ```
-The free report shows the worst ones. The $9 report has all of them with the failing request, screenshot and a prompt for your agent. Paste the prompt into Cursor or Claude Code and it fixes it. Re-checks are included to confirm.
+The free report shows the worst ones. The $29 report has all of them with the failing request, screenshot and a prompt for your agent. Paste the prompt into Cursor or Claude Code and it fixes it. Re-checks are included to confirm.
 ```
 
 **"It found zero problems"**
@@ -101,7 +101,7 @@ Good news: you found that out before your users did. If you ship often, the $19/
 Troque `[APP]` e `[N]` pelo app da pessoa e pelo número de problemas.
 
 ```
-Hey, saw you ran the check on [APP]. It found [N] problems: the free report shows the worst ones. Want me to walk you through the fix for the top one? If you want the full list with prompts for your agent, it's $9 one-time from the report page.
+Hey, saw you ran the check on [APP]. It found [N] problems: the free report shows the worst ones. Want me to walk you through the fix for the top one? If you want the full list with prompts for your agent, it's $29 one-time from the report page.
 ```
 
 Para quem já decidiu assinar o Monitor, o link vai direto ao pagamento:
