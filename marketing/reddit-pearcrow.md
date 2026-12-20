@@ -2,7 +2,7 @@
 
 Substitui `waitlist-launch/reddit-posts.md` (da fase Publishub e da lista de espera). Os textos estão em inglês e prontos para colar, com o link de cada sub já montado; as instruções estão em português.
 
-A trajetória contada nos posts vem do histórico do repositório: análise de vídeo para criadores (setembro de 2026), scanner de acessibilidade para lojas Shopify (novembro, desligado no dia 22), Publishub para apps feitos com IA (dezembro), checagem 100% automática (17/12), troca de nome para Pearcrow e correção automática no GitHub (19/12). Nenhuma venda até 20/12/2026.
+A trajetória contada nos posts vem do histórico do repositório: análise de retenção de vídeos curtos para criadores (o primeiro produto; o README conta "Publishub has pivoted twice"), scanner de acessibilidade para lojas Shopify (novembro, desligado no dia 22), Publishub para apps feitos com IA (dezembro), checagem 100% automática (17/12), troca de nome para Pearcrow e correção automática no GitHub (19/12). Nenhuma venda até 20/12/2026.
 
 ## Regras (valem para todos os posts)
 
@@ -60,12 +60,12 @@ Thanks either way!
 
 **Title:**
 ```
-4 months, 3 pivots, $0 in sales. Here's the side project I finally think is right
+3 products, 2 pivots, $0 in sales. Here's the side project I finally think is right
 ```
 
 **Body:**
 ```
-In September I started a video analysis tool for creators. Nobody needed it badly enough. In November I built an accessibility scanner for Shopify stores and shut it down after a few weeks for the same reason.
+First I built a video retention tool for short-form creators. Nobody needed it badly enough. Then, in November, I built an accessibility scanner for Shopify stores and shut it down after a few weeks for the same reason.
 
 Then I noticed my own problem. I build with Cursor and Claude Code, and the agent always says "done". The build passes, I deploy, and something is broken in production: an env var that never made it to the host, a TypeError that leaves a blank screen, a link to a page the agent renamed. The agent never opened the app. Neither did I.
 
@@ -89,7 +89,7 @@ I renamed my product 2 days ago. Here's the whole path that got me here
 ```
 Quick timeline, because the path matters more than the product right now:
 
-- September: a video analysis tool for creators under the name Publishub. Nobody paid.
+- First: a video retention tool for short-form creators, already called Publishub. Nobody paid.
 - November: an accessibility scanner for Shopify stores. Shut down after a few weeks.
 - December: Publishub pivoted to checking apps built with AI agents. At first I did the checks by hand for early customers. On Dec 17 I made it fully automatic, because a service that depends on me doesn't scale.
 - Dec 19: renamed to Pearcrow. "Publishub" sounded like a content-publishing tool and I had to explain it every time. Pearcrow gives it a stronger identity and is easier to remember.
