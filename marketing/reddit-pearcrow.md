@@ -222,6 +222,39 @@ Free check: https://pearcrow.com/?utm_source=reddit&utm_medium=community&utm_cam
 
 ---
 
+## 9b. r/microsaas
+
+**Title:**
+```
+Pricing my micro SaaS before the first sale: one-time report or monthly plan?
+```
+
+**Body:**
+```
+Solo builder here. Third product this year, after a video retention tool for creators and an accessibility scanner for Shopify stores. Neither got paid users, so this time I'm thinking about pricing before I write more features.
+
+The product: Pearcrow. You paste the URL of an app built with Lovable, Bolt, Cursor or Claude Code. It opens the app in a real browser on desktop and phone, visits the public pages and lists what's broken: console errors, failing requests, 404s. Each problem comes with a screenshot, steps to reproduce and a prompt to paste into your coding agent.
+
+Current pricing:
+- Free check: how many problems it found, what kind, and the most serious one in full.
+- $9 one-time: the full report for that app.
+- $19/month: a daily check, alerts when something new breaks, and a pull request with the fix on your GitHub.
+
+My reasoning: the free check proves it works, $9 is an impulse buy for someone who just shipped, and the monthly plan is for people who deploy every week.
+
+What worries me: people who vibe-code often ship once and move on, so they may never need monitoring. And $9 might be too cheap to matter, or too cheap to be taken seriously.
+
+Revenue so far: zero. Questions for people who've been here:
+1. Did a one-time option help you convert to monthly, or just cannibalize it?
+2. Would you charge more for the one-time report?
+
+Link if you want to see the flow yourself (free, no sign-up): https://pearcrow.com/?utm_source=reddit&utm_medium=community&utm_campaign=launch&utm_content=microsaas
+```
+
+Antes de postar: confira se o r/microsaas tem tópico semanal de autopromoção. Se tiver, poste lá. O título não tem cifrão de propósito, para não cair no filtro como o r/SideProject.
+
+---
+
 ## 10. Respostas prontas
 
 **"Isso é propaganda"**
