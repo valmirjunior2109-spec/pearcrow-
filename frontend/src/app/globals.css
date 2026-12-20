@@ -35,13 +35,13 @@
   --success-green: #017a36;
 
   /* ---- papéis (tema claro, o padrão) ---- */
-  --bg: #fdf7e6;
+  --bg: #f7f4ea;
   --surface: #f6eed6;
   --card: #ffffff;
   --surface-strong: #ede2c3;
   --ink: #0e2a18;
   --muted: #4d5e52;
-  --line: #e6dbbe;
+  --line: #e9e2cc;
   --line-strong: #6b7a6f;
   --accent: #017a36;
   --accent-hover: #00632e;
@@ -64,7 +64,7 @@
   --hero-glow: 0.16;
   --grid-dot: rgba(14, 42, 24, 0.1);
   --grid-line: rgba(14, 42, 24, 0.06);
-  --header-bg: rgba(253, 247, 230, 0.9);
+  --header-bg: rgba(255, 255, 255, 0.88);
   --shadow-color: 140 50% 10%;
   --icon-blue: #017a36;
   --icon-orange: #c41104;
@@ -76,6 +76,10 @@
   --success-soft: #e3f2df;
   --warning: #8a5300;
   --warning-soft: #fdf0d5;
+  /* verde-pera claro dos botões principais (2026-12-20), sempre com tinta escura por cima: 9.6:1 */
+  --pear: #5be08f;
+  --pear-hover: #4bd07f;
+  --on-pear: #0e2a18;
   color-scheme: light;
 }
 
@@ -154,13 +158,13 @@
   display: none;
 }
 :root:not([data-theme="dark"]) .zone-hero {
-  --bg: #fdf7e6;
+  --bg: #f7f4ea;
   --surface: #f6eed6;
   --card: #ffffff;
   --surface-strong: #ede2c3;
   --ink: #0e2a18;
   --muted: #4d5e52;
-  --line: #e6dbbe;
+  --line: #e9e2cc;
   --line-strong: #6b7a6f;
   --accent: #017a36;
   --accent-hover: #00632e;
@@ -212,6 +216,16 @@
   -webkit-backdrop-filter: saturate(1.4) blur(10px);
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--line);
+}
+
+/* o menu flutuante em pílula (2026-12-20) */
+.nav-pill {
+  background: var(--header-bg);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  box-shadow: 0 1px 2px hsl(var(--shadow-color) / 0.05), 0 12px 32px -20px hsl(var(--shadow-color) / 0.25);
 }
 
 /* as etiquetas em pílula (acima do h1): verde com texto creme (5.1:1) e verde-claro com tinta (13:1) */

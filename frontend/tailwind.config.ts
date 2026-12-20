@@ -43,6 +43,10 @@ const config: Config = {
       pop: "var(--pop)",
       mint: "var(--mint)",
       spot: "var(--spot)",
+      // o verde-pera claro dos botões principais, com texto tinta (on-pear)
+      pear: "var(--pear)",
+      "pear-hover": "var(--pear-hover)",
+      "on-pear": "var(--on-pear)",
       critical: "var(--critical)",
       "critical-soft": "var(--critical-soft)",
       success: "var(--success)",

@@ -42,7 +42,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label="Dark mode"
       title={dark ? "Switch to light mode" : "Switch to dark mode"}
       className={cn(
-        "relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line-strong bg-card text-ink transition-colors hover:bg-surface",
+        "relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-card text-ink transition-colors hover:bg-surface",
         className,
       )}
     >
