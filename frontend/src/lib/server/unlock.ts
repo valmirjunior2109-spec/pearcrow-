@@ -39,7 +39,13 @@ export async function createUnlockCheckout(input: { checkId: string; appHost: st
     ],
     metadata,
     payment_intent_data: { metadata, description: `Pearcrow Check full report (${input.checkId})` },
-    locale: pt ? "pt-BR" : "auto",
+    ui_mode: "hosted_page",
+    billing_address_collection: "auto",
+    phone_number_collection: { enabled: false },
+    automatic_tax: { enabled: false },
+    allow_promotion_codes: false,
+    submit_type: "auto",
+    origin_context: "web",
     // em dólar, o Stripe converte para a moeda local de quem paga (quando a moeda é suportada); em reais não precisa
     adaptive_pricing: { enabled: !pt },
     custom_text: {

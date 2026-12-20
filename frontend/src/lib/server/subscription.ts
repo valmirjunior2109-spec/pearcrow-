@@ -56,7 +56,14 @@ export async function createSubscriptionCheckout(input: { email?: string; locale
     customer_email: input.email,
     metadata,
     subscription_data: { metadata, description: "Pearcrow Pro: AI fixes merged on your GitHub, plus a daily automated check of your app" },
-    locale: pt ? "pt-BR" : "auto",
+    ui_mode: "hosted_page",
+    billing_address_collection: "auto",
+    phone_number_collection: { enabled: false },
+    automatic_tax: { enabled: false },
+    allow_promotion_codes: false,
+    payment_method_collection: "always",
+    submit_type: "auto",
+    origin_context: "web",
     custom_text: {
       submit: {
         message: input.fixJobId
