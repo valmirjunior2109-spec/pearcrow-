@@ -53,7 +53,7 @@ const COPY = {
   },
 } satisfies Record<Locale, unknown>;
 
-const NAV_LINK = "inline-flex min-h-11 items-center rounded-md px-3 text-[14px] font-medium text-muted no-underline transition-colors hover:text-ink";
+const NAV_LINK = "inline-flex min-h-11 items-center rounded-full px-3 text-[14px] font-medium text-muted no-underline transition-colors hover:text-ink";
 
 function useLocale(): { locale: Locale; pathname: string } {
   const pathname = usePathname() || "/";
@@ -114,8 +114,8 @@ export function WaitlistHeader() {
   }, [locale]);
 
   return (
-    <header className="zone-yellow sticky top-0 z-40">
-      <div className="container-page flex min-h-16 items-center justify-between gap-2 sm:gap-3">
+    <header className="sticky top-0 z-40 px-2 pt-3 sm:px-4">
+      <div className="nav-pill mx-auto flex min-h-16 w-full max-w-[1216px] items-center justify-between gap-2 py-2 pl-3 pr-1.5 sm:gap-3 sm:pl-6 sm:pr-2">
         <Logo href={localePath(locale, "/")} label={t.logo} />
         <nav aria-label={t.main} className="hidden md:block">
           <ul className="flex items-center gap-1">
@@ -134,19 +134,23 @@ export function WaitlistHeader() {
             hrefLang={locale === "en" ? "pt-BR" : "en-US"}
             data-cta={locale === "en" ? "lang_pt" : "lang_en"}
             aria-label={t.switchLabel}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line px-2 text-[13px] font-semibold tracking-wide text-muted no-underline hover:border-line-strong hover:text-ink"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line px-3 text-[13px] font-semibold tracking-wide text-muted no-underline hover:border-line-strong hover:text-ink"
           >
             {t.switchShort}
           </Link>
           <ThemeToggle />
           {/* em telas bem estreitas (320 px) o texto longo não cabe ao lado da marca: vira a versão curta, com o mesmo nome acessível */}
-          <Link href={localePath(locale, "/check")} data-cta="nav_check_cta" aria-label={t.join} className={buttonClasses("primary", "md")}>
+          <Link href={localePath(locale, "/check")} data-cta="nav_check_cta" aria-label={t.join} className={buttonClasses("primary", "md", "max-sm:px-4")}>
             <span className="min-[420px]:hidden">{t.joinShort}</span>
             <span className="hidden min-[420px]:inline">{t.join}</span>
           </Link>
         </div>
       </div>
-      {locale === "en" && <PortugueseSuggestion pathname={pathname} />}
+      {locale === "en" && (
+        <div className="mx-auto mt-2 w-full max-w-[1216px] overflow-hidden rounded-2xl">
+          <PortugueseSuggestion pathname={pathname} />
+        </div>
+      )}
     </header>
   );
 }
