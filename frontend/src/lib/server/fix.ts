@@ -15,7 +15,7 @@ import { hasActiveSubscription } from "./subscription";
 /**
  * Pearcrow Fix: o pedido de correção de um relatório, do pagamento ao merge. Uma máquina de estados em fix_jobs:
  *   awaiting_payment → awaiting_github (pago) → choose_repo (GitHub App instalado) → running (agente trabalhando)
- *   → pr_open (branch com a correção, PR aberto) → merged (checks passaram e a Pearcrow fez o merge)
+ *   → pr_open (branch com a correção, PR aberto) → merged (checks passaram e a Pearcrow fez o merge; sem nenhum check, não há merge)
  * Saídas: no_changes (nada no código precisava mudar), checks_failed (o PR fica aberto para a pessoa ver), failed.
  * advanceFix() anda um passo; quem chama é a página /fix/<id> (enquanto aberta) e o agendamento diário.
  */
@@ -187,6 +187,8 @@ export class FixError extends Error {
 const RUN_TIMEOUT_MS = 3 * 60 * 60 * 1000;
 const TOKEN_REFRESH_MS = 40 * 60 * 1000;
 const CHECKS_TIMEOUT_MS = 6 * 60 * 60 * 1000;
+/** Sem nenhum check depois deste tempo, o repositório não tem CI: o PR fica aberto para a pessoa revisar, sem merge. */
+const NO_CHECKS_GRACE_MS = 10 * 60 * 1000;
 
 /** Anda um passo do pedido (agente → PR → checks → merge). Seguro para chamar várias vezes ao mesmo tempo. */
 export async function advanceFix(job: FixJob): Promise<FixJob> {
@@ -223,6 +225,10 @@ export async function advanceFix(job: FixJob): Promise<FixJob> {
     if (pr.state === "closed") return finish(job, "failed", { error: "The pull request was closed without merging." });
     const verdict = await checksVerdict(token, job.repo, pr.head.sha);
     if (verdict === "failed") return finish(job, "checks_failed", { error: "Your repository's checks failed on the fix, so Pearcrow didn't merge it. The pull request stays open for you to look at." });
+    if (verdict === "none") {
+      if (Date.now() - Date.parse(job.updated_at) < NO_CHECKS_GRACE_MS) return job;
+      return finish(job, "checks_failed", { error: "Your repository has no automated checks, so Pearcrow didn't merge the fix. The pull request is open for you to review and merge." });
+    }
     if (verdict === "pending" || pr.mergeable === null) {
       if (Date.now() - Date.parse(job.updated_at) > CHECKS_TIMEOUT_MS) return finish(job, "checks_failed", { error: "Your repository's checks didn't finish in time, so Pearcrow didn't merge. The pull request stays open." });
       return job;
@@ -264,7 +270,7 @@ function prBody(job: FixJob, summary?: string): string {
     "",
     "---",
     `Report: ${SITE_URL}/check/${job.check_id}`,
-    "Pearcrow merges this automatically when your repository's checks pass. To stop it, close the pull request.",
+    "Pearcrow merges this automatically when your repository's checks pass. If your repository has no automated checks, it stays open for you to review and merge. To stop it, close the pull request.",
   ].join("\n");
 }
 
