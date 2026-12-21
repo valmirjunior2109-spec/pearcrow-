@@ -10,7 +10,7 @@ import { fixSessionState, fixTaskPrompt, readFixResult, rotateFixToken, startFix
 import { branchExists, checksVerdict, getPull, installationToken, listRepos, mergePull, openPullRequest } from "./github";
 import { escapeHtml, ownerEmail, sendEmail } from "./notify";
 import { stripe } from "./stripe";
-import { hasActiveSubscription } from "./subscription";
+import { fixAccess, hasActiveSubscription } from "./subscription";
 
 /**
  * Pearcrow Fix: o pedido de correção de um relatório, do pagamento ao merge. Uma máquina de estados em fix_jobs:
@@ -146,6 +146,12 @@ export async function setInstallations(job: FixJob, login: string, installationI
 export async function startFix(job: FixJob, repoName: string): Promise<FixJob> {
   if (job.status !== "choose_repo") throw new FixError("This fix already started or isn't ready yet.", "BAD_STATE");
   if (!job.paid_at || !job.email || !(await hasActiveSubscription(job.email))) throw new FixError("An active Pearcrow subscription is required.", "PAYMENT_REQUIRED");
+  // correções liberam depois dos primeiros 30 dias pagos (e sem cancelamento agendado)
+  const access = await fixAccess(job.email);
+  if (!access.ok) {
+    const when = access.availableAt ? ` on ${access.availableAt.toISOString().slice(0, 10)}` : "";
+    throw new FixError(`AI fixes unlock after your first 30 days on the plan${when}. Your report and daily monitor already work.`, "FIX_NOT_YET");
+  }
   const repos = await listRepos(job.installation_ids);
   const repo = repos.find((r) => r.full_name.toLowerCase() === repoName.toLowerCase());
   if (!repo) throw new FixError("Pearcrow can't access that repository. Add it to the GitHub App installation first.", "REPO_NOT_ALLOWED");

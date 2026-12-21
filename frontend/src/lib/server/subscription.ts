@@ -5,6 +5,7 @@ import type { Utm } from "@/lib/waitlist";
 import { SITE_URL } from "@/lib/site";
 import { db } from "./db";
 import { foundingCustomersPriceId, stripe } from "./stripe";
+import { reportCreditCoupon, reportCreditFor } from "./report-credit";
 
 /**
  * A assinatura paga da Pearcrow: o Pearcrow Monitor, US$ 19/mês (dezembro de 2026). Tudo automático: o
@@ -37,6 +38,34 @@ export async function hasActiveSubscription(email: string): Promise<boolean> {
   return (data?.length ?? 0) > 0;
 }
 
+/** Os primeiros dias de plano antes das correções com IA liberarem (evita assinar, pegar o PR e cancelar). */
+export const FIX_UNLOCK_DAYS = 30;
+
+/**
+ * Quando as correções com IA liberam para esse e-mail: a assinatura viva mais antiga precisa ter FIX_UNLOCK_DAYS dias
+ * E a segunda cobrança paga (last_paid_at bem depois do começo), então assinar e cancelar no mesmo mês não libera.
+ * { ok: true } liberado; { ok: false, availableAt } ainda não (null = sem assinatura viva).
+ */
+export async function fixAccess(email: string): Promise<{ ok: boolean; availableAt: Date | null }> {
+  const { data, error } = await db()
+    .from("founding_subscriptions")
+    .select("status,created_at,last_paid_at,cancel_at_period_end")
+    .ilike("email", emailPattern(email))
+    .in("status", LIVE_STATUSES)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  const day = 86_400_000;
+  let soonest: Date | null = null;
+  for (const row of data ?? []) {
+    const start = new Date(row.created_at as string).getTime();
+    const unlock = start + FIX_UNLOCK_DAYS * day;
+    const paidAgain = row.last_paid_at ? new Date(row.last_paid_at as string).getTime() >= start + 25 * day : false;
+    if (row.status === "active" && Date.now() >= unlock && paidAgain && !row.cancel_at_period_end) return { ok: true, availableAt: null };
+    if (!soonest || unlock < soonest.getTime()) soonest = new Date(Math.max(unlock, Date.now()));
+  }
+  return { ok: false, availableAt: soonest };
+}
+
 /**
  * Abre o Stripe Checkout da assinatura. Com monitorId, o webhook liga esse monitor assim que o pagamento conclui
  * (o e-mail do Checkout fica travado no e-mail do monitor). Sem monitorId, a pessoa liga o monitor depois, pelo
@@ -49,7 +78,11 @@ export async function createSubscriptionCheckout(input: { email?: string; locale
   const pt = input.locale === "pt";
   const { amount, per } = formatFoundingPrice({ amount: price.unit_amount, currency: price.currency, interval: price.recurring.interval, intervalCount: price.recurring.interval_count }, input.locale);
 
-  const metadata: Stripe.MetadataParam = { product: FOUNDING_CUSTOMERS_PRODUCT, price_id: priceId, ...(input.monitorId ? { monitor_id: input.monitorId } : {}), ...(input.checkId ? { check_id: input.checkId } : {}), ...(input.fixJobId ? { fix_job_id: input.fixJobId } : {}), ...(input.utm ?? {}) };
+  // quem comprou o relatório completo há pouco leva o valor dele como crédito (lib/server/report-credit.ts)
+  const credit = input.checkId && price.currency === "usd" ? await reportCreditFor(input.checkId, price.unit_amount) : null;
+  const creditMeta: Record<string, string> = credit ? { report_credit_pi: credit.paymentIntentId, report_credit_balance: String(credit.balanceCents) } : {};
+  const creditNote = credit ? (pt ? " O valor do seu relatório entra como crédito: a primeira mensalidade sai de graça e o resto abate a próxima." : " Your report payment counts as credit: your first month is free and the rest comes off the next one.") : "";
+  const metadata: Stripe.MetadataParam = { product: FOUNDING_CUSTOMERS_PRODUCT, price_id: priceId, ...(input.monitorId ? { monitor_id: input.monitorId } : {}), ...(input.checkId ? { check_id: input.checkId } : {}), ...(input.fixJobId ? { fix_job_id: input.fixJobId } : {}), ...creditMeta, ...(input.utm ?? {}) };
   const session = await stripe().checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price: priceId, quantity: 1 }],
@@ -60,7 +93,8 @@ export async function createSubscriptionCheckout(input: { email?: string; locale
     billing_address_collection: "auto",
     phone_number_collection: { enabled: false },
     automatic_tax: { enabled: false },
-    allow_promotion_codes: false,
+    // o Stripe não aceita discounts junto com allow_promotion_codes
+    ...(credit ? { discounts: [{ coupon: await reportCreditCoupon(credit.couponCents) }] } : { allow_promotion_codes: false }),
     payment_method_collection: "always",
     submit_type: "auto",
     origin_context: "web",
@@ -68,11 +102,11 @@ export async function createSubscriptionCheckout(input: { email?: string; locale
       submit: {
         message: input.fixJobId
           ? pt
-            ? `Pearcrow Pro: ${amount}${per}. Depois do pagamento você conecta o GitHub e a Pearcrow corrige o código, abre o PR e faz o merge quando os checks passarem. Cancele quando quiser, sozinho, em pearcrow.com/billing.`
-            : `Pearcrow Pro: ${amount}${per}. After paying you connect GitHub and Pearcrow fixes the code, opens a pull request and merges it when your checks pass. Cancel anytime yourself at pearcrow.com/billing.`
+            ? `Pearcrow Pro: ${amount}${per}. Depois do pagamento você conecta o GitHub e a Pearcrow corrige o código, abre o PR e faz o merge quando os checks passarem (liberado depois dos seus primeiros 30 dias no plano).${creditNote} Cancele quando quiser, sozinho, em pearcrow.com/billing.`
+            : `Pearcrow Pro: ${amount}${per}. After paying you connect GitHub and Pearcrow fixes the code, opens a pull request and merges it when your checks pass (unlocked after your first 30 days on the plan).${creditNote} Cancel anytime yourself at pearcrow.com/billing.`
           : pt
-          ? `Pearcrow Monitor: ${amount}${per}. ${input.monitorId ? "O monitor liga assim que o pagamento concluir." : "Depois, ligue o monitor no relatório do teste grátis, com este e-mail."} Cancele quando quiser, sozinho, em pearcrow.com/billing.`
-          : `Pearcrow Monitor: ${amount}${per}. ${input.monitorId ? "Your monitor turns on as soon as the payment goes through." : "Then turn on the monitor from your free check's report, with this email."} Cancel anytime yourself at pearcrow.com/billing.`,
+          ? `Pearcrow Monitor: ${amount}${per}. ${input.monitorId ? "O monitor liga assim que o pagamento concluir." : "Depois, ligue o monitor no relatório do teste grátis, com este e-mail."}${creditNote} Cancele quando quiser, sozinho, em pearcrow.com/billing.`
+          : `Pearcrow Monitor: ${amount}${per}. ${input.monitorId ? "Your monitor turns on as soon as the payment goes through." : "Then turn on the monitor from your free check's report, with this email."}${creditNote} Cancel anytime yourself at pearcrow.com/billing.`,
       },
     },
     success_url: input.successUrl ?? `${SITE_URL}${PAYMENT_SUCCESS_PATH}?session_id={CHECKOUT_SESSION_ID}${pt ? "&l=pt" : ""}`,

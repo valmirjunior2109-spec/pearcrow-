@@ -20,7 +20,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     return json(await fixView(await startFix(job, repo)), 202);
   } catch (error) {
-    if (error instanceof FixError) return errorJson(error.message, error.code === "PAYMENT_REQUIRED" ? 402 : 409, error.code);
+    if (error instanceof FixError) return errorJson(error.message, error.code === "PAYMENT_REQUIRED" ? 402 : error.code === "FIX_NOT_YET" ? 403 : 409, error.code);
     console.error("fix start failed", id, error);
     return errorJson("We couldn't start the fix. Please try again.", 500, "FIX_ERROR");
   }
