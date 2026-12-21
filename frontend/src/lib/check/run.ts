@@ -3,6 +3,7 @@ import type { Locale } from "../i18n";
 import { CHECK_TEXT } from "./text";
 import { launchBrowser } from "./browser";
 import { explore, type Decide } from "./explore";
+import type { Credentials } from "./login";
 import { buildReplay, type ReplayFrame } from "./replay";
 import { isHydrationError, isNotFoundScreen } from "./page";
 import { SecurityCollector, type SecurityFindings } from "./security";
@@ -56,7 +57,7 @@ export interface CheckOptions {
    */
   probeFiles?: boolean;
   /** O agente que usa o app depois das verificações. Só quando quem pediu pode testar o app, como em probeFiles. */
-  explore?: { deadlineMs: number; decide?: Decide; onStep?: (steps: ActionStep[]) => void };
+  explore?: { deadlineMs: number; decide?: Decide; account?: Credentials; onStep?: (steps: ActionStep[]) => void };
 }
 
 export interface CheckRun {
@@ -154,7 +155,25 @@ export async function preparePage(browser: Browser, origin: string, { mobile = f
   await page.setViewport(mobile ? { width: PHONE_WIDTH, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { width: 1280, height: 800 });
   await page.setRequestInterception(true);
 
+  // uma página nova (não uma troca de tela por JavaScript) carregando: os pedidos dela são os de qualquer visita
+  let newDocument = false;
   if (guarded) {
+    // o que a página manda ao fechar não passa pela interceptação do navegador: é parado dentro da própria página
+    await page.evaluateOnNewDocument(`(() => {
+      navigator.sendBeacon = () => true;
+      const send = window.fetch;
+      window.fetch = function (input, init) {
+        const method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
+        const keep = (init && init.keepalive) || (input && input.keepalive);
+        if (keep && method !== "GET" && method !== "HEAD") return Promise.resolve(new Response(null, { status: 204 }));
+        return send.apply(this, arguments);
+      };
+    })()`);
+    page.on("framenavigated", (frame) => {
+      if (frame !== page.mainFrame() || !newDocument) return;
+      newDocument = false;
+      guard.active = false;
+    });
     // um alert() ou "tem certeza?" pararia a página: fecha sempre com "não"
     page.on("dialog", (dialog) => {
       log.dialogs += 1;
@@ -176,6 +195,7 @@ export async function preparePage(browser: Browser, origin: string, { mobile = f
         blocked.add(request);
         return void request.abort("blockedbyclient").catch(() => undefined);
       }
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) newDocument = true;
     }
     let host = "";
     try {
@@ -716,14 +736,16 @@ export function buildResult(input: BuildInput): CheckResult {
 
   if (input.explored) {
     const steps = input.actions?.steps ?? [];
+    const entered = input.actions?.login;
+    const note = entered ? ` ${T.login[entered]}` : "";
     const broken = steps.filter((step) => step.problem);
     const sure = broken.some((step) => step.confirmed);
     checks.push(
       !steps.length
-        ? { id: "actions", label: L.actions, verdict: "skip", detail: T.actionsSkip }
+        ? { id: "actions", label: L.actions, verdict: "skip", detail: T.actionsSkip + note }
         : broken.length
-          ? { id: "actions", label: L.actions, verdict: sure ? "fail" : "warn", detail: T.actionsFail(broken.length, steps.length, input.actions!.screens) }
-          : { id: "actions", label: L.actions, verdict: "pass", detail: T.actionsOk(steps.length, input.actions!.screens) },
+          ? { id: "actions", label: L.actions, verdict: sure ? "fail" : "warn", detail: T.actionsFail(broken.length, steps.length, input.actions!.screens) + note }
+          : { id: "actions", label: L.actions, verdict: "pass", detail: T.actionsOk(steps.length, input.actions!.screens) + note },
     );
   }
 

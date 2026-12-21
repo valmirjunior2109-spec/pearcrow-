@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import type { Credentials } from "@/lib/check/login";
 import { assertPublicHost, InvalidUrlError, normalizeAppUrl } from "@/lib/check/url";
 import { CHECK_LIMIT_PER_HOUR } from "@/lib/check/types";
 import { countRecentChecks, createCheck, overGlobalLimit, runQueuedCheck } from "@/lib/server/checks";
@@ -12,7 +13,14 @@ import { linkCheck, sendWelcome } from "@/lib/server/nurture";
 
 export const runtime = "nodejs";
 // o teste roda depois da resposta (after), dentro do mesmo limite da função
-export const maxDuration = 180;
+export const maxDuration = 300;
+
+function testAccount(raw: unknown): Credentials | undefined {
+  const { user, password } = (raw ?? {}) as { user?: unknown; password?: unknown };
+  if (typeof user !== "string" || typeof password !== "string") return undefined;
+  if (!user.trim() || !password || user.length > 254 || password.length > 200) return undefined;
+  return { user: user.trim(), password };
+}
 
 /**
  * POST { url, email?, utm?, referrer?, ref?, firstTouch?, conversionPath? } → { id, url, deleteToken, waitlist }.
@@ -32,6 +40,9 @@ export async function POST(request: Request) {
 
   try {
     const url = normalizeAppUrl(body.url);
+    // a conta de teste do app (opcional): passa daqui para o teste pela memória, sem banco e sem log
+    const account = body.allowed === true ? testAccount(body.login) : undefined;
+    if (account && url.protocol !== "https:") return errorJson("To test the area behind the login, use the https:// address of your app.", 400, "LOGIN_HTTPS");
     await assertPublicHost(url);
 
     const ipHash = hashIp(clientIp(request));
@@ -58,7 +69,7 @@ export async function POST(request: Request) {
     await addWaitlistContext(refCode, { firstTouch: cleanFirstTouch(request, body.firstTouch, ownHost), conversionPath: cleanConversionPath(body.conversionPath) });
 
     const { id, deleteToken } = await createCheck(url.href, ipHash, undefined, { utm: cleanUtm(body.utm), referrer: referrerHost(body.referrer, ownHost) });
-    after(() => runQueuedCheck(id, body.locale === "pt" ? "pt" : "en", { probeFiles: body.allowed === true, explore: body.allowed === true }));
+    after(() => runQueuedCheck(id, body.locale === "pt" ? "pt" : "en", { probeFiles: body.allowed === true, explore: body.allowed === true, account }));
     // com e-mail: liga o teste à inscrição (o e-mail sobre os problemas sai depois, pelo agendamento) e dá as boas-vindas
     if (refCode) {
       after(async () => {

@@ -52,7 +52,12 @@ export interface ActionStep {
   inert?: boolean;
 }
 
+/** ok = entrou; rejected = a conta não entrou; not_found = sem formulário que dê para usar; captcha = protegido. */
+export type LoginOutcome = "ok" | "rejected" | "not_found" | "captcha";
+
 export interface ExploreResult {
+  /** Só quando a pessoa informou uma conta de teste. */
+  login?: LoginOutcome;
   steps: ActionStep[];
   screens: number;
   /** A IA escolheu o caminho (false = a ordem padrão). */

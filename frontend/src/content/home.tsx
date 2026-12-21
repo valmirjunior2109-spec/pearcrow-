@@ -61,7 +61,7 @@ const en = {
     ],
   },
   hero: {
-    tag: "For apps built with Lovable, Bolt, v0, Cursor and Claude Code",
+    tag: "For apps built with Claude Code, Lovable, Base44, Bolt and Replit",
     h1: "Is your AI-built app broken or exposed? Find out now.",
     // o trecho do h1 que ganha o marca-texto amarelo
     h1Mark: "Find out now.",
@@ -260,7 +260,7 @@ const en = {
         text: "Paste the prompt from the full report into Claude Code, Cursor or Lovable. Or, on the US$ 19/month plan, connect GitHub: Pearcrow fixes the code, opens a pull request and merges it when your checks pass. Security fixes wait for your review.",
       },
     ],
-    today: "Covers the public part of your app, without sending or changing data. Login and checkout journeys are on the roadmap.",
+    today: "Covers the public part of your app and, with a test account, the area behind the login. It never sends or changes data, so it stops before finishing a purchase.",
   },
   privacy: {
     eyebrow: "Privacy-first",
@@ -273,7 +273,7 @@ const en = {
       },
       {
         title: "Least privilege",
-        text: "The free check never logs in, and anything the agent does that would send or change data is stopped before leaving the browser. It skips “log out” and “delete”. The sign-up test only presses your sign-up form's submit button, never solves a CAPTCHA and never uses social login.",
+        text: "The check only logs in if you give it a test account, which is never saved, and anything the agent does that would send or change data is stopped before leaving the browser. It skips “log out” and “delete”. The sign-up test only presses your sign-up form's submit button, never solves a CAPTCHA and never uses social login.",
       },
       {
         title: "Isolated execution",
@@ -286,8 +286,8 @@ const en = {
     ],
     link: "Read the privacy policy",
     points: [
-      "Never logs in, never sends or changes data in your app",
-      "No code, repository, keys or passwords needed",
+      "Never sends or changes data in your app",
+      "No code, repository or keys needed; test accounts are never saved",
       "A fresh, isolated browser for every check",
       "Secrets redacted from reports; delete any report anytime",
     ],
@@ -310,7 +310,7 @@ const en = {
       {
         name: "Pearcrow Cloud",
         status: "In development",
-        text: "Sign-up, login and checkout journeys tested in the cloud, each run compared with the last version that worked, plus a permission test with two users, to see if one can open the other's data.",
+        text: "Purchases and sign-ups tested to the end, in your test environment, each run compared with the last version that worked, plus a permission test with two users, to see if one can open the other's data.",
       },
       {
         name: "Pearcrow Workbench",
@@ -393,7 +393,7 @@ const en = {
     },
     {
       q: "Does it test login or checkout?",
-      a: "The agent uses every public screen it can reach, sign-up, login, cart and checkout included, up to the point where data would be sent. It doesn't log in or complete a purchase yet: those journeys are on the roadmap.",
+      a: "The agent uses every public screen it can reach, sign-up, login, cart and checkout included, up to the point where data would be sent. With a test account, it also signs in and uses the area behind the login. It doesn't complete a purchase yet: that's on the roadmap.",
     },
     {
       q: "Does Pearcrow fix bugs for me?",
@@ -409,7 +409,7 @@ const en = {
     },
     {
       q: "What does it cost?",
-      a: `The check is free and shows a summary: how many problems, what kind, and the most serious one in full. The full report, with every problem, the evidence, the agent prompt and re-checks, is US$ 29, one-time. The founding plan is US$ 19/month: daily monitoring of your public pages today, and Cloud journeys at the same price when they launch; you can subscribe without testing first and cancel yourself anytime at /billing. Payments are refundable on request within ${R} days.`,
+      a: `The agent is free. If it finds one problem, the report is free in full. If it finds two or more, you see how many, what kind, and the most serious one in full. The full report, with every problem, the evidence, the agent prompt and re-checks, is US$ 29, one-time. The founding plan is US$ 19/month: daily monitoring of your public pages today, and Cloud journeys at the same price when they launch; you can subscribe without testing first and cancel yourself anytime at /billing. Payments are refundable on request within ${R} days.`,
     },
   ] as FaqItem[],
   final: {
@@ -447,7 +447,7 @@ const pt: HomeCopy = {
     ],
   },
   hero: {
-    tag: "Para apps feitos com Lovable, Bolt, v0, Cursor e Claude Code",
+    tag: "Para apps feitos com Claude Code, Lovable, Base44, Bolt e Replit",
     h1: "Seu app feito com IA quebrou ou está exposto? Descubra agora.",
     h1Mark: "Descubra agora.",
     sub: "Um agente de IA usa seu app como um cliente usaria: abre telas, clica nos botões e preenche campos. Ele acha o que quebra de verdade, e falhas comuns de segurança, antes que virem reembolso. Você recebe a evidência para corrigir, ou a Pearcrow corrige no seu GitHub.",
@@ -643,7 +643,7 @@ const pt: HomeCopy = {
         text: "Cole o prompt do relatório completo no Claude Code, no Cursor ou no Lovable. Ou, no plano de US$ 19/mês, conecte o GitHub: a Pearcrow corrige o código, abre um pull request e faz o merge quando os seus checks passarem. Correções de segurança esperam a sua revisão.",
       },
     ],
-    today: "Cobre a parte pública do seu app, sem enviar nem mudar dados. Jornadas de login e checkout estão no roadmap.",
+    today: "Cobre a parte pública do seu app e, com uma conta de teste, a área com login. Nunca envia nem muda dados, então para antes de concluir uma compra.",
   },
   privacy: {
     eyebrow: "Privacidade em primeiro lugar",
@@ -656,7 +656,7 @@ const pt: HomeCopy = {
       },
       {
         title: "O mínimo de permissão",
-        text: "O teste grátis nunca faz login, e o que o agente faz que enviaria ou mudaria dados é parado antes de sair do navegador. Ele pula “sair” e “apagar”. O teste de cadastro só aperta o botão de envio do formulário de cadastro, nunca resolve CAPTCHA e nunca usa login social.",
+        text: "O teste só faz login se você der uma conta de teste, que nunca é salva, e o que o agente faz que enviaria ou mudaria dados é parado antes de sair do navegador. Ele pula “sair” e “apagar”. O teste de cadastro só aperta o botão de envio do formulário de cadastro, nunca resolve CAPTCHA e nunca usa login social.",
       },
       {
         title: "Execução isolada",
@@ -669,8 +669,8 @@ const pt: HomeCopy = {
     ],
     link: "Ler a política de privacidade (em inglês)",
     points: [
-      "Nunca faz login, nunca envia nem muda dados no seu app",
-      "Sem acesso a código, repositório, chaves ou senhas",
+      "Nunca envia nem muda dados no seu app",
+      "Sem acesso a código, repositório ou chaves; contas de teste nunca são salvas",
       "Um navegador novo e isolado a cada teste",
       "Segredos apagados dos relatórios; apague qualquer relatório quando quiser",
     ],
@@ -693,7 +693,7 @@ const pt: HomeCopy = {
       {
         name: "Pearcrow Cloud",
         status: "Em desenvolvimento",
-        text: "Jornadas de cadastro, login e checkout testadas na nuvem, cada execução comparada com a última versão que funcionava, e um teste de permissões com dois usuários, para ver se um abre os dados do outro.",
+        text: "Compras e cadastros testados até o fim, no seu ambiente de testes, cada execução comparada com a última versão que funcionava, e um teste de permissões com dois usuários, para ver se um abre os dados do outro.",
       },
       {
         name: "Pearcrow Workbench",
@@ -776,7 +776,7 @@ const pt: HomeCopy = {
     },
     {
       q: "Ele testa login ou checkout?",
-      a: "O agente usa toda tela pública que consegue alcançar, incluindo cadastro, login, carrinho e checkout, até o ponto em que dados seriam enviados. Ainda não faz login nem conclui uma compra: essas jornadas estão no roadmap.",
+      a: "O agente usa toda tela pública que consegue alcançar, incluindo cadastro, login, carrinho e checkout, até o ponto em que dados seriam enviados. Com uma conta de teste, ele também entra e usa a área com login. Ainda não conclui uma compra: isso está no roadmap.",
     },
     {
       q: "A Pearcrow corrige os bugs para mim?",
@@ -792,7 +792,7 @@ const pt: HomeCopy = {
     },
     {
       q: "Quanto custa?",
-      a: `O teste é grátis e mostra um resumo: quantos problemas, de que tipo e o mais grave inteiro. O relatório completo, com todos os problemas, a evidência, o prompt para o agente e o reteste, custa R$ 149, pagamento único. O Plano Fundador custa US$ 19/mês: monitoramento diário das páginas públicas hoje, e as jornadas do Cloud no mesmo preço quando lançarem; dá para assinar sem testar antes e cancelar sozinho quando quiser em /pt/billing. Os pagamentos são reembolsáveis a pedido em até ${R} dias.`,
+      a: `O agente é grátis. Se ele achar um problema só, o relatório sai inteiro de graça. Se achar dois ou mais, você vê quantos são, de que tipo e o mais grave inteiro. O relatório completo, com todos os problemas, a evidência, o prompt para o agente e o reteste, custa R$ 149, pagamento único. O Plano Fundador custa US$ 19/mês: monitoramento diário das páginas públicas hoje, e as jornadas do Cloud no mesmo preço quando lançarem; dá para assinar sem testar antes e cancelar sozinho quando quiser em /pt/billing. Os pagamentos são reembolsáveis a pedido em até ${R} dias.`,
     },
   ] as FaqItem[],
   final: {

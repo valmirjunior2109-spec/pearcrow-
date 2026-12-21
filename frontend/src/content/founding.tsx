@@ -69,7 +69,7 @@ const en = {
     per: "starting today",
     subscribe: "Turn on daily monitoring",
     note: `Cancel yourself anytime at ${BILLING_PATH}. Your first payment is refundable on request within ${R} days.`,
-    notYet: "What it covers today: public pages, read-only, like the free check. Flows behind a login aren't covered yet, so the free check tells you exactly what the monitor will see.",
+    notYet: "What it covers today: your public screens, used by the agent without sending or changing data. The area behind the login is covered by the free check, with a test account, but not by the daily monitor yet.",
   },
   who: {
     title: "Who it's for.",
@@ -102,7 +102,7 @@ const en = {
   faq: [
     { q: "Is there a free trial?", a: `The check itself is free: run it and you'll see exactly what the monitor looks at. The monitor is paid, and your first payment is refundable on request within ${R} days.` },
     { q: "Do I need to talk to anyone?", a: "No. You run the check, turn on the monitor, pay by card and you're done. Alerts arrive by email." },
-    { q: "What does it check?", a: "Your public pages, read-only: pages that fail to load, HTTPS, JavaScript and console errors, failed requests, broken links, the mobile layout, speed and common security mistakes, like exposed secret keys. Every day it compares the result with the day before and emails you only about what's new." },
+    { q: "What does it check?", a: "The agent uses your public screens and also looks for pages that fail to load, HTTPS, JavaScript and console errors, failed requests, broken links, the mobile layout, speed and common security mistakes, like exposed secret keys. Every day it compares the result with the day before and emails you only about what's new." },
     {
       q: "Why pay US$ 19 if Pearcrow is still early?",
       a: `Today it already replaces opening every page on desktop and phone after each deploy, for up to 3 apps (under US$ 6.50 each). Subscribing now locks your price: it stays US$ 19 while you stay subscribed, including login flows and more frequent checks when they launch. If it isn't worth it, your first payment is refundable on request within ${R} days.`,
@@ -113,7 +113,7 @@ const en = {
       q: "Does it check sign-up, login or checkout?",
       a: (
         <>
-          Not yet. Flows behind a login are in development and will be included at the same price. Today the monitor covers what the <Link href="/check">free check</Link> covers.
+          The monitor uses the public screens, sign-up, login and checkout included, up to the point where data would be sent. To test behind the login, run the <Link href="/check">free check</Link> with a test account; in the daily monitor, that part is in development and will be included at the same price.
         </>
       ),
     },
@@ -168,7 +168,7 @@ const pt: FoundingCopy = {
     per: "a partir de hoje",
     subscribe: "Ligar o monitor diário",
     note: `Cancele sozinho quando quiser em ${BILLING_PATH}. A primeira mensalidade é reembolsável a pedido em até ${R} dias.`,
-    notYet: "O que cobre hoje: páginas públicas, só leitura, como o teste grátis. Fluxos com login ainda não entram, então o teste grátis mostra exatamente o que o monitor vai ver.",
+    notYet: "O que cobre hoje: as suas telas públicas, usadas pelo agente sem enviar nem mudar dados. A área com login entra no teste grátis, com uma conta de teste, mas ainda não no monitor diário.",
   },
   who: {
     title: "Para quem é.",
@@ -201,7 +201,7 @@ const pt: FoundingCopy = {
   faq: [
     { q: "Tem período grátis?", a: `O teste em si é grátis: faça e veja exatamente o que o monitor olha. O monitor é pago, e a primeira mensalidade é reembolsável a pedido em até ${R} dias.` },
     { q: "Preciso falar com alguém?", a: "Não. Você faz o teste, liga o monitor, paga no cartão e pronto. Os alertas chegam por e-mail." },
-    { q: "O que ele verifica?", a: "Suas páginas públicas, só leitura: páginas que não carregam, HTTPS, erros de JavaScript e do console, requisições que falham, links quebrados, o layout no celular, a velocidade e erros comuns de segurança, como chaves secretas expostas. Todo dia ele compara com o dia anterior e te avisa só do que é novo." },
+    { q: "O que ele verifica?", a: "O agente usa as suas telas públicas e também procura páginas que não carregam, HTTPS, erros de JavaScript e do console, requisições que falham, links quebrados, o layout no celular, a velocidade e erros comuns de segurança, como chaves secretas expostas. Todo dia ele compara com o dia anterior e te avisa só do que é novo." },
     {
       q: "Por que pagar US$ 19 se a Pearcrow ainda está no começo?",
       a: `Hoje ela já substitui abrir cada página no computador e no celular depois de cada deploy, para até 3 apps (menos de US$ 6,50 cada). Quem assina agora trava o preço: fica em US$ 19 enquanto seguir assinando, inclusive quando entrarem os fluxos com login e as verificações mais frequentes. Se não valer a pena, a primeira mensalidade é reembolsável a pedido em até ${R} dias.`,
@@ -212,7 +212,7 @@ const pt: FoundingCopy = {
       q: "Ele verifica cadastro, login ou checkout?",
       a: (
         <>
-          Ainda não. Fluxos com login estão em desenvolvimento e entram no mesmo preço. Hoje o monitor cobre o que o <Link href="/pt/check">teste grátis</Link> cobre.
+          O monitor usa as telas públicas, incluindo cadastro, login e checkout, até o ponto em que dados seriam enviados. Para testar a área com login, faça o <Link href="/pt/check">teste grátis</Link> com uma conta de teste; no monitor diário, essa parte está em desenvolvimento e entra no mesmo preço.
         </>
       ),
     },

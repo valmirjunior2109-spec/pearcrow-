@@ -1,4 +1,4 @@
-import { buildIssues, compareIssues, isProblem, type CheckIssue } from "@/lib/check/issues";
+import { buildIssues, compareIssues, isNewBreak, isProblem, type CheckIssue } from "@/lib/check/issues";
 import type { CheckResult } from "@/lib/check/types";
 import type { Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
@@ -71,7 +71,7 @@ const MAIL = {
     alertSubject: (n: number, host: string) => `${n} new ${n === 1 ? "problem" : "problems"} on ${host}`,
     alertIntro: (n: number, host: string) => `Today's check of ${host} found ${n} ${n === 1 ? "problem that wasn't" : "problems that weren't"} there in the previous check:`,
     alertCta: "Open the report (compared with the previous check)",
-    alertScope: "The monitor opens your public pages only, read-only. Flows behind a login weren't checked.",
+    alertScope: "The agent used your public screens without sending or changing data. The area behind the login wasn't checked.",
     stop: "Stop this monitor",
     sign: "Valmir, Pearcrow",
   },
@@ -83,7 +83,7 @@ const MAIL = {
     alertSubject: (n: number, host: string) => `${n} ${n === 1 ? "problema novo" : "problemas novos"} em ${host}`,
     alertIntro: (n: number, host: string) => `O teste de hoje de ${host} encontrou ${n} ${n === 1 ? "problema que não estava" : "problemas que não estavam"} no teste anterior:`,
     alertCta: "Abrir o relatório (comparado com o teste anterior)",
-    alertScope: "O monitor abre só as páginas públicas, sem mexer em nada. Fluxos com login não foram testados.",
+    alertScope: "O agente usou as suas telas públicas sem enviar nem mudar dados. A área com login não foi testada.",
     stop: "Parar este monitor",
     sign: "Valmir, Pearcrow",
   },
@@ -135,10 +135,11 @@ async function sendAlert(monitor: MonitorRow, added: CheckIssue[], checkId: stri
 
 /**
  * Os problemas que justificam um alerta: os que não estavam na execução anterior, só crashes, requisições e páginas
- * quebradas (os avisos gerais, como lentidão ou prévia de link, não geram e-mail).
+ * quebradas. Do agente, só o que quebrou duas vezes seguidas e, no dia anterior, funcionava ou não existia: assim um
+ * caminho diferente não vira alarme falso (os avisos gerais, como lentidão ou prévia de link, não geram e-mail).
  */
 export function newProblems(previous: CheckResult, current: CheckResult, locale: Locale): CheckIssue[] {
-  return compareIssues(buildIssues(previous, locale), buildIssues(current, locale)).added.filter(isProblem);
+  return compareIssues(buildIssues(previous, locale), buildIssues(current, locale)).added.filter((issue) => isProblem(issue) && isNewBreak(issue, current, previous));
 }
 
 // ---------------------------------------------------------------- criar, confirmar, parar
@@ -273,7 +274,7 @@ export async function startDueMonitors(limit: number): Promise<{ monitorId: stri
  * quebradas; os avisos gerais não geram e-mail). Um teste que falhou por inteiro não alerta nem troca a base.
  */
 export async function runMonitorCheck(monitorId: string, checkId: string, locale: Locale): Promise<void> {
-  await runQueuedCheck(checkId, locale, { probeFiles: true });
+  await runQueuedCheck(checkId, locale, { probeFiles: true, explore: true, ai: false });
   const { data, error } = await db().from("monitors").select("id, url, email, locale, status, baseline_check_id, running_check_id, alerts_sent").eq("id", monitorId).maybeSingle();
   if (error) throw error;
   const monitor = data as MonitorRow | null;

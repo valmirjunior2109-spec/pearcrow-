@@ -2,7 +2,8 @@ import type { Browser, ElementHandle, Page } from "puppeteer-core";
 import { CHECK_TEXT } from "./text";
 import type { Locale } from "../i18n";
 import { crashes, open, preparePage, shortUrl, withTimeout, readFacts, clip, type Tab } from "./run";
-import type { ActionProblem, ActionStep, ExploreResult } from "./types";
+import { login, type Credentials } from "./login";
+import type { ActionProblem, ActionStep, ExploreResult, LoginOutcome } from "./types";
 
 /**
  * O agente que USA o app: anda pelas telas, clica nos botões, abre menus e abas, preenche campos, e anota o que quebra.
@@ -13,8 +14,8 @@ import type { ActionProblem, ActionStep, ExploreResult } from "./types";
  *   - o que quebrou é medido pelo navegador (erro de JavaScript, requisição que falhou, tela em branco, tela de 404,
  *     página travada), nunca é opinião da IA. Cada quebra é repetida numa aba limpa antes de contar como certa.
  *
- * Nada muda no app: depois de cada clique, um pedido que enviaria dados (POST, PUT, PATCH, DELETE) é bloqueado antes de
- * sair do navegador (guard em preparePage), e a ação conta como "não testada até o fim", não como quebra.
+ * Nada muda no app: do primeiro clique até a página ser trocada, um pedido que enviaria dados (POST, PUT, PATCH, DELETE)
+ * é bloqueado antes de sair do navegador (guard em preparePage), inclusive um salvamento automático atrasado. A ação conta como "não testada até o fim", não como quebra.
  */
 
 export interface ExploreElement {
@@ -40,6 +41,8 @@ export interface ExploreOptions {
   deadlineMs: number;
   locale?: Locale;
   decide?: Decide;
+  /** Uma conta de teste, para usar também a área com login. Só na memória (lib/check/login.ts). */
+  account?: Credentials;
   /** Chamado a cada passo, para o relatório mostrar ao vivo. Nunca derruba o teste. */
   onStep?: (steps: ActionStep[]) => void;
 }
@@ -53,7 +56,7 @@ const MAX_CONFIRMS = 8;
 const SETTLE_MS = 3000;
 const LAB_MAX = 60;
 /** Nunca clica, nem com o bloqueio de envio: sair da conta, apagar, cancelar. */
-const NEVER = /log-?\s?out|sign-?\s?out|delete|remove|unsubscribe|cancel|destroy|\bsair\b|apagar|excluir|remover|cancelar|desinscrever/i;
+const NEVER = /log-?\s?out|sign-?\s?out|delete|remove|unsubscribe|cancel|destroy|revoke|deactivate|disable|archive|revogar|desativar|encerrar|arquivar|\bsair\b|apagar|excluir|remover|cancelar|desinscrever/i;
 /** O que mais importa testar primeiro, quando a IA não escolhe. */
 const KEY = /sign-?\s?up|register|start|login|log-?\s?in|pricing|plan|dashboard|app|account|checkout|cart|buy|contact|demo|search|menu|cadastr|entrar|preço|plano|painel|conta|carrinho|comprar|busca/i;
 
@@ -146,6 +149,19 @@ interface Observed {
   inert: boolean;
 }
 
+/**
+ * Abre uma página com o bloqueio ligado até a página antiga sair de cena (ela pode tentar salvar algo na saída), solto
+ * enquanto a nova carrega (muitos apps leem dados com POST) e ligado de novo depois.
+ */
+async function openGuarded(tab: Tab, url: string, timeoutMs: number): Promise<void> {
+  tab.guard.active = true;
+  try {
+    await open(tab, url, timeoutMs);
+  } finally {
+    tab.guard.active = true;
+  }
+}
+
 /** Usa um elemento e mede o que aconteceu. */
 async function act(tab: Tab, el: ExploreElement): Promise<Observed> {
   const { page, log } = tab;
@@ -182,7 +198,8 @@ async function act(tab: Tab, el: ExploreElement): Promise<Observed> {
     screen = await probe().catch(() => null);
     frozen = !screen;
   }
-  tab.guard.active = false;
+  // um link pode ter aberto uma página nova, que solta o bloqueio enquanto carrega
+  tab.guard.active = true;
   await handle.dispose().catch(() => undefined);
 
   const blocked = log.blockedWrites > before.blocked;
@@ -214,7 +231,7 @@ const sameProblem = (a: ActionProblem, b?: ActionProblem) => Boolean(b) && a.kin
 async function confirm(browser: Browser, origin: string, url: string, el: ExploreElement, problem: ActionProblem, opener: ExploreElement | null): Promise<boolean> {
   const tab = await preparePage(browser, origin, { guard: true });
   try {
-    await open(tab, url, 10000);
+    await openGuarded(tab, url, 10000);
     const find = async (what: ExploreElement) => (await collect(tab)).find((e) => e.kind === what.kind && e.label === what.label && e.path === what.path);
     let again = await find(el);
     // dentro de um menu ou modal: repete o clique que o abriu
@@ -255,7 +272,11 @@ export async function explore(browser: Browser, start: URL, options: ExploreOpti
     queued.add(path);
     queue.push(path);
   };
-  const push = (step: ActionStep) => {
+  // a conta de teste não aparece em lugar nenhum, nem se o app a mostrar num botão ou numa mensagem de erro
+  const secrets = options.account ? [options.account.password, options.account.user].filter((s) => s.length > 3) : [];
+  const clean = (text: string) => secrets.reduce((out, secret) => out.split(secret).join("[…]").split(encodeURIComponent(secret)).join("[…]"), text);
+  const push = (raw: ActionStep) => {
+    const step = { ...raw, label: clean(raw.label), route: clean(raw.route), ...(raw.problem && { problem: { ...raw.problem, text: clean(raw.problem.text) } }) };
     steps.push(step);
     try {
       options.onStep?.(steps);
@@ -270,8 +291,22 @@ export async function explore(browser: Browser, start: URL, options: ExploreOpti
       await tab.page.close().catch(() => undefined);
       tab = await preparePage(browser, origin, { guard: true });
     }
-    await open(tab, `${origin}${path}`, Math.min(12000, Math.max(2000, remaining() - 2000)));
+    await openGuarded(tab, `${origin}${path}`, Math.min(12000, Math.max(2000, remaining() - 2000)));
   };
+
+  let entered: LoginOutcome | undefined;
+  if (options.account) {
+    const result = await login(tab, start, options.account, Math.min(40000, options.deadlineMs / 2));
+    entered = result.outcome;
+    if (result.step) push(result.step);
+    if (entered === "ok") {
+      // começa por onde o app deixou a pessoa depois de entrar
+      const home = routeOfPage(tab.page);
+      queue.splice(0, queue.length, home);
+      queued.add(home);
+      if (home !== `${start.pathname}${start.search}`) queue.push(`${start.pathname}${start.search}`);
+    }
+  }
 
   try {
     while (queue.length && remaining() > 8000 && steps.length < MAX_STEPS) {
@@ -304,7 +339,7 @@ export async function explore(browser: Browser, start: URL, options: ExploreOpti
         if (!useful.length || (perScreen.get(screen) ?? 0) >= MAX_PER_SCREEN) break;
 
         const chosen = options.decide
-          ? await withTimeout(options.decide({ route, title: await tab.page.title().catch(() => ""), elements: useful, history: steps.slice(-15).map(({ label, route: at }) => ({ label, route: at })) }), Math.min(8000, remaining() - 5000), "decide").catch(() => null)
+          ? await withTimeout(options.decide({ route: clean(screen), title: clean(await tab.page.title().catch(() => "")), elements: useful.map((el) => ({ ...el, label: clean(el.label), ...(el.path && { path: clean(el.path.split("?")[0]) }) })), history: steps.slice(-15).map(({ label, route: at }) => ({ label, route: at })) }), Math.min(8000, remaining() - 5000), "decide").catch(() => null)
           : null;
         const valid = (chosen ?? []).filter((index, i, all) => all.indexOf(index) === i && useful.some((el) => el.index === index));
         if (valid.length) usedAi = true;
@@ -325,7 +360,6 @@ export async function explore(browser: Browser, start: URL, options: ExploreOpti
           try {
             seen = await withTimeout(act(tab, el), 16000, "act");
           } catch {
-            tab.guard.active = false;
             failures += 1;
             break;
           }
@@ -365,7 +399,7 @@ export async function explore(browser: Browser, start: URL, options: ExploreOpti
   } finally {
     await withTimeout(tab.page.close(), 2000, "close tab").catch(() => undefined);
   }
-  return { steps, screens: visited.size, ai: usedAi, complete: queue.length === 0 && steps.length < MAX_STEPS };
+  return { ...(entered && { login: entered }), steps, screens: visited.size, ai: usedAi, complete: queue.length === 0 && steps.length < MAX_STEPS };
 }
 
 /** "Erro de JavaScript: …" — o que quebrou, em palavras. */

@@ -13,13 +13,13 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy policy" updated="December 21, 2026">
       <p>
-        {SITE_NAME} is built to need as little about you as possible. The free check needs no account, no email and no password. We never ask for the password, login or
-        any account of the app you check, and we never ask for your name, phone number or address. This page lists everything we do collect, and why.
+        {SITE_NAME} is built to need as little about you as possible. The free check needs no account, no email and no password. We never ask for your own
+        password (a test account for the area behind your login is optional), and we never ask for your name, phone number or address. This page lists everything we do collect, and why.
       </p>
 
       <h2>What we never collect</h2>
       <ul>
-        <li>Passwords, logins or sessions of your app. The check only uses public pages, like a visitor. It never logs in and never really sends a form.</li>
+        <li>Passwords, logins or sessions of your app. If you choose to give a test account, we use it once, in memory, to sign in during that check, and never store it. The check never really sends a form.</li>
         <li>Your IP address. We keep only a salted one-way hash of it, used to limit abuse (how many checks one connection can run per hour).</li>
         <li>Your card number. Payments go through Stripe; we never see or store your card.</li>
         <li>Your source code, unless you connect GitHub to ask for an automatic fix (see below).</li>

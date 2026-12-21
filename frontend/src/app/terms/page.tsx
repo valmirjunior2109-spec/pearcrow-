@@ -23,7 +23,7 @@ export default function TermsPage() {
       </ul>
       <h2>Free app check</h2>
       <p>
-        The free app check opens the public pages of the URL you enter in an automated browser, where an AI agent clicks and fills in fields, and reports what it observes. Requests that would send or change data are stopped. It doesn&apos;t log in or test pages behind a login, so it can&apos;t find every
+        The free app check opens the public pages of the URL you enter in an automated browser, where an AI agent clicks and fills in fields, and reports what it observes. Requests that would send or change data are stopped. It only signs in if you give it a test account, which must be yours to use, and it doesn&apos;t complete purchases or sign-ups, so it can&apos;t find every
         problem, and a clean report doesn&apos;t guarantee that your app works. Results are provided &ldquo;as is&rdquo;.
       </p>
       <p>
@@ -40,7 +40,7 @@ export default function TermsPage() {
       <h2 id={FOUNDING_TERMS_ANCHOR}>Pearcrow Monitor (paid subscription)</h2>
       <p>
         Pearcrow Monitor repeats the free app check on the same public pages about once a day and emails you when a new problem shows up compared with the previous run. It is fully automated and has the same limits as
-        the free app check: public pages only, read-only, no login and no forms. It is a best-effort service, not a guarantee that your app works or that every problem is found.
+        the free app check: public pages only, no login, and requests that would send or change data are stopped. It is a best-effort service, not a guarantee that your app works or that every problem is found.
       </p>
       <ul>
         <li>

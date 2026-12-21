@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildIssues, countIssues, isFixable, problemCount, publicSummary } from "../src/lib/check/issues";
+import { buildIssues, countIssues, isFixable, isNewBreak, problemCount, publicSummary, retested } from "../src/lib/check/issues";
 import { defaultOrder } from "../src/lib/check/explore";
 import { findSecrets, isEnvFile, missingSecurityHeaders, weakCookies } from "../src/lib/check/security";
 import type { CheckReport, CheckResult } from "../src/lib/check/types";
@@ -100,4 +100,32 @@ test("relatório trancado não entrega os passos do agente", () => {
 
 test("sem a IA, os campos vêm antes do botão que envia", () => {
   assert.deepEqual(defaultOrder([{ index: 0, kind: "link", label: "Blog" }, { index: 1, kind: "button", label: "Save" }, { index: 2, kind: "input", label: "Name" }]), [2, 1, 0]);
+});
+
+const report = (r: CheckResult) => ({ id: "x", url: r.finalUrl, status: "done", createdAt: "", error: null, screenshots: null, result: r }) as CheckReport;
+const withSteps = (steps: NonNullable<CheckResult["actions"]>["steps"], extra = {}): CheckResult => ({ ...result, checks: [], actions: { screens: 1, ai: false, complete: true, steps, ...extra } });
+const boom = (text: string) => ({ problem: { kind: "js" as const, text }, confirmed: true });
+
+test("cobrança: 1 problema sai de graça e inteiro, mesmo com avisos; 2 trancam", () => {
+  const one = lockReport(report(withSteps([step("Buy", boom("a")), step("Dead", { inert: true })])), "pt");
+  assert.equal(one.locked, undefined);
+  assert.equal(one.result?.actions?.steps.length, 2);
+  assert.equal(lockReport(report(withSteps([step("Buy", boom("a")), step("Pay", boom("b"))])), "pt").locked, true);
+});
+
+test("monitor: só avisa do que funcionava, ou não existia, no dia anterior", () => {
+  const now = withSteps([step("Buy", boom("a"))]);
+  const [issue] = buildIssues(now, "pt");
+  assert.equal(isNewBreak(issue, now, withSteps([step("Buy")])), true);
+  assert.equal(isNewBreak(issue, now, withSteps([step("Other")])), true);
+  assert.equal(isNewBreak(issue, now, withSteps([step("Buy", boom("z"))])), false);
+  assert.equal(isNewBreak(issue, now, withSteps([step("Other")], { complete: false })), false);
+  assert.equal(isNewBreak(issue, now, { ...now, actions: undefined }), false);
+});
+
+test("reteste: só conta como corrigido o que foi testado de novo", () => {
+  const before = withSteps([step("Buy", boom("a"))], { login: "ok" });
+  const issues = buildIssues(before, "pt");
+  assert.equal(retested(issues, before, withSteps([step("Other")])).length, 0);
+  assert.equal(retested(issues, before, withSteps([step("Buy")], { login: "ok" })).length, 1);
 });

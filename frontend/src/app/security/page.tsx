@@ -24,7 +24,7 @@ export default function SecurityPage() {
       <h2>What we never ask for</h2>
       <ul>
         <li>No account and no email to run a check.</li>
-        <li>No password, login or API key of your app. We never sign in to your app.</li>
+        <li>No API key of your app, and never your own password. If you want the area behind the login tested, you can give us a test account.</li>
         <li>No SDK, script or tracking code to install in your app.</li>
         <li>No access to your code for the check. Only if you ask for an automatic fix, and only to the repositories you choose.</li>
         <li>No card details on our servers: payments go through Stripe.</li>
@@ -35,7 +35,11 @@ export default function SecurityPage() {
         <li>It opens your public pages like a visitor, on desktop and phone, and records errors and failed requests.</li>
         <li>
           An AI agent then uses those pages: it clicks, opens menus and fills in fields with made-up values. After each action, any request that would send or change data is
-          stopped before it leaves the browser. It never logs in and skips log out, delete and cancel.
+          stopped before it leaves the browser. It skips log out, delete and cancel.
+        </li>
+        <li>
+          If you give a test account, the agent signs in once, only on your own app&apos;s page and over HTTPS. The email and password live in memory during that check: we never
+          store them, log them, send them to the AI or show them in the report. The names of the screens and buttons inside do appear in the report.
         </li>
         <li>
           To choose what to try, the page address, title and the labels of its buttons, links and fields are sent to Anthropic&apos;s Claude. Screenshots and what you type into your app are not.

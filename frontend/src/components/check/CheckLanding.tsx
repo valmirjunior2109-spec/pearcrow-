@@ -28,7 +28,7 @@ const en = {
   title: "Find out if your app broke before your users do.",
   sub: "Paste your app's URL. An AI agent uses it in a real browser, clicking and filling in like a customer, and lists crashes, failed requests, broken pages and common security mistakes.",
   submit: "Check my app",
-  context: "Free. Read-only. Never logs in or submits forms.",
+  context: "The agent is free. Nothing is sent or changed in your app.",
   worksWith: "Works with apps built in",
   checkersFor: "Checkers for",
   whatEyebrow: "What we check",
@@ -51,7 +51,7 @@ const en = {
   trustSub: "You're trusting us with something you made. Here's exactly what the check does, and what it will never do.",
   trust: [
     { title: "Read-only, like a visitor", text: "The agent uses your public screens the way a visitor would. What would create, change or delete something is stopped first." },
-    { title: "No login, no forms", text: "We never sign in, never really send a form and skip links like log out or delete." },
+    { title: "Your account isn't saved", text: "We only sign in if you give us a test account, and we never store it. We never really send a form and skip links like log out or delete." },
     { title: "Private by link", text: "Your report has a long random address. It isn't listed anywhere, and search engines don't index it." },
     { title: "Delete it anytime", text: "From the browser you used, delete the report and its screenshots with one click." },
   ],
@@ -70,11 +70,11 @@ const en = {
     },
     {
       q: "Will it change anything in my app?",
-      a: "No. The agent clicks and fills in fields, but anything that would send or change data is stopped before leaving the browser, so no form is really sent. It never logs in, never creates accounts and skips log out and delete.",
+      a: "No. The agent clicks and fills in fields, but anything that would send or change data is stopped before leaving the browser, so no form is really sent. It only logs in with a test account you give it, never creates accounts and skips log out and delete.",
     },
     {
       q: "Which apps can I check?",
-      a: `Any public URL: apps built with Lovable, Bolt, v0, Replit, Cursor or Claude Code, deployed on Vercel, Netlify or anywhere else. Only check apps you own or are allowed to test. Local addresses (localhost) and private networks can't be checked. You can run ${CHECK_LIMIT_PER_HOUR} checks per hour.`,
+      a: `Any public URL: apps built with Claude Code, Lovable, Base44, Bolt, Replit, Cursor or v0, deployed on Vercel, Netlify or anywhere else. Only check apps you own or are allowed to test. Local addresses (localhost) and private networks can't be checked. You can run ${CHECK_LIMIT_PER_HOUR} checks per hour.`,
     },
     {
       q: "Who can see my report?",
@@ -86,7 +86,7 @@ const en = {
     },
     {
       q: "Does it test flows behind a login?",
-      a: "Not yet. Automated tests of login and checkout, compared with the last version that worked, are in development. The sign-up test is in beta today.",
+      a: "Yes, with a test account. Open “Also test the area behind the login” under the form and give the email and password of a test account. The agent signs in once and uses the inside of your app without sending or changing data. We never save the account. Google, email-link and CAPTCHA logins aren't supported.",
     },
     {
       q: "Do I need an account or an email?",
@@ -107,7 +107,7 @@ const pt: CheckCopy = {
   title: "Descubra se seu app quebrou antes dos seus usuários.",
   sub: "Cole a URL do seu app. Um agente de IA o usa num navegador real, clicando e preenchendo como um cliente, e lista crashes, requisições que falham, páginas quebradas e erros comuns de segurança.",
   submit: "Verificar meu app",
-  context: "Grátis. Somente leitura. Não faz login nem envia formulários.",
+  context: "O agente é grátis. Nada é enviado ou mudado no seu app.",
   worksWith: "Funciona com apps feitos no",
   checkersFor: "Páginas para (em inglês)",
   whatEyebrow: "O que verificamos",
@@ -130,7 +130,7 @@ const pt: CheckCopy = {
   trustSub: "Você está confiando a nós algo que você construiu. Aqui está exatamente o que o teste faz, e o que ele nunca vai fazer.",
   trust: [
     { title: "Só leitura, como um visitante", text: "O agente usa suas telas públicas como um visitante faria. O que criaria, mudaria ou apagaria algo é parado antes." },
-    { title: "Sem login, sem formulários", text: "Nunca fazemos login, nunca enviamos um formulário de verdade e pulamos links como sair ou apagar." },
+    { title: "Sua conta não é salva", text: "Só entramos se você der uma conta de teste, e nunca a guardamos. Nunca enviamos um formulário de verdade e pulamos links como sair ou apagar." },
     { title: "Privado pelo link", text: "Seu relatório tem um endereço longo e aleatório. Ele não aparece em lugar nenhum e não é indexado por buscadores." },
     { title: "Apague quando quiser", text: "No navegador que você usou, apague o relatório e as capturas de tela com um clique." },
   ],
@@ -149,11 +149,11 @@ const pt: CheckCopy = {
     },
     {
       q: "Ele muda alguma coisa no meu app?",
-      a: "Não. O agente clica e preenche campos, mas o que enviaria ou mudaria dados é parado antes de sair do navegador, então nenhum formulário é enviado de verdade. Ele nunca faz login, nunca cria contas e pula sair e apagar.",
+      a: "Não. O agente clica e preenche campos, mas o que enviaria ou mudaria dados é parado antes de sair do navegador, então nenhum formulário é enviado de verdade. Ele só entra com uma conta de teste que você der, nunca cria contas e pula sair e apagar.",
     },
     {
       q: "Quais apps posso testar?",
-      a: `Qualquer URL pública: apps feitos com Lovable, Bolt, v0, Replit, Cursor ou Claude Code, publicados na Vercel, Netlify ou em qualquer lugar. Teste só apps que são seus ou que você tem permissão para testar. Endereços locais (localhost) e redes privadas não podem ser testados. Você pode fazer ${CHECK_LIMIT_PER_HOUR} testes por hora.`,
+      a: `Qualquer URL pública: apps feitos com Claude Code, Lovable, Base44, Bolt, Replit, Cursor ou v0, publicados na Vercel, Netlify ou em qualquer lugar. Teste só apps que são seus ou que você tem permissão para testar. Endereços locais (localhost) e redes privadas não podem ser testados. Você pode fazer ${CHECK_LIMIT_PER_HOUR} testes por hora.`,
     },
     {
       q: "Quem pode ver meu relatório?",
@@ -165,7 +165,7 @@ const pt: CheckCopy = {
     },
     {
       q: "Ele testa fluxos com login?",
-      a: "Ainda não. O teste automático de login e checkout, comparado com a última versão que funcionava, está em desenvolvimento. O teste de cadastro está em beta hoje.",
+      a: "Testa, com uma conta de teste. Abra “Testar também a área com login” embaixo do formulário e dê o e-mail e a senha de uma conta de teste. O agente entra uma vez e usa o app por dentro sem enviar nem mudar dados. Nunca salvamos a conta. Login com Google, por link no e-mail ou com CAPTCHA não funciona.",
     },
     {
       q: "Preciso de conta ou de e-mail?",

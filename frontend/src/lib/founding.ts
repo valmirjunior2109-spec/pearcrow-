@@ -43,7 +43,7 @@ export const FOUNDING_HOW_STEPS_PT = [
 
 export const FOUNDING_PERKS_NOW = [
   "AI fixes on GitHub, unlocked after your first 30 days: connect a repository, and Pearcrow fixes the problems from your report, opens a pull request and merges it when your checks pass (security fixes wait for your review)",
-  "Your public pages checked automatically every day: pages that fail, broken links, JavaScript errors, failed requests and common security mistakes",
+  "The agent uses your public screens every day and finds pages that fail, buttons that break, broken links, JavaScript errors, failed requests and common security mistakes",
   "An email only when a NEW problem shows up, compared with the previous day",
   "Up to 3 apps monitored with the same email, on one subscription",
   "Cancel yourself anytime, in two clicks, from the billing page",
@@ -51,20 +51,20 @@ export const FOUNDING_PERKS_NOW = [
 
 export const FOUNDING_PERKS_NOW_PT = [
   "Correções com IA no GitHub, liberadas depois dos seus primeiros 30 dias: conecte um repositório e a Pearcrow corrige os problemas do relatório, abre um pull request e faz o merge quando os seus checks passarem (as de segurança esperam a sua revisão)",
-  "Suas páginas públicas verificadas automaticamente todo dia: páginas que falham, links quebrados, erros de JavaScript, requisições que falham e erros comuns de segurança",
+  "O agente usa as suas telas públicas todo dia e acha páginas que falham, botões que quebram, links quebrados, erros de JavaScript, requisições que falham e erros comuns de segurança",
   "Um e-mail só quando aparece um problema NOVO, comparado com o dia anterior",
   "Até 3 apps monitorados com o mesmo e-mail, numa assinatura só",
   "Cancele sozinho quando quiser, em dois cliques, na página de assinatura",
 ] as const;
 
 export const FOUNDING_PERKS_LAUNCH = [
-  "Flows behind a login (sign-up, login, checkout) run by a test account",
+  "The area behind the login in the daily monitor, with a test account",
   "More frequent checks, read-only by default",
   "Each run compared with your last working version",
 ] as const;
 
 export const FOUNDING_PERKS_LAUNCH_PT = [
-  "Fluxos com login (cadastro, login, checkout) rodados com uma conta de teste",
+  "A área com login no monitor diário, com uma conta de teste",
   "Verificações mais frequentes, só leitura por padrão",
   "Cada execução comparada com a última versão que funcionava",
 ] as const;
