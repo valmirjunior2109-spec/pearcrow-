@@ -32,7 +32,7 @@ const COPY = {
     switchShort: "PT",
     about: "Pearcrow tests apps built with AI in a real browser and shows what broke, with the evidence to fix it. Today: the Pearcrow Check, a free check of your public pages with a paid full report.",
     footer: "Footer",
-    links: { check: "Pearcrow Check (free)", guides: "Guides", open: "stillworks (open source)", privacy: "Privacy", terms: "Terms", contact: "Contact" },
+    links: { check: "Pearcrow Check (free)", guides: "Guides", open: "stillworks (open source)", privacy: "Privacy", terms: "Terms", security: "Security", contact: "Contact" },
   },
   pt: {
     nav: [
@@ -49,7 +49,7 @@ const COPY = {
     switchShort: "EN",
     about: "A Pearcrow testa apps feitos com IA num navegador real e mostra o que quebrou, com a evidência para corrigir. Hoje: o Pearcrow Check, um teste grátis das suas páginas públicas com relatório completo pago.",
     footer: "Rodapé",
-    links: { check: "Pearcrow Check (grátis)", guides: "Guias (em inglês)", open: "stillworks (open source)", privacy: "Privacidade", terms: "Termos", contact: "Contato" },
+    links: { check: "Pearcrow Check (grátis)", guides: "Guias (em inglês)", open: "stillworks (open source)", privacy: "Privacidade", terms: "Termos", security: "Segurança", contact: "Contato" },
   },
 } satisfies Record<Locale, unknown>;
 
@@ -191,6 +191,11 @@ export function WaitlistFooter() {
             <li>
               <Link href="/terms" className={link}>
                 {t.links.terms}
+              </Link>
+            </li>
+            <li>
+              <Link href="/security" className={link}>
+                {t.links.security}
               </Link>
             </li>
             <li>

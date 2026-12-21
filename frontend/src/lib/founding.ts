@@ -75,13 +75,23 @@ export const FOUNDING_PERKS_LAUNCH_PT = [
  * O preço travado é promessa dos termos (/terms): nunca migrar assinaturas ativas para um preço novo do Stripe;
  * um preço novo vale só para quem assinar depois.
  */
-export const FOUNDING_PRICE_WHY_TITLE = "Why US$ 19 while it's early";
-export const FOUNDING_PRICE_WHY_TITLE_PT = "Por que US$ 19 agora, no começo";
+/**
+ * O preço de fundador tem prazo: quem assinar até FOUNDING_PRICE_ENDS fica com US$ 19 enquanto seguir assinando;
+ * depois disso, quem assinar paga FOUNDING_NEXT_PRICE. Na data, criar o preço novo no Stripe (sem migrar ninguém)
+ * e trocar STRIPE_FOUNDING_CUSTOMERS_PRICE_ID.
+ */
+export const FOUNDING_PRICE_ENDS = { iso: "2027-01-31", en: "January 31, 2027", pt: "31 de janeiro de 2027" } as const;
+export const FOUNDING_NEXT_PRICE = "US$ 49";
+export const FOUNDING_DEADLINE_NOTE = `Founding price until ${FOUNDING_PRICE_ENDS.en}. After that, new subscribers pay ${FOUNDING_NEXT_PRICE}/month. Subscribe before and you keep US$ 19 for as long as you stay subscribed.`;
+export const FOUNDING_DEADLINE_NOTE_PT = `Preço de fundador até ${FOUNDING_PRICE_ENDS.pt}. Depois disso, quem assinar paga ${FOUNDING_NEXT_PRICE}/mês. Assine antes e fique com US$ 19 enquanto seguir assinando.`;
+
+export const FOUNDING_PRICE_WHY_TITLE = `Why US$ 19 until ${FOUNDING_PRICE_ENDS.en}`;
+export const FOUNDING_PRICE_WHY_TITLE_PT = `Por que US$ 19 até ${FOUNDING_PRICE_ENDS.pt}`;
 
 export const FOUNDING_PRICE_WHY = [
   "Under US$ 6.50 per app: one subscription covers up to 3 apps.",
   "It replaces opening every page on desktop and phone after each deploy, every day, and comparing with yesterday.",
-  "Your price stays US$ 19 while you stay subscribed, including login flows and more frequent checks when they launch.",
+  `Founding price: on ${FOUNDING_PRICE_ENDS.en} it goes up to ${FOUNDING_NEXT_PRICE}/month for new subscribers. Yours stays US$ 19 while you stay subscribed, including login flows and more frequent checks when they launch.`,
   "Bought the US$ 29 report? Subscribe within 14 days and it counts as credit: your first month is free.",
   `Low risk: your first payment is refundable on request within ${FOUNDING_TERMS.refundDays} days, and you cancel yourself anytime.`,
 ] as const;
@@ -89,7 +99,7 @@ export const FOUNDING_PRICE_WHY = [
 export const FOUNDING_PRICE_WHY_PT = [
   "Menos de US$ 6,50 por app: uma assinatura cobre até 3 apps.",
   "Substitui abrir cada página no computador e no celular depois de cada deploy, todo dia, e comparar com ontem.",
-  "Seu preço fica em US$ 19 enquanto você seguir assinando, inclusive quando entrarem os fluxos com login e as verificações mais frequentes.",
+  `Preço de fundador: em ${FOUNDING_PRICE_ENDS.pt} ele sobe para ${FOUNDING_NEXT_PRICE}/mês para quem assinar depois. O seu fica em US$ 19 enquanto você seguir assinando, inclusive quando entrarem os fluxos com login e as verificações mais frequentes.`,
   "Comprou o relatório completo? Assinando em até 14 dias, o valor dele vira crédito: o primeiro mês sai de graça.",
   `Risco baixo: a primeira mensalidade é reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias, e você cancela sozinho quando quiser.`,
 ] as const;

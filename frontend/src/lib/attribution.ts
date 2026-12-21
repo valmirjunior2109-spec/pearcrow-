@@ -1,17 +1,15 @@
 import { UTM_KEYS, type Utm } from "@/lib/waitlist";
 
 /**
- * A primeira origem de cada visitante (first-touch), num cookie first-party: de qual campanha (UTM) e de
- * qual site a pessoa chegou na primeira vez, e em que página entrou. Complementa a origem da aba atual
- * (lib/funnel.ts, last-touch), que já vai nas colunas utm_* da lista de espera.
+ * A origem da visita: de qual campanha (UTM) e de qual site a pessoa chegou, e em que página entrou.
+ * Fica só na memória da página e vai junto do pedido; nenhum cookie é gravado.
  *
- * - O cookie é gravado uma vez e nunca é sobrescrito (nem por uma visita "direta" depois).
  * - Só guarda o domínio do site de origem, nunca a URL completa de onde a pessoa veio.
  * - Serve só para analytics e segmentação: o servidor valida tudo e nunca decide nada sensível com isso.
  */
 
+/** O cookie que existia até dezembro de 2026; hoje só é apagado. */
 export const ATTRIBUTION_COOKIE = "publishub_attribution";
-const MAX_AGE_DAYS = 90;
 
 export interface FirstTouch {
   utm: Utm;
@@ -54,49 +52,29 @@ export function referrerDomain(referrer: string, ownHost: string): string {
   }
 }
 
-function readCookie(name: string): string | null {
-  const prefix = `${name}=`;
-  for (const part of document.cookie.split(";")) {
-    const item = part.trim();
-    if (item.startsWith(prefix)) return item.slice(prefix.length);
-  }
-  return null;
-}
-
-/** A primeira origem gravada neste navegador, ou null. */
-export function readFirstTouch(): FirstTouch | null {
-  if (typeof document === "undefined") return null;
-  try {
-    const raw = readCookie(ATTRIBUTION_COOKIE);
-    if (!raw) return null;
-    const value = JSON.parse(decodeURIComponent(raw)) as Partial<FirstTouch>;
-    return value && typeof value === "object" ? { utm: value.utm ?? {}, referrer: value.referrer ?? "", landing: value.landing ?? "/", at: value.at ?? "" } : null;
-  } catch {
-    return null;
-  }
-}
+/** O que esta visita traz: a campanha da URL, o domínio de origem e a página onde a pessoa entrou. Nada fica guardado. */
+let current: FirstTouch | null = null;
 
 /**
- * Grava a primeira origem, se ainda não existe. Chamada em toda visita (WaitlistTracker), mas só a
- * primeira grava: uma visita depois, com ou sem UTM, não muda o que já está lá.
+ * A origem desta visita, só em memória (sem cookie, sem armazenamento). Antes ficava 90 dias no cookie
+ * publishub_attribution; agora esse cookie é apagado do navegador de quem ainda o tem.
  */
 export function captureFirstTouch(): FirstTouch | null {
   if (typeof window === "undefined") return null;
-  const existing = readFirstTouch();
-  if (existing) return existing;
-  const touch: FirstTouch = {
+  if (current) return current;
+  try {
+    // apaga o cookie antigo de quem visitou antes desta mudança
+    if (document.cookie.includes(`${ATTRIBUTION_COOKIE}=`)) document.cookie = `${ATTRIBUTION_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax`;
+  } catch {
+    // cookies bloqueados: nada para apagar
+  }
+  current = {
     utm: utmFromUrl(window.location.search),
     referrer: referrerDomain(document.referrer, window.location.hostname),
     landing: cleanPath(window.location.pathname),
     at: new Date().toISOString(),
   };
-  try {
-    const secure = window.location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${ATTRIBUTION_COOKIE}=${encodeURIComponent(JSON.stringify(touch))}; Max-Age=${MAX_AGE_DAYS * 86400}; Path=/; SameSite=Lax${secure}`;
-  } catch {
-    // cookies bloqueados: a inscrição segue só com a origem da aba
-  }
-  return touch;
+  return current;
 }
 
 /** O que a inscrição leva além da origem da aba: a primeira origem e a página onde a pessoa se inscreveu. */

@@ -1,4 +1,4 @@
-import { ATTRIBUTION_COOKIE, cleanPath, type FirstTouch } from "@/lib/attribution";
+import { cleanPath, type FirstTouch } from "@/lib/attribution";
 import { AI_TOOLS, BUILDING_MAX, PRIORITY_FLOWS, REF_CODE_RE, UTM_KEYS, WAITLIST_FORMS, type AiTool, type PriorityFlow, type Utm, type WaitlistForm } from "@/lib/waitlist";
 
 /**
@@ -72,24 +72,9 @@ export function cleanConversionPath(value: unknown): string | null {
   return cleanPath(text.split(/[?#]/)[0] ?? "/");
 }
 
-/**
- * A primeira origem (lib/attribution.ts): do cookie publishub_attribution, ou do corpo do pedido quando o
- * navegador bloqueia cookies. Tudo é revalidado aqui; o que não passa vira vazio.
- */
-export function cleanFirstTouch(request: Request, bodyValue: unknown, ownHost: string | null): FirstTouch | null {
-  let raw: unknown = null;
-  const cookie = request.headers.get("cookie") ?? "";
-  for (const part of cookie.split(";")) {
-    const item = part.trim();
-    if (item.startsWith(`${ATTRIBUTION_COOKIE}=`)) {
-      try {
-        raw = JSON.parse(decodeURIComponent(item.slice(ATTRIBUTION_COOKIE.length + 1)));
-      } catch {
-        raw = null;
-      }
-    }
-  }
-  if (!raw || typeof raw !== "object") raw = bodyValue;
+/** A origem da visita (lib/attribution.ts), do corpo do pedido. Tudo é revalidado aqui; o que não passa vira vazio. */
+export function cleanFirstTouch(_request: Request, bodyValue: unknown, ownHost: string | null): FirstTouch | null {
+  const raw: unknown = bodyValue;
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Record<string, unknown>;
   const at = typeof value.at === "string" && !Number.isNaN(Date.parse(value.at)) ? new Date(value.at).toISOString() : new Date().toISOString();

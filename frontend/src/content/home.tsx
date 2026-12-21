@@ -2,10 +2,12 @@ import Link from "next/link";
 import type { FaqItem } from "@/components/FaqList";
 import { CHECK_LIMIT_PER_HOUR } from "@/lib/check/types";
 import {
+  FOUNDING_NEXT_PRICE,
   FOUNDING_PERKS_LAUNCH,
   FOUNDING_PERKS_LAUNCH_PT,
   FOUNDING_PERKS_NOW,
   FOUNDING_PERKS_NOW_PT,
+  FOUNDING_PRICE_ENDS,
   FOUNDING_PRICE_WHY,
   FOUNDING_PRICE_WHY_PT,
   FOUNDING_PRICE_WHY_TITLE,
@@ -343,7 +345,7 @@ const en = {
     },
     founding: {
       name: "Founding plan",
-      badge: "Pay now · price locked",
+      badge: `US$ 19 until ${FOUNDING_PRICE_ENDS.en}, then ${FOUNDING_NEXT_PRICE}`,
       tagline: "AI fixes merged on your GitHub, plus daily monitoring. The roadmap comes at the same price as it launches.",
       first: `No test needed to subscribe. After paying, run the free check, then use "Fix it on GitHub" on the report (with your subscription email) or turn on daily monitoring. Your first payment is refundable on request within ${R} days.`,
       perksTitle: "If you subscribe, from day one:",
@@ -721,7 +723,7 @@ const pt: HomeCopy = {
     },
     founding: {
       name: "Plano Fundador",
-      badge: "Pague agora · preço travado",
+      badge: `US$ 19 até ${FOUNDING_PRICE_ENDS.pt}, depois ${FOUNDING_NEXT_PRICE}`,
       tagline: "Correções com IA com merge no seu GitHub, mais o monitoramento diário. O roadmap entra no mesmo preço conforme for lançando.",
       first: `Não precisa testar antes de assinar. Depois de pagar, faça o teste grátis e use "Corrigir no GitHub" no relatório (com o e-mail da assinatura) ou ligue o monitor diário. A primeira mensalidade é reembolsável a pedido em até ${R} dias.`,
       perksTitle: "Se você assinar, desde o primeiro dia:",
