@@ -7,6 +7,7 @@ import { runCheck } from "@/lib/check/run";
 import { CHECK_LABELS, type ActionStep, type CheckId, type CheckReport, type CheckResult, type CheckScreenshots, type CheckStats, type CheckStatus } from "@/lib/check/types";
 import type { Utm } from "@/lib/waitlist";
 import { db } from "./db";
+import type { Credentials } from "@/lib/check/login";
 import { exploreDecider } from "./explore-agent";
 import { captureServer } from "./posthog";
 
@@ -18,9 +19,10 @@ import { captureServer } from "./posthog";
 /** Prazo do teste: cabe nos 60 s da função na Vercel, com folga para gravar o resultado. */
 export const CHECK_DEADLINE_MS = Number(process.env.CHECK_DEADLINE_MS) || 45000;
 /** Um teste "running" há mais que isso morreu no meio (a função foi encerrada). */
-const STALE_MS = 5 * 60 * 1000;
-/** Quanto tempo o agente usa o app, além do prazo acima (a função tem 180 s). */
+const STALE_MS = 6 * 60 * 1000;
+/** Quanto tempo o agente usa o app, além do prazo acima (a função tem 300 s). Com login há mais telas. */
 export const EXPLORE_DEADLINE_MS = Number(process.env.EXPLORE_DEADLINE_MS) || 90000;
+const LOGIN_EXPLORE_MS = 150000;
 /** Teto de testes por hora no site inteiro: o custo de navegador não dispara com um robô. */
 const GLOBAL_PER_HOUR = Number(process.env.CHECK_GLOBAL_PER_HOUR) || 300;
 
@@ -129,8 +131,11 @@ export const checkStats = unstable_cache(
   { revalidate: 600, tags: ["app-check-stats"] },
 );
 
-/** probeFiles: quem pediu declarou que pode testar o app (lib/check/run.ts). Roda um teste da fila. Só um processo pega cada teste (o update só vale se ainda estiver "queued"). */
-export async function runQueuedCheck(id: string, locale: Locale = "en", { probeFiles = false, explore = false }: { probeFiles?: boolean; explore?: boolean } = {}): Promise<void> {
+/**
+ * ai: false = a ordem padrão, igual todo dia (o Monitor, para comparar um dia com o outro).
+ * account: a conta de teste do app, só na memória desta execução: nunca gravar nem registrar em log.
+ * probeFiles: quem pediu declarou que pode testar o app (lib/check/run.ts). Roda um teste da fila. Só um processo pega cada teste (o update só vale se ainda estiver "queued"). */
+export async function runQueuedCheck(id: string, locale: Locale = "en", { probeFiles = false, explore = false, ai = true, account }: { probeFiles?: boolean; explore?: boolean; ai?: boolean; account?: Credentials } = {}): Promise<void> {
   const { data, error } = await db()
     .from("app_checks")
     .update({ status: "running", started_at: new Date().toISOString() })
@@ -156,7 +161,7 @@ export async function runQueuedCheck(id: string, locale: Locale = "en", { probeF
       deadlineMs: CHECK_DEADLINE_MS,
       locale,
       probeFiles,
-      ...(explore && { explore: { deadlineMs: EXPLORE_DEADLINE_MS, decide: exploreDecider(), onStep } }),
+      ...(explore && { explore: { deadlineMs: account ? LOGIN_EXPLORE_MS : EXPLORE_DEADLINE_MS, decide: ai ? exploreDecider() : undefined, account, onStep } }),
     });
     await saving;
     const { error: saveError } = await db()

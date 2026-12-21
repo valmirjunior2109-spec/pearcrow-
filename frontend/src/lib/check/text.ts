@@ -80,6 +80,12 @@ const en = {
   broke: { js: "JavaScript error", request: "Request failed", notFound: 'Shows "not found"', blank: "The screen went blank", frozen: "The page stopped responding" },
   actionsFail: (bad: number, total: number, screens: number) => `${bad} of ${total} action(s) broke, across ${screens} screen(s).`,
   actionsOk: (total: number, screens: number) => `The agent used ${total} thing(s) across ${screens} screen(s) and nothing broke.`,
+  login: {
+    ok: "It signed in with your test account and used the area behind the login.",
+    rejected: "It couldn't sign in with the test account, so it only used the public part. Check the email and password.",
+    not_found: "It didn't find a login form it could use (Google or email-link logins aren't supported), so it only used the public part.",
+    captcha: "The login is protected by a CAPTCHA, so it only used the public part.",
+  },
   actionsSkip: "The agent found nothing to use on the public pages, or ran out of time.",
   failed: "We couldn't finish the check. Please try again in a minute.",
 };
@@ -161,6 +167,12 @@ const pt: CheckText = {
   broke: { js: "Erro de JavaScript", request: "Requisição com falha", notFound: "Mostra “não encontrado”", blank: "A tela ficou em branco", frozen: "A página parou de responder" },
   actionsFail: (bad, total, screens) => `${bad} de ${total} ação(ões) quebraram, em ${screens} tela(s).`,
   actionsOk: (total, screens) => `O agente usou ${total} coisa(s) em ${screens} tela(s) e nada quebrou.`,
+  login: {
+    ok: "Ele entrou com a sua conta de teste e usou a área com login.",
+    rejected: "Ele não conseguiu entrar com a conta de teste, então usou só a parte pública. Confira o e-mail e a senha.",
+    not_found: "Ele não achou um formulário de login que desse para usar (login com Google ou por link no e-mail não funciona), então usou só a parte pública.",
+    captcha: "O login é protegido por CAPTCHA, então ele usou só a parte pública.",
+  },
   actionsSkip: "O agente não achou o que usar nas páginas públicas, ou o tempo acabou.",
   failed: "Não conseguimos terminar o teste. Tente de novo daqui a um minuto.",
 };

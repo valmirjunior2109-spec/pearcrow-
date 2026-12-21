@@ -565,6 +565,27 @@ export function compareIssues(previous: CheckIssue[], current: CheckIssue[]): Is
   };
 }
 
+const stepKey = (step: ActionStep) => `${step.kind}|${step.label}|${step.route}`;
+
+/** O agente do outro teste passou por isto? Sem repetir a mesma ação, sumir ou aparecer não quer dizer nada. */
+function triedIn(issue: CheckIssue, from: CheckResult, other: CheckResult): "worked" | "broke" | "absent" | "unknown" {
+  const step = from.actions?.steps[Number(issue.key.replace("action-", ""))];
+  if (!step || !other.actions || (from.actions?.login === "ok") !== (other.actions.login === "ok")) return "unknown";
+  const same = other.actions.steps.find((s) => stepKey(s) === stepKey(step));
+  if (same) return same.problem ? "broke" : same.blocked ? "unknown" : "worked";
+  return other.actions.complete ? "absent" : "unknown";
+}
+
+/** Os problemas do teste anterior que o novo testou de novo: só eles podem contar como corrigidos. */
+export function retested(previous: CheckIssue[], before: CheckResult, now: CheckResult): CheckIssue[] {
+  return previous.filter((issue) => issue.source !== "actions" || triedIn(issue, before, now) !== "unknown");
+}
+
+/** Um problema novo do agente só é novo se, da outra vez, a mesma ação funcionou ou ainda não existia. */
+export function isNewBreak(issue: CheckIssue, now: CheckResult, before: CheckResult): boolean {
+  return issue.source !== "actions" || ["worked", "absent"].includes(triedIn(issue, now, before));
+}
+
 /** Quantos dos corrigidos eram "possíveis problemas" (crashes, requisições, páginas), não só avisos. */
 export function fixedProblemCount(comparison: IssueComparison): number {
   return comparison.fixed.filter(isProblem).length;

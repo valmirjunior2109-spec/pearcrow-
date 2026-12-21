@@ -4,6 +4,7 @@ import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "r
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { PixelLoader } from "@/components/ui/Pixel";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
@@ -21,7 +22,16 @@ const COPY = {
     urlPlaceholder: "myapp.vercel.app",
     starting: "Starting…",
     submit: "Check my app free",
-    note: "Free · No sign-up, no email · We never log in, and nothing is sent or changed in your app · By running it, you confirm the app is yours or you're allowed to test it",
+    note: "The agent is free. 1 problem: free report. 2 or more: US$ 29 for the full one. Nothing is sent or changed in your app.",
+    allowed: "By running it, you confirm the app is yours or you're allowed to test it.",
+    login: {
+      open: "Also test the area behind the login (optional)",
+      lead: "Use a test account, never your own. The agent signs in once, with email and password, and uses the inside of the app without sending or changing data.",
+      user: "Test account email or username",
+      password: "Test account password",
+      privacy: "We use the account only during this test and never save it. The names of the screens and buttons it finds inside do appear in the report.",
+      both: "Fill in both the email and the password, or leave both empty.",
+    },
   },
   pt: {
     needUrl: "Digite a URL do seu app, como meuapp.vercel.app.",
@@ -31,7 +41,16 @@ const COPY = {
     urlPlaceholder: "meuapp.vercel.app",
     starting: "Começando…",
     submit: "Testar meu app grátis",
-    note: "Grátis · Sem cadastro e sem e-mail · Nunca fazemos login, e nada é enviado ou mudado no seu app · Ao testar, você confirma que o app é seu ou que tem permissão para testá-lo",
+    note: "O agente é grátis. 1 problema: relatório grátis. 2 ou mais: R$ 149 pelo completo. Nada é enviado ou mudado no seu app.",
+    allowed: "Ao testar, você confirma que o app é seu ou que tem permissão para testá-lo.",
+    login: {
+      open: "Testar também a área com login (opcional)",
+      lead: "Use uma conta de teste, nunca a sua. O agente entra uma vez, com e-mail e senha, e usa o app por dentro sem enviar nem mudar dados.",
+      user: "E-mail ou usuário da conta de teste",
+      password: "Senha da conta de teste",
+      privacy: "Usamos a conta só durante este teste e nunca a salvamos. Os nomes das telas e botões que ele achar lá dentro aparecem no relatório.",
+      both: "Preencha o e-mail e a senha, ou deixe os dois vazios.",
+    },
   },
 } satisfies Record<Locale, unknown>;
 
@@ -61,6 +80,9 @@ export function CheckForm({ source, className, locale = "en", submitLabel, place
   const url = typed ?? prefill;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // a conta de teste vive só neste componente: some ao sair da página
+  const [user, setUser] = useState("");
+  const [password, setPassword] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function submit(event: FormEvent) {
@@ -73,10 +95,14 @@ export function CheckForm({ source, className, locale = "en", submitLabel, place
       inputRef.current?.focus();
       return;
     }
+    if (Boolean(user.trim()) !== Boolean(password)) {
+      setError(t.login.both);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, locale, allowed: true, ...attribution(), ...conversionContext() }) });
+      const response = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, locale, allowed: true, ...(password && { login: { user: user.trim(), password } }), ...attribution(), ...conversionContext() }) });
       const data = (await response.json().catch(() => ({}))) as {
         id?: string;
         deleteToken?: string;
@@ -92,7 +118,7 @@ export function CheckForm({ source, className, locale = "en", submitLabel, place
       } catch {
         // sem armazenamento: o relatório funciona igual, só sem o botão de apagar
       }
-      track("app_check_started", { source });
+      track("app_check_started", { source, login: Boolean(password) });
       router.push(localePath(locale, `/check/${data.id}`));
     } catch (err) {
       if (err instanceof TypeError) checkFailed("network");
@@ -154,8 +180,30 @@ export function CheckForm({ source, className, locale = "en", submitLabel, place
         {error ?? ""}
       </p>
       <p id={ids.note} className="mt-2 text-center text-sm text-muted">
-        {t.note}
+        {t.note} {t.allowed}
       </p>
+      <details className="group mx-auto mt-2 w-full max-w-xl text-center">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-accent [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
+            ›
+          </span>
+          {t.login.open}
+        </summary>
+        <div className="ph-no-capture mt-2 rounded-md border border-line bg-card p-4 text-left">
+          <p className="text-sm text-muted">{t.login.lead}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+              {t.login.user}
+              <Input type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={254} value={user} onChange={(e) => setUser(e.target.value)} disabled={busy} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+              {t.login.password}
+              <Input type="password" autoComplete="new-password" maxLength={200} value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} />
+            </label>
+          </div>
+          <p className="mt-3 text-sm text-muted">{t.login.privacy}</p>
+        </div>
+      </details>
     </form>
   );
 }

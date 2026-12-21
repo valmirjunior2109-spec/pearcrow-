@@ -21,7 +21,7 @@ const COPY = {
         ? "Everything passed today. The next deploy can change that: get an email the day something breaks."
         : `Fix ${problems === 1 ? "this problem" : `these ${problems} problems`}, then know right away if ${problems === 1 ? "it comes" : "they come"} back or something new breaks.`,
     text: "Every day Pearcrow runs this same check on your public pages and emails you only when a NEW problem shows up, compared with the previous day. Nothing that was already broken gets repeated. Fully automatic.",
-    scope: "Public pages only, read-only, like this check. Flows behind a login aren't covered yet. US$ 19/month, card via Stripe, cancel yourself anytime at /billing. One subscription covers up to 3 apps monitored with this email.",
+    scope: "The agent repeats the same tour of your public screens every day, and we only email you about what broke twice in a row. The area behind the login isn't in the monitor yet, because we don't save passwords. US$ 19/month, card via Stripe, cancel yourself anytime at /billing. One subscription covers up to 3 apps monitored with this email.",
     why: `Founding price until ${FOUNDING_PRICE_ENDS.en}, then ${FOUNDING_NEXT_PRICE}/month for new subscribers. Subscribe before and yours stays US$ 19 while you stay subscribed, login flows included when they launch. First payment refundable on request within ${FOUNDING_TERMS.refundDays} days.`,
     includesReport: "Subscribing also unlocks this full report, at no extra cost.",
     email: "Email for the alerts",
@@ -42,7 +42,7 @@ const COPY = {
         ? "Tudo passou hoje. O próximo deploy pode mudar isso: receba um e-mail no dia em que algo quebrar."
         : `Corrija ${problems === 1 ? "este problema" : `estes ${problems} problemas`} e saiba na hora se ${problems === 1 ? "ele voltar" : "eles voltarem"} ou se algo novo quebrar.`,
     text: "Todo dia a Pearcrow roda este mesmo teste nas suas páginas públicas e te avisa por e-mail só quando aparece um problema NOVO, comparado com o dia anterior. O que já estava quebrado não se repete. Tudo automático.",
-    scope: "Só páginas públicas, só leitura, como este teste. Fluxos com login ainda não entram. US$ 19/mês no cartão pelo Stripe, cancele sozinho quando quiser em /billing. Uma assinatura cobre até 3 apps monitorados com este e-mail.",
+    scope: "O agente repete o mesmo caminho nas suas telas públicas todo dia, e só avisamos do que quebrou duas vezes seguidas. A área com login ainda não entra no monitor, porque não salvamos senhas. US$ 19/mês no cartão pelo Stripe, cancele sozinho quando quiser em /billing. Uma assinatura cobre até 3 apps monitorados com este e-mail.",
     why: `Preço de fundador até ${FOUNDING_PRICE_ENDS.pt}; depois, ${FOUNDING_NEXT_PRICE}/mês para quem assinar. Assine antes e o seu fica em US$ 19 enquanto seguir assinando, com os fluxos de login inclusos quando entrarem. Primeira mensalidade reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias.`,
     includesReport: "Assinando, este relatório completo também abre, sem custo extra.",
     email: "E-mail para os alertas",

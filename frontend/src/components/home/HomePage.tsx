@@ -61,7 +61,7 @@ const ECOSYSTEM_ICONS = [Terminal, Cloud];
 const PROBLEM_ICONS = [Bot, CloudOff, EyeOff, KeyRound];
 const STEP_ICONS = [Plug, ScanSearch, MousePointerClick, FileSearch];
 const PRIVACY_ICONS = [KeyRound, ShieldCheck, Box, Database];
-const TOOLS = ["Claude Code", "Cursor", "Lovable", "Replit", "Bolt", "v0"];
+const TOOLS = ["Claude Code", "Lovable", "Base44", "Bolt", "Replit", "Cursor", "v0"];
 
 
 /** O h1 com um trecho em amarelo (se o trecho não estiver no texto, o h1 sai sem marca). */

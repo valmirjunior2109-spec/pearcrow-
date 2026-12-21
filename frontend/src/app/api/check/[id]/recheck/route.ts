@@ -8,7 +8,7 @@ import { crossSite, readJson } from "@/lib/server/waitlist";
 
 export const runtime = "nodejs";
 // o teste roda depois da resposta (after), dentro do mesmo limite da função
-export const maxDuration = 180;
+export const maxDuration = 300;
 
 /**
  * POST { token, locale? } → { id, deleteToken }.

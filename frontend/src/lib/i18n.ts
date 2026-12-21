@@ -55,6 +55,7 @@ const API_ERRORS_PT: Record<string, string> = {
   BUSY: "Muita gente testando apps agora. Tente de novo em alguns minutos.",
   NOT_CONFIGURED: "Isso não está disponível agora. Tente de novo mais tarde.",
   INVALID_URL: "Digite um endereço público válido, como meuapp.vercel.app.",
+  LOGIN_HTTPS: "Para testar a área com login, use o endereço https:// do seu app.",
   INVALID_VERDICT: "Escolha o que você achou da proposta.",
   INVALID_MESSAGE: "Conte o que você acha em uma ou duas frases.",
   FEEDBACK_ERROR: "Não conseguimos enviar seu feedback. Mande um e-mail para nós.",

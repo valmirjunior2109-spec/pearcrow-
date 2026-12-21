@@ -7,7 +7,7 @@ import { readJson } from "@/lib/server/waitlist";
 
 export const runtime = "nodejs";
 // o teste roda depois da resposta (after), dentro do mesmo limite da função
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 /** POST { monitorId, checkId, locale } (só do agendamento) → 202. Roda o teste do monitor e manda o alerta se precisar. */
 export async function POST(request: Request) {

@@ -9,7 +9,8 @@ import { PixelIcon, PixelLoader, type PixelIconName } from "@/components/ui/Pixe
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { sendFunnelEvent } from "@/lib/funnel";
-import { agentPrompt, buildIssues, compareIssues, countIssues, countParts, fixedProblemCount, formatWhen, isFixable, isProblem, problemCount, publicSummary, type CheckIssue } from "@/lib/check/issues";
+import { agentPrompt, buildIssues, compareIssues, countIssues, countParts, fixedProblemCount, formatWhen, isFixable, isProblem, problemCount, publicSummary, retested, type CheckIssue } from "@/lib/check/issues";
+import { CHECK_TEXT } from "@/lib/check/text";
 import { displayUrl, redact } from "@/lib/check/redact";
 import { deleteTokenKey, type ActionStep, type CheckItem, type CheckReport, type Verdict } from "@/lib/check/types";
 import { FOUNDING_PATH, FOUNDING_TERMS, FOUNDING_TERMS_ANCHOR, FOUNDING_PLAN_ON_SALE, MONITOR_ON_SALE, STILLWORKS_URL } from "@/lib/founding";
@@ -48,6 +49,8 @@ const COPY = {
     agentTitle: "What the agent did in your app",
     agentLead: (n: number, screens: number) => `${plural(n, "action", "actions")} on ${plural(screens, "screen", "screens")}. Anything that would send or change data was stopped before leaving the browser.`,
     agentPartial: "It ran out of time before using everything it found.",
+    login: CHECK_TEXT.en.login,
+    recheckLogin: "Checking again only covers the public part, because we didn't save your test account. To test behind the login again, run a new check.",
     takes: "This usually takes one to two minutes. Keep this page open.",
     copied: "Report link copied",
     copyLink: "Copy private report link",
@@ -85,13 +88,13 @@ const COPY = {
     cleanWithNotes: (n: number) => `${plural(n, "other thing is", "other things are")} worth a look below.`,
     honest: "We didn't find problems on the public pages checked in this run. That doesn't guarantee that flows behind a login, forms, checkout or other journeys are working.",
     tiles: { security: "Security", crash: "Crashes", request: "Failed requests", page: "Broken pages" },
-    scope: (s: string) => `The check took ${s} s. The agent uses the public part of your app: it doesn't log in, never sends a form for real, and doesn't test flows behind a login. The security part looks for common mistakes; it isn't a full audit.`,
-    agent: "Copy report for Claude / Cursor",
+    scope: (s: string) => `The check took ${s} s. The agent never sends a form for real, so it stops before finishing a purchase or a sign-up. The security part looks for common mistakes; it isn't a full audit.`,
+    agent: "Copy the prompt for your AI tool",
     agentCopied: "Report copied",
     agentFailed: "Couldn't copy automatically. Select the report below and copy it:",
-    agentHint: "Paste it into your coding agent: it gets each problem, the evidence and where to start, without screenshots or private data.",
+    agentHint: "Paste it into Claude Code, Lovable, Base44, Bolt, Replit, Cursor or v0: it gets each problem, the evidence and where to start, without screenshots or private data.",
     unlockAgent: "Unlock the full report and the agent prompt",
-    unlockAgentHint: (n: number) => `Below: one problem in full, free. The other ${n === 1 ? "one" : n} and the prompt for your coding agent are in the full report (US$ 29, one-time).`,
+    unlockAgentHint: (n: number) => `Below: one problem in full, free. The other ${n === 1 ? "one" : n} and the prompt to paste into Claude Code, Lovable, Base44, Bolt or Replit are in the full report (US$ 29, one-time).`,
     exampleLead: "The most serious problem, in full and free. The others are listed below and open in the full report.",
     privateLink: "Only people with this link can see this report. It isn't listed anywhere and search engines don't index it.",
     issuesTitle: "What we found",
@@ -134,6 +137,8 @@ const COPY = {
     agentTitle: "O que o agente fez no seu app",
     agentLead: (n: number, screens: number) => `${plural(n, "ação", "ações")} em ${plural(screens, "tela", "telas")}. O que enviaria ou mudaria dados foi parado antes de sair do navegador.`,
     agentPartial: "O tempo acabou antes de ele usar tudo o que achou.",
+    login: CHECK_TEXT.pt.login,
+    recheckLogin: "O reteste cobre só a parte pública, porque não salvamos a sua conta de teste. Para testar a área com login de novo, faça um novo teste.",
     takes: "Isso costuma levar de um a dois minutos. Mantenha esta página aberta.",
     copied: "Link do relatório copiado",
     copyLink: "Copiar link privado do relatório",
@@ -171,13 +176,13 @@ const COPY = {
     cleanWithNotes: (n: number) => `${plural(n, "outro ponto merece", "outros pontos merecem")} uma olhada logo abaixo.`,
     honest: "Não encontramos problemas nas páginas públicas testadas nesta execução. Isso não garante que fluxos autenticados, formulários, checkout ou outras jornadas estejam funcionando.",
     tiles: { security: "Segurança", crash: "Crashes", request: "Requisições com falha", page: "Páginas quebradas" },
-    scope: (s: string) => `O teste levou ${s} s. O agente usa a parte pública do seu app: não faz login, nunca envia um formulário de verdade e não testa fluxos por trás de um login. A parte de segurança procura erros comuns; não é uma auditoria completa.`,
-    agent: "Copiar relatório para Claude / Cursor",
+    scope: (s: string) => `O teste levou ${s} s. O agente nunca envia um formulário de verdade, então para antes de concluir uma compra ou um cadastro. A parte de segurança procura erros comuns; não é uma auditoria completa.`,
+    agent: "Copiar o prompt para a sua ferramenta de IA",
     agentCopied: "Relatório copiado",
     agentFailed: "Não deu para copiar automaticamente. Selecione o relatório abaixo e copie:",
-    agentHint: "Cole no seu agente de IA: ele recebe cada problema, a evidência e por onde começar, sem prints nem dados privados.",
+    agentHint: "Cole no Claude Code, Lovable, Base44, Bolt, Replit, Cursor ou v0: ele recebe cada problema, a evidência e por onde começar, sem prints nem dados privados.",
     unlockAgent: "Desbloquear o relatório completo e o prompt",
-    unlockAgentHint: (n: number) => `Abaixo: um problema inteiro, de graça. Os outros ${n} e o prompt para o seu agente de IA estão no relatório completo (R$ 149, pagamento único).`,
+    unlockAgentHint: (n: number) => `Abaixo: um problema inteiro, de graça. Os outros ${n} e o prompt para colar no Claude Code, Lovable, Base44, Bolt ou Replit estão no relatório completo (R$ 149, pagamento único).`,
     exampleLead: "O problema mais grave, inteiro e de graça. Os outros aparecem listados abaixo e abrem no relatório completo.",
     privateLink: "Só quem tem este link vê este relatório. Ele não aparece em lugar nenhum e não é indexado por buscadores.",
     issuesTitle: "O que encontramos",
@@ -645,7 +650,7 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
       stop = true;
     };
   }, [prevId, done, report?.url, locale]);
-  const previousIssues = useMemo(() => (previous?.result ? buildIssues(previous.result, locale) : null), [previous, locale]);
+  const previousIssues = useMemo(() => (previous?.result ? (report?.result ? retested(buildIssues(previous.result, locale), previous.result, report.result) : buildIssues(previous.result, locale)) : null), [previous, report, locale]);
   const comparison = previousIssues && !preview ? compareIssues(previousIssues, issues) : null;
   const win = comparison ? { fixed: fixedProblemCount(comparison) || comparison.fixed.length, remaining: problemCount(countIssues(issues)) } : null;
 
@@ -747,6 +752,7 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
             </div>
           ))}
         </dl>
+        {result.actions?.login && <p className="mt-4 font-semibold">{t.login[result.actions.login]}</p>}
         <p className="mt-4 text-sm text-muted">{t.scope((result.meta.durationMs / 1000).toFixed(0))}</p>
 
         {preview ? (
@@ -778,6 +784,7 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
 
         <div className="mt-5 border-t border-line pt-4">
           <ReportLinks id={report.id} t={t} locale={locale} />
+          {result.actions?.login === "ok" && <p className="mt-3 text-sm text-muted">{t.recheckLogin}</p>}
           <p className="mt-3 flex items-start gap-2 text-sm text-muted">
             <Lock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{t.privateLink}</span>
