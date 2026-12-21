@@ -1,7 +1,8 @@
 import { INTL_LOCALE, type Locale } from "../i18n";
 import { isHydrationError } from "./page";
 import { displayUrl, hostOf, redact, routeOf } from "./redact";
-import { CHECK_LABELS, CHECK_LABELS_PT, type CheckId, type CheckItem, type CheckResult } from "./types";
+import { CHECK_TEXT } from "./text";
+import { CHECK_LABELS, CHECK_LABELS_PT, type ActionStep, type CheckId, type CheckItem, type CheckResult } from "./types";
 
 /**
  * Os problemas do relatório, um por item, a partir do que o teste já grava (as verificações e as
@@ -68,6 +69,10 @@ const TEXT = {
     blockedDesc: "This page answered our browser with an access error. That's normal for pages behind a login or protected against bots, so it isn't counted as a broken page.",
     authRequest: (reason: string) => `A request needed a login (${reason})`,
     authRequestDesc: "The page asked for something that requires a signed-in user. On a public page this is often expected, for example when it checks whether someone is logged in.",
+    broke: (step: ActionStep) => (step.kind === "input" ? `Breaks when filling in “${step.label}”` : step.kind === "link" ? `Breaks when opening “${step.label}”` : `Breaks when clicking “${step.label}”`),
+    brokeDesc: (confirmed: boolean) => (confirmed ? "The agent used this like a visitor would and it broke. We repeated it in a clean browser and it broke again." : "The agent used this like a visitor would and it broke once. It didn't break again, or we couldn't repeat it, so it may be intermittent."),
+    inert: (label: string) => `“${label}” doesn't seem to do anything`,
+    inertDesc: "The agent clicked this button and nothing changed on the screen and no request was made. It may be waiting for something else first, or not be wired up.",
     secret: (what: string) => `Secret key exposed in the browser: ${what}`,
     secretDesc: "This key is in code that every visitor downloads, so anyone can copy it and use it as you. We show only its type, never its value.",
     file: (what: string) => `Private file open to anyone: ${what}`,
@@ -85,6 +90,7 @@ const TEXT = {
       cookies: "Set HttpOnly, Secure and SameSite on the session cookie where the server creates it.",
       security_headers: "Add these headers in your framework or host config (next.config, vercel.json, _headers). Start Content-Security-Policy in report-only mode so it doesn't break the app.",
       source_maps: "Turn off source maps in the production build, or upload them only to your error tracker.",
+      inert: "Check that the button has a click handler and that it isn't failing silently (an early return, a missing condition or a disabled state that isn't visible).",
       crash: "Open the page with the browser console open, reproduce the error and find the file and line it comes from. Check for missing data (undefined or null) or an environment variable that isn't set in production.",
       hydration: "Look for text that changes between server and browser, like dates, time zones, random values or window checks, and render it only after the page mounts.",
       reload: "Look for a redirect that points to the page itself: location.replace, location.reload, a meta refresh tag or a trailing-slash rule.",
@@ -143,6 +149,10 @@ const TEXT = {
     blockedDesc: "Esta página respondeu ao nosso navegador com um erro de acesso. Isso é normal em páginas que exigem login ou têm proteção contra robôs, então não conta como página quebrada.",
     authRequest: (reason: string) => `Uma requisição exigiu login (${reason})`,
     authRequestDesc: "A página pediu algo que exige um usuário logado. Numa página pública isso costuma ser esperado, por exemplo quando ela confere se alguém está logado.",
+    broke: (step: ActionStep) => (step.kind === "input" ? `Quebra ao preencher “${step.label}”` : step.kind === "link" ? `Quebra ao abrir “${step.label}”` : `Quebra ao clicar em “${step.label}”`),
+    brokeDesc: (confirmed: boolean) => (confirmed ? "O agente usou isto como um visitante usaria e quebrou. Repetimos num navegador limpo e quebrou de novo." : "O agente usou isto como um visitante usaria e quebrou uma vez. Não quebrou de novo, ou não deu para repetir, então pode ser intermitente."),
+    inert: (label: string) => `“${label}” parece não fazer nada`,
+    inertDesc: "O agente clicou neste botão, nada mudou na tela e nenhum pedido foi feito. Ele pode depender de outra coisa antes, ou não estar ligado a nada.",
     secret: (what: string) => `Chave secreta exposta no navegador: ${what}`,
     secretDesc: "Esta chave está no código que todo visitante baixa, então qualquer um pode copiá-la e usá-la como se fosse você. Mostramos só o tipo, nunca o valor.",
     file: (what: string) => `Arquivo privado aberto para qualquer um: ${what}`,
@@ -160,6 +170,7 @@ const TEXT = {
       cookies: "Defina HttpOnly, Secure e SameSite no cookie de sessão, onde o servidor o cria.",
       security_headers: "Adicione estes headers na configuração do framework ou do host (next.config, vercel.json, _headers). Comece a Content-Security-Policy em modo report-only para não quebrar o app.",
       source_maps: "Desligue os source maps no build de produção, ou envie-os só para a sua ferramenta de erros.",
+      inert: "Confira se o botão tem um handler de clique e se ele não falha em silêncio (um return antes da hora, uma condição que falta ou um estado desativado que não aparece).",
       crash: "Abra a página com o console do navegador aberto, reproduza o erro e encontre o arquivo e a linha de onde ele vem. Confira se falta algum dado (undefined ou null) ou uma variável de ambiente no deploy.",
       hydration: "Procure textos que mudam entre o servidor e o navegador, como datas, fuso horário, valores aleatórios ou checagens de window, e mostre-os só depois que a página montar.",
       reload: "Procure um redirecionamento que aponta para a própria página: location.replace, location.reload, uma tag meta refresh ou uma regra de barra no final da URL.",
@@ -375,6 +386,36 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
         step: RELOADS.test(reason) ? S.reload : S.link,
       });
     });
+  }
+
+  // o agente: o que quebra ao usar, sem repetir o que as verificações acima já mostram
+  const shown = new Set(issues.flatMap((issue) => issue.evidence));
+  const text = CHECK_TEXT[locale].broke;
+  const brokenOnce = new Set<string>();
+  for (const [i, step] of (result.actions?.steps ?? []).entries()) {
+    const label = redact(step.label);
+    if (step.problem) {
+      const evidence = redact(step.problem.text || text[step.problem.kind]);
+      const id = `${step.problem.kind}|${evidence}|${step.problem.text ? "" : step.route}`;
+      if (shown.has(evidence) || brokenOnce.has(id)) continue;
+      // um link que leva a um 404 já está nos links e nas páginas
+      if (step.problem.kind === "notFound" && step.kind === "link" && issues.some((issue) => issue.source === "links" || issue.source === "pages")) continue;
+      brokenOnce.add(id);
+      const kind: IssueKind = step.problem.kind === "js" || step.problem.kind === "frozen" ? "crash" : step.problem.kind === "request" ? "request" : "page";
+      issues.push({
+        key: `action-${i}`,
+        kind: step.confirmed ? kind : "other",
+        severity: step.confirmed ? "fail" : "warn",
+        source: "actions",
+        title: T.broke({ ...step, label }),
+        route: redact(step.route),
+        description: T.brokeDesc(Boolean(step.confirmed)),
+        evidence: [step.problem.text ? `${text[step.problem.kind]}: ${evidence}` : evidence],
+        step: kind === "crash" ? S.crash : kind === "request" ? (/HTTP 5/.test(step.problem.text) ? S.server : S.client) : S.pageError,
+      });
+    } else if (step.inert) {
+      issues.push({ key: `action-${i}`, kind: "other", severity: "warn", source: "actions", title: T.inert(label), route: redact(step.route), description: T.inertDesc, evidence: [], step: S.inert });
+    }
   }
 
   const others: [CheckId, keyof IssueText["steps"]][] = [

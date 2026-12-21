@@ -21,7 +21,7 @@ const COPY = {
     urlPlaceholder: "myapp.vercel.app",
     starting: "Starting…",
     submit: "Check my app free",
-    note: "Free · No sign-up, no email · Read-only: we never log in, submit forms or change anything · By running it, you confirm the app is yours or you're allowed to test it",
+    note: "Free · No sign-up, no email · We never log in, and nothing is sent or changed in your app · By running it, you confirm the app is yours or you're allowed to test it",
   },
   pt: {
     needUrl: "Digite a URL do seu app, como meuapp.vercel.app.",
@@ -31,7 +31,7 @@ const COPY = {
     urlPlaceholder: "meuapp.vercel.app",
     starting: "Começando…",
     submit: "Testar meu app grátis",
-    note: "Grátis · Sem cadastro e sem e-mail · Só leitura: nunca fazemos login, enviamos formulários ou mudamos nada · Ao testar, você confirma que o app é seu ou que tem permissão para testá-lo",
+    note: "Grátis · Sem cadastro e sem e-mail · Nunca fazemos login, e nada é enviado ou mudado no seu app · Ao testar, você confirma que o app é seu ou que tem permissão para testá-lo",
   },
 } satisfies Record<Locale, unknown>;
 

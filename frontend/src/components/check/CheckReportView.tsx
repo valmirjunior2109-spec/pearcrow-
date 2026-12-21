@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 import { sendFunnelEvent } from "@/lib/funnel";
 import { agentPrompt, buildIssues, compareIssues, countIssues, countParts, fixedProblemCount, formatWhen, isFixable, isProblem, problemCount, publicSummary, type CheckIssue } from "@/lib/check/issues";
 import { displayUrl, redact } from "@/lib/check/redact";
-import { deleteTokenKey, type CheckItem, type CheckReport, type Verdict } from "@/lib/check/types";
+import { deleteTokenKey, type ActionStep, type CheckItem, type CheckReport, type Verdict } from "@/lib/check/types";
 import { FOUNDING_PATH, FOUNDING_TERMS, FOUNDING_TERMS_ANCHOR, FOUNDING_PLAN_ON_SALE, MONITOR_ON_SALE, STILLWORKS_URL } from "@/lib/founding";
 import { apiError, localePath, type Locale } from "@/lib/i18n";
 import { UNLOCK_PARAM } from "@/lib/check/unlock";
@@ -39,10 +39,16 @@ const STILLWORKS_LINK = `${STILLWORKS_URL}?utm_source=publishub&utm_medium=check
 
 const COPY = {
   en: {
-    phases: ["Opening public pages…", "Checking responses…", "Looking for crashes…", "Writing your report…"],
+    phases: ["Opening public pages…", "Checking responses…", "Looking for crashes…", "The agent is using your app…"],
     verdict: { fail: "Fail", warn: "Warning", pass: "Pass", skip: "Skipped" } as Record<Verdict, string>,
     checking: "Checking",
-    takes: "This usually takes 30 to 50 seconds. Keep this page open.",
+    live: "What the agent is doing now",
+    did: { link: "Opened", button: "Clicked", input: "Filled in" } as Record<ActionStep["kind"], string>,
+    outcome: { ok: "worked", broke: "broke", blocked: "stopped here: it would send data or leave your app", inert: "did nothing" },
+    agentTitle: "What the agent did in your app",
+    agentLead: (n: number, screens: number) => `${plural(n, "action", "actions")} on ${plural(screens, "screen", "screens")}. Anything that would send or change data was stopped before leaving the browser.`,
+    agentPartial: "It ran out of time before using everything it found.",
+    takes: "This usually takes one to two minutes. Keep this page open.",
     copied: "Report link copied",
     copyLink: "Copy private report link",
     another: "Check another app",
@@ -79,7 +85,7 @@ const COPY = {
     cleanWithNotes: (n: number) => `${plural(n, "other thing is", "other things are")} worth a look below.`,
     honest: "We didn't find problems on the public pages checked in this run. That doesn't guarantee that flows behind a login, forms, checkout or other journeys are working.",
     tiles: { security: "Security", crash: "Crashes", request: "Failed requests", page: "Broken pages" },
-    scope: (s: string) => `The check took ${s} s. A free check opens public pages only: it doesn't log in, submit forms or test flows behind a login. The security part looks for common mistakes; it isn't a full audit.`,
+    scope: (s: string) => `The check took ${s} s. The agent uses the public part of your app: it doesn't log in, never sends a form for real, and doesn't test flows behind a login. The security part looks for common mistakes; it isn't a full audit.`,
     agent: "Copy report for Claude / Cursor",
     agentCopied: "Report copied",
     agentFailed: "Couldn't copy automatically. Select the report below and copy it:",
@@ -119,10 +125,16 @@ const COPY = {
     newTab: " (opens in a new tab)",
   },
   pt: {
-    phases: ["Abrindo páginas públicas…", "Verificando respostas…", "Procurando crashes…", "Gerando relatório…"],
+    phases: ["Abrindo páginas públicas…", "Verificando respostas…", "Procurando crashes…", "O agente está usando seu app…"],
     verdict: { fail: "Falha", warn: "Aviso", pass: "Ok", skip: "Pulado" } as Record<Verdict, string>,
     checking: "Testando",
-    takes: "Isso costuma levar de 30 a 50 segundos. Mantenha esta página aberta.",
+    live: "O que o agente está fazendo agora",
+    did: { link: "Abriu", button: "Clicou em", input: "Preencheu" } as Record<ActionStep["kind"], string>,
+    outcome: { ok: "funcionou", broke: "quebrou", blocked: "parou aqui: enviaria dados ou sairia do seu app", inert: "não fez nada" },
+    agentTitle: "O que o agente fez no seu app",
+    agentLead: (n: number, screens: number) => `${plural(n, "ação", "ações")} em ${plural(screens, "tela", "telas")}. O que enviaria ou mudaria dados foi parado antes de sair do navegador.`,
+    agentPartial: "O tempo acabou antes de ele usar tudo o que achou.",
+    takes: "Isso costuma levar de um a dois minutos. Mantenha esta página aberta.",
     copied: "Link do relatório copiado",
     copyLink: "Copiar link privado do relatório",
     another: "Testar outro app",
@@ -159,7 +171,7 @@ const COPY = {
     cleanWithNotes: (n: number) => `${plural(n, "outro ponto merece", "outros pontos merecem")} uma olhada logo abaixo.`,
     honest: "Não encontramos problemas nas páginas públicas testadas nesta execução. Isso não garante que fluxos autenticados, formulários, checkout ou outras jornadas estejam funcionando.",
     tiles: { security: "Segurança", crash: "Crashes", request: "Requisições com falha", page: "Páginas quebradas" },
-    scope: (s: string) => `O teste levou ${s} s. Um teste grátis abre só páginas públicas: não faz login, não envia formulários e não testa fluxos por trás de um login. A parte de segurança procura erros comuns; não é uma auditoria completa.`,
+    scope: (s: string) => `O teste levou ${s} s. O agente usa a parte pública do seu app: não faz login, nunca envia um formulário de verdade e não testa fluxos por trás de um login. A parte de segurança procura erros comuns; não é uma auditoria completa.`,
     agent: "Copiar relatório para Claude / Cursor",
     agentCopied: "Relatório copiado",
     agentFailed: "Não deu para copiar automaticamente. Selecione o relatório abaixo e copie:",
@@ -247,7 +259,27 @@ function CheckRow({ check, t }: { check: CheckItem; t: Copy }) {
   );
 }
 
-function Progress({ url, startedAt, t }: { url: string; startedAt: number; t: Copy }) {
+/** Os passos do agente, um por linha: o que usou, onde e o que aconteceu. */
+function AgentSteps({ steps, t }: { steps: ActionStep[]; t: Copy }) {
+  return (
+    <ol className="space-y-1.5 text-[15px]">
+      {steps.map((step, i) => {
+        const outcome = step.problem ? "broke" : step.blocked ? "blocked" : step.inert ? "inert" : "ok";
+        return (
+          <li key={i} className="flex items-start gap-2">
+            <PixelIcon name={outcome === "broke" ? "fail" : outcome === "ok" ? "pass" : "inconclusive"} size={12} className={cn("mt-1.5 shrink-0", outcome === "broke" ? "text-critical" : outcome === "ok" ? "text-success" : "text-warning")} />
+            <span className="min-w-0 break-words">
+              {t.did[step.kind]} <span className="font-semibold">“{redact(step.label)}”</span> <span className="font-mono text-[13px] text-muted">{redact(step.route)}</span>{" "}
+              <span className={outcome === "broke" ? "font-semibold text-critical" : "text-muted"}>{t.outcome[outcome]}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Progress({ url, startedAt, steps, t }: { url: string; startedAt: number; steps: ActionStep[]; t: Copy }) {
   const [now, setNow] = useState(startedAt);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -255,7 +287,7 @@ function Progress({ url, startedAt, t }: { url: string; startedAt: number; t: Co
   }, []);
   const elapsed = Math.max(0, Math.round((now - startedAt) / 1000));
   // 4 etapas em ~40 s: a última fica até o relatório chegar
-  const phase = t.phases[Math.min(t.phases.length - 1, Math.floor(elapsed / 10))];
+  const phase = steps.length ? t.phases[t.phases.length - 1] : t.phases[Math.min(t.phases.length - 2, Math.floor(elapsed / 10))];
   return (
     <div className="rounded-md border border-line-strong bg-card p-6 shadow-[5px_5px_0_0_var(--line)] sm:p-8">
       <p role="status" aria-live="polite" className="flex items-center gap-3 font-pixel text-lg text-accent">
@@ -266,6 +298,12 @@ function Progress({ url, startedAt, t }: { url: string; startedAt: number; t: Co
         {t.checking} <span className="break-all font-mono text-ink">{host(url)}</span>. {t.takes}
       </p>
       <p className="mt-1 text-sm text-muted">{elapsed} s</p>
+      {steps.length > 0 && (
+        <div className="mt-5 border-t border-line pt-4">
+          <h2 className="mb-3 text-lg font-bold">{t.live}</h2>
+          <AgentSteps steps={steps.slice(-8)} t={t} />
+        </div>
+      )}
     </div>
   );
 }
@@ -644,7 +682,7 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
     );
   }
 
-  if (report.status === "queued" || report.status === "running") return <Progress url={report.url} startedAt={startedAt} t={t} />;
+  if (report.status === "queued" || report.status === "running") return <Progress url={report.url} startedAt={startedAt} steps={report.progress ?? []} t={t} />;
 
   if (report.status === "failed" || !report.result) {
     return (
@@ -786,6 +824,18 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
           </ul>
         </details>
       </section>
+
+      {result.actions && result.actions.steps.length > 0 && (
+        <section aria-labelledby="agent-heading">
+          <h2 id="agent-heading" className="text-2xl font-bold">
+            {t.agentTitle}
+          </h2>
+          <p className="mb-5 mt-2 text-muted">
+            {t.agentLead(result.actions.steps.length, result.actions.screens)} {result.actions.complete ? "" : t.agentPartial}
+          </p>
+          <AgentSteps steps={result.actions.steps} t={t} />
+        </section>
+      )}
 
       {/* o monitor diário (o que se vende), logo depois dos problemas: só para quem criou o teste (este relatório é a primeira base) */}
       {/* a correção automática no GitHub (assinatura de US$ 19/mês): só aparece quando o servidor tem o GitHub App e o agente */}

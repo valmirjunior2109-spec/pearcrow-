@@ -19,7 +19,7 @@ export default function PrivacyPage() {
 
       <h2>What we never collect</h2>
       <ul>
-        <li>Passwords, logins or sessions of your app. The check only opens public pages, like a visitor, and never logs in or submits forms.</li>
+        <li>Passwords, logins or sessions of your app. The check only uses public pages, like a visitor. It never logs in and never really sends a form.</li>
         <li>Your IP address. We keep only a salted one-way hash of it, used to limit abuse (how many checks one connection can run per hour).</li>
         <li>Your card number. Payments go through Stripe; we never see or store your card.</li>
         <li>Your source code, unless you connect GitHub to ask for an automatic fix (see below).</li>
@@ -32,6 +32,8 @@ export default function PrivacyPage() {
           <strong>Free check (no sign-up):</strong> the URL you enter, the results of the check (errors, failed requests and the addresses of the public pages we opened) and
           screenshots of those public pages. Anyone with the report&apos;s link can view it, and you can delete it, with its screenshots, from the browser you used to run
           the check. If the check finds an exposed key or private file, we store only its type and address, never its content.
+          An AI agent also uses those public pages: their address, title and the labels of buttons, links and fields are sent to Anthropic (Claude) to choose what to test,
+          and the list of actions is kept with the report.
         </li>
         <li>
           <strong>Where you came from:</strong> when you run a check, the campaign link (UTM parameters) and the domain of the site that sent you, never the full address. It

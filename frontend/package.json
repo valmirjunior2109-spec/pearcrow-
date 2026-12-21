@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test scripts/security.test.ts",
+    "test": "tsx --test scripts/check.test.ts",
     "check:batch": "tsx scripts/check-batch.ts",
     "outreach": "tsx scripts/outreach.ts"
   },

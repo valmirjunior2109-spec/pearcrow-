@@ -65,14 +65,14 @@ const en = {
     h1: "Is your AI-built app broken or exposed? Find out now.",
     // o trecho do h1 que ganha o marca-texto amarelo
     h1Mark: "Find out now.",
-    sub: "Pearcrow opens your app in a real browser and finds common security mistakes, broken pages and errors before they turn into refunds. You get the evidence to fix them, or Pearcrow fixes them on your GitHub.",
+    sub: "An AI agent uses your app like a customer would: it opens screens, clicks buttons and fills in fields. It finds what really breaks, and common security mistakes, before they turn into refunds. You get the evidence to fix them, or Pearcrow fixes them on your GitHub.",
     description: "",
     commandLabel: "While you build · stillworks, free and open source",
     copy: "Copy",
     copied: "Copied",
     copyFailed: "Copy it from the box",
     github: "Star stillworks on GitHub",
-    noTerminal: "Paste your app's URL. The result takes about a minute.",
+    noTerminal: "Paste your app's URL. The result takes one to two minutes.",
     ctaPrimary: "Test your app for free",
     planLead: "Want it watched every day, without testing first?",
     planLink: "Founding plan, US$ 19/month",
@@ -233,7 +233,7 @@ const en = {
       {
         name: "Pearcrow Cloud",
         status: "Available for public pages",
-        text: "The same engine on your deployed app, with no terminal: a free summary in a minute, the full report for US$ 29, and the Monitor, which checks every day and emails you when something new breaks (US$ 19/month).",
+        text: "The same engine on your deployed app, with no terminal: a free summary in two minutes, the full report for US$ 29, and the Monitor, which checks every day and emails you when something new breaks (US$ 19/month).",
         cta: "Check my app free",
       },
     ],
@@ -248,8 +248,8 @@ const en = {
         text: "Any public web app: Vercel, Netlify, Lovable, Replit or anywhere else. No sign-up needed.",
       },
       {
-        title: "A real browser opens it",
-        text: "Pearcrow opens your app in Chromium on desktop and on a phone-sized screen, visits your key pages and follows internal links, recording every crash and failed request. It also looks for exposed secret keys and other common security mistakes.",
+        title: "An AI agent uses it",
+        text: "In a real browser, it goes through your screens, clicks buttons, opens menus and fills in fields, and you watch it live. Whatever breaks is repeated to make sure. Nothing it does sends or changes data. It also looks for exposed secret keys and other common security mistakes.",
       },
       {
         title: "You see the result right away",
@@ -260,7 +260,7 @@ const en = {
         text: "Paste the prompt from the full report into Claude Code, Cursor or Lovable. Or, on the US$ 19/month plan, connect GitHub: Pearcrow fixes the code, opens a pull request and merges it when your checks pass. Security fixes wait for your review.",
       },
     ],
-    today: "Covers public pages, read-only. Login and checkout journeys are on the roadmap.",
+    today: "Covers the public part of your app, without sending or changing data. Login and checkout journeys are on the roadmap.",
   },
   privacy: {
     eyebrow: "Privacy-first",
@@ -273,7 +273,7 @@ const en = {
       },
       {
         title: "Least privilege",
-        text: "The free check is read-only: it never logs in, never submits forms and skips links like “log out” or “delete”. The sign-up test only presses your sign-up form's submit button, never solves a CAPTCHA and never uses social login.",
+        text: "The free check never logs in, and anything the agent does that would send or change data is stopped before leaving the browser. It skips “log out” and “delete”. The sign-up test only presses your sign-up form's submit button, never solves a CAPTCHA and never uses social login.",
       },
       {
         title: "Isolated execution",
@@ -286,7 +286,7 @@ const en = {
     ],
     link: "Read the privacy policy",
     points: [
-      "Read-only: never logs in, submits forms or clicks “delete”",
+      "Never logs in, never sends or changes data in your app",
       "No code, repository, keys or passwords needed",
       "A fresh, isolated browser for every check",
       "Secrets redacted from reports; delete any report anytime",
@@ -393,7 +393,7 @@ const en = {
     },
     {
       q: "Does it test login or checkout?",
-      a: "It opens your public pricing, sign-up, login and checkout pages when they're linked, and tells you if they break. It doesn't log in or complete a purchase yet: those journeys are on the roadmap.",
+      a: "The agent uses every public screen it can reach, sign-up, login, cart and checkout included, up to the point where data would be sent. It doesn't log in or complete a purchase yet: those journeys are on the roadmap.",
     },
     {
       q: "Does Pearcrow fix bugs for me?",
@@ -414,7 +414,7 @@ const en = {
   ] as FaqItem[],
   final: {
     title: "Find out what's broken before your users do.",
-    text: "Paste your app's URL. In about a minute you'll know whether your public pages load, your requests succeed and your links work. Free, no sign-up, read-only.",
+    text: "Paste your app's URL. In one to two minutes you'll know what breaks when someone uses your app. Free, no sign-up, and nothing changes in your app.",
     submit: "Subscribe to the founding plan",
     terms: ` from the day you subscribe. Cancel yourself anytime; your first payment is refundable on request within ${R} days.`,
     checkTitle: "Ready to pay now?",
@@ -450,14 +450,14 @@ const pt: HomeCopy = {
     tag: "Para apps feitos com Lovable, Bolt, v0, Cursor e Claude Code",
     h1: "Seu app feito com IA quebrou ou está exposto? Descubra agora.",
     h1Mark: "Descubra agora.",
-    sub: "A Pearcrow abre seu app num navegador real e encontra falhas comuns de segurança, páginas quebradas e erros antes que virem reembolso. Você recebe a evidência para corrigir, ou a Pearcrow corrige no seu GitHub.",
+    sub: "Um agente de IA usa seu app como um cliente usaria: abre telas, clica nos botões e preenche campos. Ele acha o que quebra de verdade, e falhas comuns de segurança, antes que virem reembolso. Você recebe a evidência para corrigir, ou a Pearcrow corrige no seu GitHub.",
     description: "",
     commandLabel: "Enquanto você constrói · stillworks, grátis e open source",
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Copie da caixa",
     github: "Dar estrela no stillworks no GitHub",
-    noTerminal: "Cole a URL do seu app. O resultado sai em cerca de um minuto.",
+    noTerminal: "Cole a URL do seu app. O resultado sai em um a dois minutos.",
     ctaPrimary: "Testar meu app grátis",
     planLead: "Quer o app vigiado todo dia, sem testar antes?",
     planLink: "Plano Fundador, US$ 19/mês",
@@ -616,7 +616,7 @@ const pt: HomeCopy = {
       {
         name: "Pearcrow Cloud",
         status: "Disponível para páginas públicas",
-        text: "O mesmo motor no seu app publicado, sem terminal: resumo grátis em um minuto, relatório completo por R$ 149 e o Monitor, que verifica todo dia e te avisa por e-mail quando algo novo quebra (US$ 19/mês).",
+        text: "O mesmo motor no seu app publicado, sem terminal: resumo grátis em dois minutos, relatório completo por R$ 149 e o Monitor, que verifica todo dia e te avisa por e-mail quando algo novo quebra (US$ 19/mês).",
         cta: "Testar meu app grátis",
       },
     ],
@@ -631,8 +631,8 @@ const pt: HomeCopy = {
         text: "Qualquer app web público: Vercel, Netlify, Lovable, Replit ou qualquer lugar. Não precisa de cadastro.",
       },
       {
-        title: "Um navegador real abre o app",
-        text: "A Pearcrow abre seu app no Chromium, no computador e numa tela de celular, visita as páginas principais e segue os links internos, registrando cada erro e requisição com falha. Também procura chaves secretas expostas e outros erros comuns de segurança.",
+        title: "Um agente de IA usa o app",
+        text: "Num navegador real, ele passa pelas telas, clica nos botões, abre menus e preenche campos, e você acompanha ao vivo. O que quebra é repetido para ter certeza. Nada do que ele faz envia ou muda dados. Também procura chaves secretas expostas e outros erros comuns de segurança.",
       },
       {
         title: "Você vê o resultado na hora",
@@ -643,7 +643,7 @@ const pt: HomeCopy = {
         text: "Cole o prompt do relatório completo no Claude Code, no Cursor ou no Lovable. Ou, no plano de US$ 19/mês, conecte o GitHub: a Pearcrow corrige o código, abre um pull request e faz o merge quando os seus checks passarem. Correções de segurança esperam a sua revisão.",
       },
     ],
-    today: "Cobre as páginas públicas, só leitura. Jornadas de login e checkout estão no roadmap.",
+    today: "Cobre a parte pública do seu app, sem enviar nem mudar dados. Jornadas de login e checkout estão no roadmap.",
   },
   privacy: {
     eyebrow: "Privacidade em primeiro lugar",
@@ -656,7 +656,7 @@ const pt: HomeCopy = {
       },
       {
         title: "O mínimo de permissão",
-        text: "O teste grátis é só leitura: nunca faz login, nunca envia formulários e pula links como “sair” ou “apagar”. O teste de cadastro só aperta o botão de envio do formulário de cadastro, nunca resolve CAPTCHA e nunca usa login social.",
+        text: "O teste grátis nunca faz login, e o que o agente faz que enviaria ou mudaria dados é parado antes de sair do navegador. Ele pula “sair” e “apagar”. O teste de cadastro só aperta o botão de envio do formulário de cadastro, nunca resolve CAPTCHA e nunca usa login social.",
       },
       {
         title: "Execução isolada",
@@ -669,7 +669,7 @@ const pt: HomeCopy = {
     ],
     link: "Ler a política de privacidade (em inglês)",
     points: [
-      "Só leitura: nunca faz login, envia formulário ou clica em “apagar”",
+      "Nunca faz login, nunca envia nem muda dados no seu app",
       "Sem acesso a código, repositório, chaves ou senhas",
       "Um navegador novo e isolado a cada teste",
       "Segredos apagados dos relatórios; apague qualquer relatório quando quiser",
@@ -776,7 +776,7 @@ const pt: HomeCopy = {
     },
     {
       q: "Ele testa login ou checkout?",
-      a: "Ele abre as páginas públicas de preços, cadastro, login e checkout quando há link para elas, e avisa se quebram. Ainda não faz login nem conclui uma compra: essas jornadas estão no roadmap.",
+      a: "O agente usa toda tela pública que consegue alcançar, incluindo cadastro, login, carrinho e checkout, até o ponto em que dados seriam enviados. Ainda não faz login nem conclui uma compra: essas jornadas estão no roadmap.",
     },
     {
       q: "A Pearcrow corrige os bugs para mim?",
@@ -797,7 +797,7 @@ const pt: HomeCopy = {
   ] as FaqItem[],
   final: {
     title: "Descubra o que quebrou antes do seu usuário.",
-    text: "Cole a URL do seu app. Em cerca de um minuto você sabe se as páginas públicas carregam, se as requisições funcionam e se os links levam a algum lugar. Grátis, sem cadastro, só leitura.",
+    text: "Cole a URL do seu app. Em um a dois minutos você sabe o que quebra quando alguém usa seu app. Grátis, sem cadastro, e nada muda no seu app.",
     submit: "Assinar o Plano Fundador",
     terms: ` a partir do dia em que você assina. Cancele sozinho quando quiser; a primeira mensalidade é reembolsável a pedido em até ${R} dias.`,
     checkTitle: "Quer pagar agora?",

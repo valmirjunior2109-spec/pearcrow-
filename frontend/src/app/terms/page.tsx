@@ -23,7 +23,7 @@ export default function TermsPage() {
       </ul>
       <h2>Free app check</h2>
       <p>
-        The free app check opens the public pages of the URL you enter in an automated browser and reports what it observes. It doesn&apos;t log in, submit forms or test pages behind a login, so it can&apos;t find every
+        The free app check opens the public pages of the URL you enter in an automated browser, where an AI agent clicks and fills in fields, and reports what it observes. Requests that would send or change data are stopped. It doesn&apos;t log in or test pages behind a login, so it can&apos;t find every
         problem, and a clean report doesn&apos;t guarantee that your app works. Results are provided &ldquo;as is&rdquo;.
       </p>
       <p>

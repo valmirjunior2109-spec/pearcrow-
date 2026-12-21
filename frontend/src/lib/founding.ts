@@ -30,13 +30,13 @@ export const BILLING_PATH = "/billing";
  * O card da home e a página /founding leem daqui.
  */
 export const FOUNDING_HOW_STEPS = [
-  "Run the free check on your app's URL. It takes about a minute and gives you a report.",
+  "Run the free check on your app's URL. It takes one to two minutes and gives you a report.",
   "On the report, turn on the daily monitor with your email and pay by card through Stripe.",
   "Every day Pearcrow re-runs the check and emails you only when something NEW breaks.",
 ] as const;
 
 export const FOUNDING_HOW_STEPS_PT = [
-  "Faça o teste grátis na URL do seu app. Leva cerca de um minuto e gera um relatório.",
+  "Faça o teste grátis na URL do seu app. Leva um a dois minutos e gera um relatório.",
   "No relatório, ligue o monitor diário com seu e-mail e pague no cartão pelo Stripe.",
   "Todo dia a Pearcrow roda o teste de novo e te avisa por e-mail só quando algo NOVO quebra.",
 ] as const;

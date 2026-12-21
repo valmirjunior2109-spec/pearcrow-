@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bug, EyeOff, FileWarning, Globe, KeyRound, Link2, MonitorSmartphone, MousePointerClick, Route, Share2, ShieldCheck, Timer, Trash2, Unplug } from "lucide-react";
+import { Bot, Bug, EyeOff, FileWarning, Globe, KeyRound, Link2, MonitorSmartphone, MousePointerClick, Route, Share2, ShieldCheck, Timer, Trash2, Unplug } from "lucide-react";
 import { CheckForm } from "@/components/check/CheckForm";
 import { CheckStatsLine } from "@/components/check/CheckStatsLine";
 import { FaqList, type FaqItem } from "@/components/FaqList";
@@ -15,7 +15,7 @@ import { Swoosh } from "@/components/ui/Swoosh";
 
 /** A página do teste grátis (/check e /pt/check): a estrutura é a mesma, os textos mudam com o idioma. */
 
-const WHAT_ICONS = [Globe, Bug, Unplug, Route, Link2, MonitorSmartphone, Timer, Share2, ShieldCheck, KeyRound];
+const WHAT_ICONS = [Bot, Globe, Bug, Unplug, Route, Link2, MonitorSmartphone, Timer, Share2, ShieldCheck, KeyRound];
 const TRUST_ICONS = [MousePointerClick, ShieldCheck, EyeOff, Trash2];
 
 const en = {
@@ -24,9 +24,9 @@ const en = {
     description:
       "Paste the URL of an app you built with Lovable, Bolt, Cursor, Claude Code or v0. Pearcrow opens it in a real browser and finds JavaScript crashes, failed requests, broken links and pages that don't load. Free.",
   },
-  eyebrow: "Pearcrow Check · Free · Report in about a minute",
+  eyebrow: "Pearcrow Check · Free · Report in 1 to 2 minutes",
   title: "Find out if your app broke before your users do.",
-  sub: "Paste your app's URL. Pearcrow opens the public pages in a real browser and lists crashes, failed requests, broken pages and common security mistakes.",
+  sub: "Paste your app's URL. An AI agent uses it in a real browser, clicking and filling in like a customer, and lists crashes, failed requests, broken pages and common security mistakes.",
   submit: "Check my app",
   context: "Free. Read-only. Never logs in or submits forms.",
   worksWith: "Works with apps built in",
@@ -34,6 +34,7 @@ const en = {
   whatEyebrow: "What we check",
   whatTitle: "The things that break first when AI writes the code",
   what: [
+    { title: "It works when used", text: "The AI agent clicks buttons, opens menus and fills in fields on every public screen it reaches, and repeats what breaks to make sure." },
     { title: "The page loads", text: "No server errors, no blank screen, no “not found” page where your app should be." },
     { title: "No JavaScript crashes", text: "Uncaught errors that silently break buttons, forms and whole screens." },
     { title: "No failed requests", text: "API calls, Supabase queries and assets that return errors or never arrive." },
@@ -49,8 +50,8 @@ const en = {
   trustTitle: "It looks. It never touches.",
   trustSub: "You're trusting us with something you made. Here's exactly what the check does, and what it will never do.",
   trust: [
-    { title: "Read-only, like a visitor", text: "We open your public pages the way a visitor would. Nothing is created, changed or deleted in your app." },
-    { title: "No login, no forms", text: "We never sign in, never submit a form and skip links like log out or delete." },
+    { title: "Read-only, like a visitor", text: "The agent uses your public screens the way a visitor would. What would create, change or delete something is stopped first." },
+    { title: "No login, no forms", text: "We never sign in, never really send a form and skip links like log out or delete." },
     { title: "Private by link", text: "Your report has a long random address. It isn't listed anywhere, and search engines don't index it." },
     { title: "Delete it anytime", text: "From the browser you used, delete the report and its screenshots with one click." },
   ],
@@ -61,7 +62,7 @@ const en = {
   faq: [
     {
       q: "What does the free check actually do?",
-      a: "It opens your app's URL in a real Chromium browser on desktop and on a phone-sized screen, records JavaScript errors, console errors and failed network requests, opens up to three of your key pages (sign-up, login, pricing, dashboard), checks your internal links, and takes screenshots. For security, it reads the code your app already sends to every visitor looking for secret keys, checks whether /.env and /.git are public, repeats up to three read requests to your API as if from another website, and looks at headers, cookies and source maps. It never stores a key or a file it finds. It takes about a minute.",
+      a: "It opens your app's URL in a real Chromium browser on desktop and on a phone-sized screen, records JavaScript errors, console errors and failed network requests, opens up to three of your key pages (sign-up, login, pricing, dashboard), checks your internal links, and takes screenshots. For security, it reads the code your app already sends to every visitor looking for secret keys, checks whether /.env and /.git are public, repeats up to three read requests to your API as if from another website, and looks at headers, cookies and source maps. It never stores a key or a file it finds. Then an AI agent uses the app for up to a minute and a half: it goes through the screens, clicks buttons and fills in fields, and repeats whatever breaks in a clean tab. The browser measures what broke; the AI only chooses what to try. It takes one to two minutes.",
     },
     {
       q: "What's free, and what's paid?",
@@ -69,7 +70,7 @@ const en = {
     },
     {
       q: "Will it change anything in my app?",
-      a: "No. It only opens public pages. It never submits forms, never logs in, never creates accounts and skips links that look like they change data, such as log out or delete.",
+      a: "No. The agent clicks and fills in fields, but anything that would send or change data is stopped before leaving the browser, so no form is really sent. It never logs in, never creates accounts and skips log out and delete.",
     },
     {
       q: "Which apps can I check?",
@@ -102,9 +103,9 @@ const pt: CheckCopy = {
     description:
       "Cole a URL de um app que você fez com Lovable, Bolt, Cursor, Claude Code ou v0. A Pearcrow abre o app num navegador de verdade e encontra erros de JavaScript, requisições com falha, links quebrados e páginas que não carregam. Grátis.",
   },
-  eyebrow: "Pearcrow Check · Grátis · Relatório em 1 minuto",
+  eyebrow: "Pearcrow Check · Grátis · Relatório em 1 a 2 minutos",
   title: "Descubra se seu app quebrou antes dos seus usuários.",
-  sub: "Cole a URL do seu app. A Pearcrow abre as páginas públicas em um navegador real e lista crashes, requisições que falham, páginas quebradas e erros comuns de segurança.",
+  sub: "Cole a URL do seu app. Um agente de IA o usa num navegador real, clicando e preenchendo como um cliente, e lista crashes, requisições que falham, páginas quebradas e erros comuns de segurança.",
   submit: "Verificar meu app",
   context: "Grátis. Somente leitura. Não faz login nem envia formulários.",
   worksWith: "Funciona com apps feitos no",
@@ -112,6 +113,7 @@ const pt: CheckCopy = {
   whatEyebrow: "O que verificamos",
   whatTitle: "O que quebra primeiro quando a IA escreve o código",
   what: [
+    { title: "Funciona ao usar", text: "O agente de IA clica nos botões, abre menus e preenche campos em cada tela pública que alcança, e repete o que quebra para ter certeza." },
     { title: "A página carrega", text: "Sem erro de servidor, sem tela em branco, sem página de “não encontrado” onde deveria estar seu app." },
     { title: "Sem erros de JavaScript", text: "Erros não tratados que quebram botões, formulários e telas inteiras sem avisar." },
     { title: "Sem requisições com falha", text: "Chamadas de API, consultas ao Supabase e arquivos que dão erro ou nunca chegam." },
@@ -127,8 +129,8 @@ const pt: CheckCopy = {
   trustTitle: "Ele olha. Nunca mexe.",
   trustSub: "Você está confiando a nós algo que você construiu. Aqui está exatamente o que o teste faz, e o que ele nunca vai fazer.",
   trust: [
-    { title: "Só leitura, como um visitante", text: "Abrimos suas páginas públicas como um visitante faria. Nada é criado, alterado ou apagado no seu app." },
-    { title: "Sem login, sem formulários", text: "Nunca fazemos login, nunca enviamos formulários e pulamos links como sair ou apagar." },
+    { title: "Só leitura, como um visitante", text: "O agente usa suas telas públicas como um visitante faria. O que criaria, mudaria ou apagaria algo é parado antes." },
+    { title: "Sem login, sem formulários", text: "Nunca fazemos login, nunca enviamos um formulário de verdade e pulamos links como sair ou apagar." },
     { title: "Privado pelo link", text: "Seu relatório tem um endereço longo e aleatório. Ele não aparece em lugar nenhum e não é indexado por buscadores." },
     { title: "Apague quando quiser", text: "No navegador que você usou, apague o relatório e as capturas de tela com um clique." },
   ],
@@ -139,7 +141,7 @@ const pt: CheckCopy = {
   faq: [
     {
       q: "O que o teste grátis faz exatamente?",
-      a: "Ele abre a URL do seu app num navegador Chromium de verdade, no desktop e numa tela de celular, registra erros de JavaScript, erros de console e requisições de rede que falharam, abre até três páginas importantes (cadastro, login, preços, painel), confere os links internos e tira capturas de tela. Na segurança, ele lê o código que seu app já manda para todo visitante atrás de chaves secretas, confere se /.env e /.git estão públicos, repete até três leituras da sua API como se viessem de outro site e olha headers, cookies e source maps. Ele nunca guarda uma chave ou um arquivo que encontra. Leva cerca de um minuto.",
+      a: "Ele abre a URL do seu app num navegador Chromium de verdade, no desktop e numa tela de celular, registra erros de JavaScript, erros de console e requisições de rede que falharam, abre até três páginas importantes (cadastro, login, preços, painel), confere os links internos e tira capturas de tela. Na segurança, ele lê o código que seu app já manda para todo visitante atrás de chaves secretas, confere se /.env e /.git estão públicos, repete até três leituras da sua API como se viessem de outro site e olha headers, cookies e source maps. Ele nunca guarda uma chave ou um arquivo que encontra. Depois, um agente de IA usa o app por até um minuto e meio: passa pelas telas, clica nos botões e preenche campos, e repete numa aba limpa o que quebra. Quem mede a quebra é o navegador; a IA só escolhe o que testar. Leva de um a dois minutos.",
     },
     {
       q: "O que é grátis e o que é pago?",
@@ -147,7 +149,7 @@ const pt: CheckCopy = {
     },
     {
       q: "Ele muda alguma coisa no meu app?",
-      a: "Não. Ele só abre páginas públicas. Nunca envia formulários, nunca faz login, nunca cria contas e pula links que parecem mudar dados, como sair ou apagar.",
+      a: "Não. O agente clica e preenche campos, mas o que enviaria ou mudaria dados é parado antes de sair do navegador, então nenhum formulário é enviado de verdade. Ele nunca faz login, nunca cria contas e pula sair e apagar.",
     },
     {
       q: "Quais apps posso testar?",

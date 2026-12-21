@@ -18,7 +18,7 @@ export interface CheckItem {
   items?: string[];
 }
 
-export type CheckId = "loads" | "https" | "js_errors" | "console" | "network" | "links" | "pages" | "mobile" | "speed" | "preview" | "secrets" | "exposed_files" | "cors" | "cookies" | "security_headers" | "source_maps";
+export type CheckId = "loads" | "https" | "js_errors" | "console" | "network" | "links" | "pages" | "mobile" | "speed" | "preview" | "secrets" | "exposed_files" | "cors" | "cookies" | "security_headers" | "source_maps" | "actions";
 
 export interface VisitedPage {
   url: string;
@@ -33,11 +33,41 @@ export interface VisitedPage {
   error?: string;
 }
 
+export interface ActionProblem {
+  kind: "js" | "request" | "notFound" | "blank" | "frozen";
+  text: string;
+}
+
+/** Uma ação do agente no app: o que ele usou, onde, e o que quebrou. */
+export interface ActionStep {
+  kind: "link" | "button" | "input";
+  label: string;
+  route: string;
+  problem?: ActionProblem;
+  /** Quebrou de novo quando repetido numa aba limpa. */
+  confirmed?: boolean;
+  /** Enviaria dados: o pedido foi bloqueado. */
+  blocked?: boolean;
+  /** Um botão que não fez nada visível. */
+  inert?: boolean;
+}
+
+export interface ExploreResult {
+  steps: ActionStep[];
+  screens: number;
+  /** A IA escolheu o caminho (false = a ordem padrão). */
+  ai: boolean;
+  /** Usou tudo o que achou; false = o tempo acabou antes. */
+  complete: boolean;
+}
+
 export interface CheckResult {
   finalUrl: string;
   summary: { pass: number; warn: number; fail: number };
   checks: CheckItem[];
   pages: VisitedPage[];
+  /** O que o agente fez no app (relatórios antigos e os do Monitor não têm). */
+  actions?: ExploreResult;
   meta: { title: string | null; description: string | null; durationMs: number };
 }
 
@@ -57,6 +87,8 @@ export interface CheckReport {
   error: string | null;
   result: CheckResult | null;
   screenshots: CheckScreenshots | null;
+  /** Durante o teste: os passos do agente até agora. */
+  progress?: ActionStep[];
   /** O relatório completo já foi pago (ou veio de um Monitor ou do reteste de um relatório pago). */
   unlocked?: boolean;
   /** Relatório trancado: o resultado veio sem detalhes e o resumo está em preview (lib/check/unlock.ts). */
@@ -84,6 +116,7 @@ export const CHECK_LABELS: Record<CheckId, string> = {
   cookies: "session cookies without protection",
   security_headers: "missing security headers",
   source_maps: "source code published with the app",
+  actions: "something that breaks when used",
 };
 
 export const CHECK_LABELS_PT: Record<CheckId, string> = {
@@ -103,6 +136,7 @@ export const CHECK_LABELS_PT: Record<CheckId, string> = {
   cookies: "cookies de sessão sem proteção",
   security_headers: "headers de segurança ausentes",
   source_maps: "código-fonte publicado junto com o app",
+  actions: "algo que quebra ao usar",
 };
 
 /** O que GET /api/check/stats devolve: só contagens, nada que identifique um app. */

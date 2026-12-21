@@ -34,7 +34,7 @@ const COPY = {
     tiles: ["Crashes", "Failed requests", "Broken pages"],
     old: ["Failures", "Warnings", "Passed"],
     scope: "A free /check opens public pages once, in a real browser. It doesn't log in or submit forms.",
-    now: "Now check yours. Paste your app's URL: we open it in a real browser, visit your key pages and show JavaScript crashes, failed requests and broken pages, in about a minute.",
+    now: "Now check yours. Paste your app's URL: we open it in a real browser, visit your key pages and show JavaScript crashes, failed requests and broken pages, in one to two minutes.",
     test: "Check my app",
     join: "Monitor my app every day",
     how: "How the check works",
@@ -48,7 +48,7 @@ const COPY = {
     tiles: ["Crashes", "Requisições com falha", "Páginas quebradas"],
     old: ["Falhas", "Avisos", "Ok"],
     scope: "O /check grátis abre as páginas públicas uma vez, num navegador de verdade. Não faz login nem envia formulários.",
-    now: "Agora teste o seu. Cole a URL do seu app: abrimos num navegador de verdade, visitamos as páginas importantes e mostramos crashes, requisições com falha e páginas quebradas, em cerca de um minuto.",
+    now: "Agora teste o seu. Cole a URL do seu app: abrimos num navegador de verdade, visitamos as páginas importantes e mostramos crashes, requisições com falha e páginas quebradas, em um a dois minutos.",
     test: "Testar meu app",
     join: "Monitorar meu app todo dia",
     how: "Como o teste funciona",
@@ -67,7 +67,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const fixed = summary ? parseFixed(params) : 0;
   const headline = summary ? shareHeadlineFor(summary, "en") : shareHeadline(counts);
   const title = fixed ? `${fixed} ${fixed === 1 ? "problem" : "problems"} fixed before users ran into them` : `${headline}: an app's public pages, checked in a real browser`;
-  const description = "Someone checked their app's public pages with Pearcrow's free /check. Paste your app's URL and see what your visitors see, in about a minute. Free.";
+  const description = "Someone checked their app's public pages with Pearcrow's free /check. Paste your app's URL and see what your visitors see, in one to two minutes. Free.";
   const image = `/check/shared/og?${summary ? summaryQuery(summary) : shareQuery(counts)}${fixed ? `&fx=${fixed}` : ""}`;
   return {
     title: { absolute: `${title} · ${SITE_NAME}` },

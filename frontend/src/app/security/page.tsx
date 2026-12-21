@@ -30,10 +30,16 @@ export default function SecurityPage() {
         <li>No card details on our servers: payments go through Stripe.</li>
       </ul>
 
-      <h2>The check is read-only</h2>
+      <h2>The check changes nothing in your app</h2>
       <ul>
         <li>It opens your public pages like a visitor, on desktop and phone, and records errors and failed requests.</li>
-        <li>It never logs in, never submits forms and never changes anything in your app.</li>
+        <li>
+          An AI agent then uses those pages: it clicks, opens menus and fills in fields with made-up values. After each action, any request that would send or change data is
+          stopped before it leaves the browser. It never logs in and skips log out, delete and cancel.
+        </li>
+        <li>
+          To choose what to try, the page address, title and the labels of its buttons, links and fields are sent to Anthropic&apos;s Claude. Screenshots and what you type into your app are not.
+        </li>
         <li>It won&apos;t check local addresses (localhost) or private networks, so it can&apos;t be used to reach systems that aren&apos;t public.</li>
         <li>Each check runs in a fresh browser that is thrown away at the end.</li>
         <li>Reports have long, random links. You can delete a report and its screenshots from the browser that ran it.</li>

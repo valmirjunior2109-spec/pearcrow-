@@ -20,9 +20,9 @@ export const GO_SLUGS = [GENERIC_GO, ...PLATFORMS.map((p) => p.slug)];
 const COPY = {
   en: {
     genericTitle: "Is your AI-built app broken right now?",
-    genericSub: "Your agent changed 40 files yesterday. Did signup survive? Paste your app's URL: a real browser opens every page and shows you what's broken, in about a minute.",
+    genericSub: "Your agent changed 40 files yesterday. Did signup survive? Paste your app's URL: a real browser opens every page and shows you what's broken, in one to two minutes.",
     title: (name: string) => `Is your ${name} app broken right now?`,
-    sub: "Your last prompt may have broken a page you didn't touch. Paste your app's URL: a real browser opens every page and shows you what's broken, in about a minute.",
+    sub: "Your last prompt may have broken a page you didn't touch. Paste your app's URL: a real browser opens every page and shows you what's broken, in one to two minutes.",
     submit: "Check my app free",
     built: "Built by",
     founder: `founder of ${SITE_NAME}. Questions:`,
@@ -37,9 +37,9 @@ const COPY = {
   },
   pt: {
     genericTitle: "Seu app feito com IA está quebrado agora?",
-    genericSub: "Seu agente mudou 40 arquivos ontem. O cadastro sobreviveu? Cole a URL do seu app: um navegador de verdade abre cada página e mostra o que está quebrado, em cerca de um minuto.",
+    genericSub: "Seu agente mudou 40 arquivos ontem. O cadastro sobreviveu? Cole a URL do seu app: um navegador de verdade abre cada página e mostra o que está quebrado, em um a dois minutos.",
     title: (name: string) => `Seu app do ${name} está quebrado agora?`,
-    sub: "Seu último prompt pode ter quebrado uma página que você nem mexeu. Cole a URL do seu app: um navegador de verdade abre cada página e mostra o que está quebrado, em cerca de um minuto.",
+    sub: "Seu último prompt pode ter quebrado uma página que você nem mexeu. Cole a URL do seu app: um navegador de verdade abre cada página e mostra o que está quebrado, em um a dois minutos.",
     submit: "Testar meu app grátis",
     built: "Feito por",
     founder: `fundador da ${SITE_NAME}. Dúvidas:`,
