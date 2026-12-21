@@ -65,7 +65,7 @@ const en = {
     h1: "Is your AI-built app broken or exposed? Find out now.",
     // o trecho do h1 que ganha o marca-texto amarelo
     h1Mark: "Find out now.",
-    sub: "Pearcrow tests your application in a real browser, detects broken pages, browser errors and common security mistakes, and gives you actionable evidence to fix problems faster.",
+    sub: "Pearcrow opens your app in a real browser and finds common security mistakes, broken pages and errors before they turn into refunds. You get the evidence to fix them, or Pearcrow fixes them on your GitHub.",
     description: "",
     commandLabel: "While you build · stillworks, free and open source",
     copy: "Copy",
@@ -450,7 +450,7 @@ const pt: HomeCopy = {
     tag: "Para apps feitos com Lovable, Bolt, v0, Cursor e Claude Code",
     h1: "Seu app feito com IA quebrou ou está exposto? Descubra agora.",
     h1Mark: "Descubra agora.",
-    sub: "A Pearcrow testa seu app num navegador real, encontra páginas quebradas, erros no navegador e falhas comuns de segurança, e te dá a evidência para corrigir mais rápido.",
+    sub: "A Pearcrow abre seu app num navegador real e encontra falhas comuns de segurança, páginas quebradas e erros antes que virem reembolso. Você recebe a evidência para corrigir, ou a Pearcrow corrige no seu GitHub.",
     description: "",
     commandLabel: "Enquanto você constrói · stillworks, grátis e open source",
     copy: "Copiar",
