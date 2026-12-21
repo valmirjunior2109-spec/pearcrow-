@@ -42,7 +42,7 @@ export const FOUNDING_HOW_STEPS_PT = [
 ] as const;
 
 export const FOUNDING_PERKS_NOW = [
-  "AI fixes on GitHub: connect a repository after paying, and Pearcrow fixes the problems from your report, opens a pull request and merges it when your checks pass",
+  "AI fixes on GitHub, unlocked after your first 30 days: connect a repository, and Pearcrow fixes the problems from your report, opens a pull request and merges it when your checks pass",
   "Your public pages checked automatically every day: pages that fail, broken links, JavaScript errors and failed requests",
   "An email only when a NEW problem shows up, compared with the previous day",
   "Up to 3 apps monitored with the same email, on one subscription",
@@ -50,7 +50,7 @@ export const FOUNDING_PERKS_NOW = [
 ] as const;
 
 export const FOUNDING_PERKS_NOW_PT = [
-  "Correções com IA no GitHub: depois de pagar, conecte um repositório e a Pearcrow corrige os problemas do relatório, abre um pull request e faz o merge quando os seus checks passarem",
+  "Correções com IA no GitHub, liberadas depois dos seus primeiros 30 dias: conecte um repositório e a Pearcrow corrige os problemas do relatório, abre um pull request e faz o merge quando os seus checks passarem",
   "Suas páginas públicas verificadas automaticamente todo dia: páginas que falham, links quebrados, erros de JavaScript e requisições que falham",
   "Um e-mail só quando aparece um problema NOVO, comparado com o dia anterior",
   "Até 3 apps monitorados com o mesmo e-mail, numa assinatura só",
@@ -82,6 +82,7 @@ export const FOUNDING_PRICE_WHY = [
   "Under US$ 6.50 per app: one subscription covers up to 3 apps.",
   "It replaces opening every page on desktop and phone after each deploy, every day, and comparing with yesterday.",
   "Your price stays US$ 19 while you stay subscribed, including login flows and more frequent checks when they launch.",
+  "Bought the US$ 29 report? Subscribe within 14 days and it counts as credit: your first month is free.",
   `Low risk: your first payment is refundable on request within ${FOUNDING_TERMS.refundDays} days, and you cancel yourself anytime.`,
 ] as const;
 
@@ -89,6 +90,7 @@ export const FOUNDING_PRICE_WHY_PT = [
   "Menos de US$ 6,50 por app: uma assinatura cobre até 3 apps.",
   "Substitui abrir cada página no computador e no celular depois de cada deploy, todo dia, e comparar com ontem.",
   "Seu preço fica em US$ 19 enquanto você seguir assinando, inclusive quando entrarem os fluxos com login e as verificações mais frequentes.",
+  "Comprou o relatório completo? Assinando em até 14 dias, o valor dele vira crédito: o primeiro mês sai de graça.",
   `Risco baixo: a primeira mensalidade é reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias, e você cancela sozinho quando quiser.`,
 ] as const;
 

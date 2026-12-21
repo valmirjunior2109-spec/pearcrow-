@@ -46,6 +46,7 @@ export function counterpart(pathname: string): string {
  * Sem tradução para o código, mostra a mensagem original.
  */
 const API_ERRORS_PT: Record<string, string> = {
+  FIX_NOT_YET: "As correções com IA liberam depois dos seus primeiros 30 dias no plano. O relatório e o monitor diário já funcionam.",
   SOLD_OUT: "As vagas de Founding Customer acabaram. Escreva para o e-mail de suporte para saber quando abrirem mais.",
   INVALID_EMAIL: "Digite um e-mail válido, como voce@empresa.com.",
   TOO_FAST: "Foi rápido demais. Espere um segundo e tente de novo.",

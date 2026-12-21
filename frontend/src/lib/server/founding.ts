@@ -5,6 +5,7 @@ import { FIX_PRODUCT_FLAG, markFixPaid } from "./fix";
 import { db, UUID_RE } from "./db";
 import { activatePaidMonitor, stopMonitorsForEmail } from "./monitors";
 import { captureServer } from "./posthog";
+import { applyReportCredit } from "./report-credit";
 import { ENDED_STATUSES, hasActiveSubscription } from "./subscription";
 
 /**
@@ -68,6 +69,8 @@ export async function applyFoundingEvent(event: Stripe.Event): Promise<boolean> 
       // a assinatura aberta pelo "Corrigir no GitHub" do relatório: o pedido de correção fica pago
       const fixJobId = session.metadata?.[FIX_PRODUCT_FLAG];
       if (fixJobId && UUID_RE.test(fixJobId)) await markFixPaid(fixJobId, email, session.id);
+      // o relatório pago virou crédito: marca como usado e lança o resto como saldo
+      if (session.metadata?.report_credit_pi) await applyReportCredit(session, subscriptionId);
       await captureServer("founding_subscription_started", email ?? subscriptionId, {
         monitor: Boolean(monitorId),
         amount: session.amount_total,

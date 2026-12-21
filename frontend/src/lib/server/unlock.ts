@@ -51,8 +51,8 @@ export async function createUnlockCheckout(input: { checkId: string; appHost: st
     custom_text: {
       submit: {
         message: pt
-          ? `Pagamento único de ${price.label}, sem assinatura. O relatório completo abre assim que o pagamento concluir. Reembolsável a pedido em até 14 dias.`
-          : `One-time payment of ${price.label}, no subscription. Your full report opens as soon as the payment goes through. Refundable on request within 14 days.`,
+          ? `Pagamento único de ${price.label}, sem assinatura. O relatório completo abre assim que o pagamento concluir. Reembolsável a pedido em até 14 dias. Assinando o plano em até 14 dias, este valor vira crédito.`
+          : `One-time payment of ${price.label}, no subscription. Your full report opens as soon as the payment goes through. Refundable on request within 14 days. Upgrade to the plan within 14 days and this counts as credit.`,
       },
     },
     success_url: `${back}?${UNLOCK_PARAM}={CHECKOUT_SESSION_ID}`,
