@@ -70,6 +70,8 @@ function load(): Promise<PostHog | null> {
         capture_pageview: "history_change",
         autocapture: false,
         person_profiles: "identified_only",
+        // só enquanto a aba está aberta: sem cookie ph_* e sem juntar visitas de dias diferentes (/privacy diz isso)
+        persistence: "sessionStorage",
         before_send: beforeSend,
       });
       return posthog;

@@ -55,8 +55,9 @@ export default function PrivacyPage() {
           reply.
         </li>
         <li>
-          <strong>Usage analytics:</strong> pages viewed and key actions (starting a check or a checkout) through PostHog, without the content of form fields and without email
-          addresses or secrets in the URLs we send.
+          <strong>Usage analytics:</strong> pages viewed and key actions (starting a check or a checkout) through PostHog, to see where people get stuck and improve the
+          product. It runs without cookies, only for the open tab: a new visit is not linked to an earlier one. It never records the content of form fields, email addresses
+          or secrets in the URLs we send.
         </li>
       </ul>
 
@@ -64,7 +65,7 @@ export default function PrivacyPage() {
       <p>
         The site stores only what a feature needs, in your own browser, and none of it is sent to third parties: the key that lets you delete a report you ran, your
         light or dark theme, whether you dismissed the language suggestion, the code of a friend&apos;s referral link for 30 days if you arrived through one, and, for this
-        tab only, the campaign link you arrived from. The cookie <code>publishub_attribution</code>, used until December 2026 to remember how you first found us, is no longer set and is deleted on your next visit.
+        tab only, the campaign link you arrived from and an anonymous analytics id. The cookie <code>publishub_attribution</code>, used until December 2026 to remember how you first found us, is no longer set and is deleted on your next visit.
       </p>
 
       <h2>How we use it</h2>
