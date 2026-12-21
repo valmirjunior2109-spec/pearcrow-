@@ -58,7 +58,7 @@ const EARLY_ACCESS_ANCHOR = "early-access";
 const HOW_ANCHOR = "how-it-works";
 const ECOSYSTEM_ANCHOR = "ecosystem";
 const ECOSYSTEM_ICONS = [Terminal, Cloud];
-const PROBLEM_ICONS = [Bot, CloudOff, EyeOff];
+const PROBLEM_ICONS = [Bot, CloudOff, EyeOff, KeyRound];
 const STEP_ICONS = [Plug, ScanSearch, MousePointerClick, FileSearch];
 const PRIVACY_ICONS = [KeyRound, ShieldCheck, Box, Database];
 const TOOLS = ["Claude Code", "Cursor", "Lovable", "Replit", "Bolt", "v0"];
@@ -296,7 +296,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             {t.problem.title}
           </h2>
         </Reveal>
-        <ul className="mt-12 grid gap-4 lg:grid-cols-3">
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {t.problem.items.map(({ title, text }, index) => {
             const Icon = PROBLEM_ICONS[index];
             return (

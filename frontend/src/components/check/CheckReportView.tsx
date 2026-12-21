@@ -9,7 +9,7 @@ import { PixelIcon, PixelLoader, type PixelIconName } from "@/components/ui/Pixe
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { sendFunnelEvent } from "@/lib/funnel";
-import { agentPrompt, buildIssues, compareIssues, countIssues, fixedProblemCount, formatWhen, problemCount, publicSummary, summaryParts, type CheckIssue } from "@/lib/check/issues";
+import { agentPrompt, buildIssues, compareIssues, countIssues, countParts, fixedProblemCount, formatWhen, isFixable, isProblem, problemCount, publicSummary, type CheckIssue } from "@/lib/check/issues";
 import { displayUrl, redact } from "@/lib/check/redact";
 import { deleteTokenKey, type CheckItem, type CheckReport, type Verdict } from "@/lib/check/types";
 import { FOUNDING_PATH, FOUNDING_TERMS, FOUNDING_TERMS_ANCHOR, FOUNDING_PLAN_ON_SALE, MONITOR_ON_SALE, STILLWORKS_URL } from "@/lib/founding";
@@ -78,8 +78,8 @@ const COPY = {
     clean: "No problems found on the public pages",
     cleanWithNotes: (n: number) => `${plural(n, "other thing is", "other things are")} worth a look below.`,
     honest: "We didn't find problems on the public pages checked in this run. That doesn't guarantee that flows behind a login, forms, checkout or other journeys are working.",
-    tiles: { crash: "Crashes", request: "Failed requests", page: "Broken pages" },
-    scope: (s: string) => `The check took ${s} s. A free check opens public pages only: it doesn't log in, submit forms or test flows behind a login.`,
+    tiles: { security: "Security", crash: "Crashes", request: "Failed requests", page: "Broken pages" },
+    scope: (s: string) => `The check took ${s} s. A free check opens public pages only: it doesn't log in, submit forms or test flows behind a login. The security part looks for common mistakes; it isn't a full audit.`,
     agent: "Copy report for Claude / Cursor",
     agentCopied: "Report copied",
     agentFailed: "Couldn't copy automatically. Select the report below and copy it:",
@@ -158,8 +158,8 @@ const COPY = {
     clean: "Não encontramos problemas nas páginas públicas",
     cleanWithNotes: (n: number) => `${plural(n, "outro ponto merece", "outros pontos merecem")} uma olhada logo abaixo.`,
     honest: "Não encontramos problemas nas páginas públicas testadas nesta execução. Isso não garante que fluxos autenticados, formulários, checkout ou outras jornadas estejam funcionando.",
-    tiles: { crash: "Crashes", request: "Requisições com falha", page: "Páginas quebradas" },
-    scope: (s: string) => `O teste levou ${s} s. Um teste grátis abre só páginas públicas: não faz login, não envia formulários e não testa fluxos por trás de um login.`,
+    tiles: { security: "Segurança", crash: "Crashes", request: "Requisições com falha", page: "Páginas quebradas" },
+    scope: (s: string) => `O teste levou ${s} s. Um teste grátis abre só páginas públicas: não faz login, não envia formulários e não testa fluxos por trás de um login. A parte de segurança procura erros comuns; não é uma auditoria completa.`,
     agent: "Copiar relatório para Claude / Cursor",
     agentCopied: "Relatório copiado",
     agentFailed: "Não deu para copiar automaticamente. Selecione o relatório abaixo e copie:",
@@ -362,7 +362,7 @@ function RecheckButton({ id, t, locale }: { id: string; t: Copy; locale: Locale 
     setError(null);
     sendFunnelEvent("cta_click", "check_recheck");
     try {
-      const response = await fetch(`/api/check/${id}/recheck`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, locale }) });
+      const response = await fetch(`/api/check/${id}/recheck`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, locale, allowed: true }) });
       const data = (await response.json().catch(() => ({}))) as { id?: string; deleteToken?: string; error?: { message?: string; code?: string } };
       if (!response.ok || !data.id) throw new Error(apiError(locale, data.error, t.recheckError));
       try {
@@ -663,6 +663,8 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
   const counts = preview?.counts ?? countIssues(issues);
   const problems = problemCount(counts);
   const summary = publicSummary(counts);
+  // o que a correção no GitHub trata (no relatório trancado, o exemplo e os escondidos)
+  const fixable = (preview ? [...issues, ...preview.hidden] : issues).filter(isFixable).length;
   const checks = [...result.checks].sort((a, b) => ORDER[a.verdict] - ORDER[b.verdict]);
   // sem possíveis problemas o título é verde, mesmo com avisos gerais (lentidão, prévia de link): eles aparecem em laranja na lista
   const tone = problems ? "text-critical" : "text-success";
@@ -682,7 +684,7 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
         </h2>
         {problems ? (
           <>
-            <p className="mt-2 text-lg font-semibold">{t.foundCount(problems, summaryParts(summary, locale))}</p>
+            <p className="mt-2 text-lg font-semibold">{t.foundCount(problems, countParts(counts, locale))}</p>
             <p className="mt-1 text-muted">{t.foundLead}</p>
           </>
         ) : (
@@ -691,9 +693,11 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
           </p>
         )}
 
-        <dl className="mt-5 grid grid-cols-3 gap-2 sm:max-w-lg sm:gap-3">
+        <dl className="mt-5 grid grid-cols-2 gap-2 sm:max-w-2xl sm:grid-cols-4 sm:gap-3">
           {(
             [
+              // relatórios antigos não têm a contagem de segurança
+              [t.tiles.security, counts.security ?? 0],
               [t.tiles.crash, counts.crash],
               [t.tiles.request, counts.request],
               [t.tiles.page, counts.page],
@@ -709,11 +713,11 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
 
         {preview ? (
           <div className="mt-5">
-            <a href="#unlock" data-cta="check_unlock_summary" className={buttonClasses("primary", "lg")}>
+            <a href="#unlock" data-cta="check_unlock_summary" className={buttonClasses("primary", "lg", "w-full !whitespace-normal py-2 text-center sm:w-auto")}>
               <Lock aria-hidden="true" className="h-5 w-5" />
               {t.unlockAgent}
             </a>
-            <p className="mt-2 text-sm text-muted">{t.unlockAgentHint(preview.hidden.filter((issue) => issue.kind !== "other").length)}</p>
+            <p className="mt-2 text-sm text-muted">{t.unlockAgentHint(preview.hidden.filter(isProblem).length)}</p>
           </div>
         ) : (
         <div className="mt-5">
@@ -746,7 +750,7 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
 
       {previous && previousIssues && <Comparison previous={previousIssues} previousAt={previous.createdAt} current={issues} t={t} locale={locale} />}
       {/* com vitória, o compartilhamento sobe para logo depois da comparação: é o momento de postar */}
-      {win && win.fixed > 0 && <ShareReport summary={summary} appUrl={result.finalUrl} locale={locale} win={win} />}
+      {win && win.fixed > 0 && !counts.security && <ShareReport summary={summary} appUrl={result.finalUrl} locale={locale} win={win} />}
 
       <section aria-labelledby="issues-heading">
         <h2 id="issues-heading" className="text-2xl font-bold">
@@ -785,14 +789,15 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
 
       {/* o monitor diário (o que se vende), logo depois dos problemas: só para quem criou o teste (este relatório é a primeira base) */}
       {/* a correção automática no GitHub (assinatura de US$ 19/mês): só aparece quando o servidor tem o GitHub App e o agente */}
-      {FOUNDING_PLAN_ON_SALE && <FixOffer checkId={report.id} locale={locale} problems={problems} />}
+      {FOUNDING_PLAN_ON_SALE && <FixOffer checkId={report.id} locale={locale} problems={fixable} />}
 
       {FOUNDING_PLAN_ON_SALE && <MonitorOffer checkId={report.id} appUrl={result.finalUrl} locale={locale} problems={problems} locked={Boolean(preview)} />}
 
       {/* o que o teste grátis não abre: o cadastro, que o teste de cadastro (beta) cobre */}
       {MONITOR_ON_SALE && <SignupBridge appUrl={result.finalUrl} locale={locale} />}
 
-      {!(win && win.fixed > 0) && <ShareReport summary={summary} appUrl={result.finalUrl} locale={locale} />}
+      {/* com uma falha de segurança aberta, nada de convite para postar: o post diria onde atacar */}
+      {!(win && win.fixed > 0) && !counts.security && <ShareReport summary={summary} appUrl={result.finalUrl} locale={locale} />}
 
       {screenshots?.replay && (
         <section aria-labelledby="replay-heading">

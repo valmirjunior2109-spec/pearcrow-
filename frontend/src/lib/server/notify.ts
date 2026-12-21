@@ -9,7 +9,7 @@
  */
 export function ownerEmail(): string {
   const admin = (process.env.ADMIN_EMAIL || process.env.ADMIN_EMAILS || "").split(",")[0]?.trim();
-  return process.env.FEEDBACK_TO_EMAIL?.trim() || admin || "copilot@pearcrow.com";
+  return process.env.FEEDBACK_TO_EMAIL?.trim() || admin || "pearcrowapp@gmail.com";
 }
 
 const TO = ownerEmail;

@@ -32,8 +32,9 @@ import { SUPPORT_EMAIL } from "@/lib/site";
  *   - o Monitor diário das páginas públicas (lib/server/monitors.ts), pago;
  *   - o stillworks (CLI e servidor MCP, open source).
  * O pago é o Pearcrow Monitor (US$ 19/mês, automático, sem trabalho manual): o monitor diário das páginas públicas.
- * Login e checkout automáticos, monitoramento contínuo de jornadas e a checagem de falhas comuns de segurança estão
- * em desenvolvimento. Integração com GitHub/repositório e correções sugeridas são planejadas.
+ * A checagem de falhas comuns de segurança roda no teste e no Monitor (lib/check/security.ts); a correção no GitHub é do
+ * plano (lib/server/fix.ts). Login e checkout automáticos, monitoramento contínuo de jornadas e o teste de permissões com
+ * dois usuários estão em desenvolvimento.
  * Nada de depoimento, número de clientes, estatística ou certificação. A tela do hero é uma ilustração e diz isso.
  */
 
@@ -41,9 +42,9 @@ const R = FOUNDING_TERMS.refundDays;
 
 const en = {
   meta: {
-    title: "Your AI-built app just broke. Find out why.",
+    title: "Is your AI-built app broken or exposed? Find out now.",
     description:
-      "Pearcrow tests your app in a real browser, finds broken pages, JavaScript errors and failed requests, and gives you the evidence to fix them, ready for your coding agent. Free check, no sign-up.",
+      "Pearcrow tests your app in a real browser, finds broken pages, JavaScript errors, failed requests and common security mistakes, and gives you the evidence to fix them, ready for your coding agent. Free check, no sign-up.",
     keywords: [
       "stillworks",
       "verification loop for AI coding agents",
@@ -61,10 +62,10 @@ const en = {
   },
   hero: {
     tag: "For apps built with Lovable, Bolt, v0, Cursor and Claude Code",
-    h1: "Your AI-built app just broke. Find out why.",
+    h1: "Is your AI-built app broken or exposed? Find out now.",
     // o trecho do h1 que ganha o marca-texto amarelo
-    h1Mark: "Find out why.",
-    sub: "Pearcrow tests your application in a real browser, detects broken pages and browser errors, and gives you actionable evidence to fix problems faster.",
+    h1Mark: "Find out now.",
+    sub: "Pearcrow opens your app in a real browser and finds common security mistakes, broken pages and errors before they turn into refunds. You get the evidence to fix them, or Pearcrow fixes them on your GitHub.",
     description: "",
     commandLabel: "While you build · stillworks, free and open source",
     copy: "Copy",
@@ -198,7 +199,7 @@ const en = {
   },
   problem: {
     eyebrow: "The problem",
-    title: "The build passed. The app is still broken.",
+    title: "The build passed. The app is still broken, or wide open.",
     items: [
       {
         title: "Your agent says it's done",
@@ -211,6 +212,10 @@ const en = {
       {
         title: "Your users find it first",
         text: "Most of these errors only show up in the browser console. Your visitor sees a blank screen and leaves without telling you.",
+      },
+      {
+        title: "It works, and it leaks",
+        text: "A secret key in the browser code or a public .env breaks nothing, so nobody notices. Anyone who looks can use it.",
       },
     ],
   },
@@ -244,7 +249,7 @@ const en = {
       },
       {
         title: "A real browser opens it",
-        text: "Pearcrow opens your app in Chromium on desktop and on a phone-sized screen, visits your key pages and follows internal links, recording every crash and failed request.",
+        text: "Pearcrow opens your app in Chromium on desktop and on a phone-sized screen, visits your key pages and follows internal links, recording every crash and failed request. It also looks for exposed secret keys and other common security mistakes.",
       },
       {
         title: "You see the result right away",
@@ -252,7 +257,7 @@ const en = {
       },
       {
         title: "Fix it, or let Pearcrow fix it",
-        text: "Paste the prompt from the full report into Claude Code, Cursor or Lovable. Or, on the US$ 19/month plan, connect GitHub: Pearcrow fixes the code, opens a pull request and merges it when your checks pass.",
+        text: "Paste the prompt from the full report into Claude Code, Cursor or Lovable. Or, on the US$ 19/month plan, connect GitHub: Pearcrow fixes the code, opens a pull request and merges it when your checks pass. Security fixes wait for your review.",
       },
     ],
     today: "Covers public pages, read-only. Login and checkout journeys are on the roadmap.",
@@ -295,7 +300,7 @@ const en = {
       {
         name: "Pearcrow Check",
         status: "Available now",
-        text: "A free real-browser check of your public pages, on desktop and phone. The full report adds every problem with evidence, steps to reproduce and the prompt for your coding agent.",
+        text: "A free real-browser check of your public pages, on desktop and phone, including common security mistakes like exposed secret keys. The full report adds every problem with evidence, steps to reproduce and the prompt for your coding agent.",
       },
       {
         name: "Pearcrow Monitor",
@@ -305,7 +310,7 @@ const en = {
       {
         name: "Pearcrow Cloud",
         status: "In development",
-        text: "Sign-up, login and checkout journeys tested in the cloud, each run compared with the last version that worked, plus checks for the most common security mistakes in AI-built apps.",
+        text: "Sign-up, login and checkout journeys tested in the cloud, each run compared with the last version that worked, plus a permission test with two users, to see if one can open the other's data.",
       },
       {
         name: "Pearcrow Workbench",
@@ -334,6 +339,7 @@ const en = {
       tagline: "A check of your public pages, when you ask",
       items: [
         "Real-browser check of your public pages, on desktop and phone",
+        "Common security mistakes: exposed secret keys, private files left public, missing protections",
         "A summary: how many problems, what kind, and the most serious one in full",
         "Share or delete any report",
         `Up to ${CHECK_LIMIT_PER_HOUR} checks per hour`,
@@ -370,7 +376,7 @@ const en = {
     },
     {
       q: "Does Pearcrow need access to my code or repository?",
-      a: "Not for the check. Pearcrow tests the deployed app through its URL, the way a visitor would, and never reads your source code for that. Only if you subscribe to the US$ 19/month plan and ask for a fix, you install the Pearcrow GitHub App on the repositories you choose. Nothing in your code changes before you pay, every change arrives as a pull request, and it's merged only when your repository's checks pass. You can remove the app from GitHub anytime.",
+      a: "Not for the check. Pearcrow tests the deployed app through its URL, the way a visitor would, and never reads your source code for that. Only if you subscribe to the US$ 19/month plan and ask for a fix, you install the Pearcrow GitHub App on the repositories you choose. Nothing in your code changes before you pay, every change arrives as a pull request, and it's merged only when your repository's checks pass (security fixes always wait for you to merge). You can remove the app from GitHub anytime.",
     },
     {
       q: "What happens to my data?",
@@ -387,15 +393,15 @@ const en = {
     },
     {
       q: "Does it test login or checkout?",
-      a: "Not yet: login and checkout journeys are on the roadmap. Today the check covers public pages.",
+      a: "It opens your public pricing, sign-up, login and checkout pages when they're linked, and tells you if they break. It doesn't log in or complete a purchase yet: those journeys are on the roadmap.",
     },
     {
       q: "Does Pearcrow fix bugs for me?",
-      a: "Not today. It finds and explains issues, and the report is written so your coding agent can fix them. Suggested fixes that you review before applying are planned.",
+      a: "Yes, on the US$ 19/month plan, after your first 30 days: connect GitHub and Pearcrow fixes the code and opens a pull request. It merges when your checks pass, except security fixes, which wait for you. Without the plan, the full report is written so your own coding agent can fix it.",
     },
     {
       q: "Does Pearcrow check security?",
-      a: "Not today. Checks for the most common security mistakes in AI-built apps (like keys exposed in the browser) are in development. Even then, it won't be a full security audit.",
+      a: "It looks for common mistakes in AI-built apps: secret keys exposed in the browser, .env and .git left public, an API that trusts any website, session cookies without protection, missing security headers and published source code. The free check points them out; Pearcrow fixes them on the plan. It doesn't test whether one user can open another's data yet, and it isn't a full security audit.",
     },
     {
       q: "I build apps for clients. Does Pearcrow work for agencies and freelancers?",
@@ -422,9 +428,9 @@ export type HomeCopy = typeof en;
 
 const pt: HomeCopy = {
   meta: {
-    title: "Seu app feito com IA quebrou. Descubra por quê.",
+    title: "Seu app feito com IA quebrou ou está exposto? Descubra agora.",
     description:
-      "A Pearcrow testa seu app num navegador real, encontra páginas quebradas, erros de JavaScript e requisições com falha, e te dá a evidência para corrigir, pronta para o seu agente de IA. Teste grátis, sem cadastro.",
+      "A Pearcrow testa seu app num navegador real, encontra páginas quebradas, erros de JavaScript, requisições com falha e erros comuns de segurança, e te dá a evidência para corrigir, pronta para o seu agente de IA. Teste grátis, sem cadastro.",
     keywords: [
       "stillworks",
       "loop de verificação para agentes de IA",
@@ -442,9 +448,9 @@ const pt: HomeCopy = {
   },
   hero: {
     tag: "Para apps feitos com Lovable, Bolt, v0, Cursor e Claude Code",
-    h1: "Seu app feito com IA quebrou. Descubra por quê.",
-    h1Mark: "Descubra por quê.",
-    sub: "A Pearcrow testa seu app num navegador real, encontra páginas quebradas e erros no navegador, e te dá a evidência para corrigir mais rápido.",
+    h1: "Seu app feito com IA quebrou ou está exposto? Descubra agora.",
+    h1Mark: "Descubra agora.",
+    sub: "A Pearcrow abre seu app num navegador real e encontra falhas comuns de segurança, páginas quebradas e erros antes que virem reembolso. Você recebe a evidência para corrigir, ou a Pearcrow corrige no seu GitHub.",
     description: "",
     commandLabel: "Enquanto você constrói · stillworks, grátis e open source",
     copy: "Copiar",
@@ -576,7 +582,7 @@ const pt: HomeCopy = {
   },
   problem: {
     eyebrow: "O problema",
-    title: "O build passou. O app continua quebrado.",
+    title: "O build passou. O app continua quebrado, ou escancarado.",
     items: [
       {
         title: "O agente diz que terminou",
@@ -589,6 +595,10 @@ const pt: HomeCopy = {
       {
         title: "Seu usuário descobre primeiro",
         text: "A maioria desses erros só aparece no console do navegador. Quem visita vê uma tela em branco e vai embora sem te avisar.",
+      },
+      {
+        title: "Funciona, e está vazando",
+        text: "Uma chave secreta no código do navegador ou um .env público não quebra nada, então ninguém percebe. Quem procurar consegue usar.",
       },
     ],
   },
@@ -622,7 +632,7 @@ const pt: HomeCopy = {
       },
       {
         title: "Um navegador real abre o app",
-        text: "A Pearcrow abre seu app no Chromium, no computador e numa tela de celular, visita as páginas principais e segue os links internos, registrando cada erro e requisição com falha.",
+        text: "A Pearcrow abre seu app no Chromium, no computador e numa tela de celular, visita as páginas principais e segue os links internos, registrando cada erro e requisição com falha. Também procura chaves secretas expostas e outros erros comuns de segurança.",
       },
       {
         title: "Você vê o resultado na hora",
@@ -630,7 +640,7 @@ const pt: HomeCopy = {
       },
       {
         title: "Corrija, ou deixe a Pearcrow corrigir",
-        text: "Cole o prompt do relatório completo no Claude Code, no Cursor ou no Lovable. Ou, no plano de US$ 19/mês, conecte o GitHub: a Pearcrow corrige o código, abre um pull request e faz o merge quando os seus checks passarem.",
+        text: "Cole o prompt do relatório completo no Claude Code, no Cursor ou no Lovable. Ou, no plano de US$ 19/mês, conecte o GitHub: a Pearcrow corrige o código, abre um pull request e faz o merge quando os seus checks passarem. Correções de segurança esperam a sua revisão.",
       },
     ],
     today: "Cobre as páginas públicas, só leitura. Jornadas de login e checkout estão no roadmap.",
@@ -673,7 +683,7 @@ const pt: HomeCopy = {
       {
         name: "Pearcrow Check",
         status: "Disponível agora",
-        text: "Um teste grátis das suas páginas públicas num navegador real, no computador e no celular. O relatório completo traz todos os problemas com evidência, passos para reproduzir e o prompt para o seu agente de IA.",
+        text: "Um teste grátis das suas páginas públicas num navegador real, no computador e no celular, incluindo erros comuns de segurança, como chaves secretas expostas. O relatório completo traz todos os problemas com evidência, passos para reproduzir e o prompt para o seu agente de IA.",
       },
       {
         name: "Pearcrow Monitor",
@@ -683,7 +693,7 @@ const pt: HomeCopy = {
       {
         name: "Pearcrow Cloud",
         status: "Em desenvolvimento",
-        text: "Jornadas de cadastro, login e checkout testadas na nuvem, cada execução comparada com a última versão que funcionava, e a checagem dos erros de segurança mais comuns em apps feitos com IA.",
+        text: "Jornadas de cadastro, login e checkout testadas na nuvem, cada execução comparada com a última versão que funcionava, e um teste de permissões com dois usuários, para ver se um abre os dados do outro.",
       },
       {
         name: "Pearcrow Workbench",
@@ -712,6 +722,7 @@ const pt: HomeCopy = {
       tagline: "Um teste das suas páginas públicas, quando você pede",
       items: [
         "Teste das páginas públicas num navegador real, no desktop e no celular",
+        "Erros comuns de segurança: chaves secretas expostas, arquivos privados públicos, proteções ausentes",
         "Um resumo: quantos problemas, de que tipo e o mais grave inteiro",
         "Compartilhe ou apague qualquer relatório",
         `Até ${CHECK_LIMIT_PER_HOUR} testes por hora`,
@@ -748,7 +759,7 @@ const pt: HomeCopy = {
     },
     {
       q: "A Pearcrow precisa de acesso ao meu código ou repositório?",
-      a: "Não para o teste. A Pearcrow testa o app publicado pela URL, como um visitante faria, e não lê seu código-fonte para isso. Só se você assinar o plano de US$ 19/mês e pedir uma correção, você instala o GitHub App da Pearcrow nos repositórios que escolher. Nada muda no seu código antes do pagamento, toda mudança chega como pull request, e o merge só acontece quando os checks do repositório passam. Dá para remover o app do GitHub quando quiser.",
+      a: "Não para o teste. A Pearcrow testa o app publicado pela URL, como um visitante faria, e não lê seu código-fonte para isso. Só se você assinar o plano de US$ 19/mês e pedir uma correção, você instala o GitHub App da Pearcrow nos repositórios que escolher. Nada muda no seu código antes do pagamento, toda mudança chega como pull request, e o merge só acontece quando os checks do repositório passam (nas correções de segurança, o merge é sempre seu). Dá para remover o app do GitHub quando quiser.",
     },
     {
       q: "O que acontece com os meus dados?",
@@ -765,15 +776,15 @@ const pt: HomeCopy = {
     },
     {
       q: "Ele testa login ou checkout?",
-      a: "Ainda não: as jornadas de login e checkout estão no roadmap. Hoje o teste cobre as páginas públicas.",
+      a: "Ele abre as páginas públicas de preços, cadastro, login e checkout quando há link para elas, e avisa se quebram. Ainda não faz login nem conclui uma compra: essas jornadas estão no roadmap.",
     },
     {
       q: "A Pearcrow corrige os bugs para mim?",
-      a: "Hoje não. Ela encontra e explica os problemas, e o relatório é escrito para o seu agente de código corrigir. Correções sugeridas, que você revisa antes de aplicar, são planejadas.",
+      a: "Sim, no plano de US$ 19/mês, depois dos primeiros 30 dias: conecte o GitHub e a Pearcrow corrige o código e abre um pull request. O merge acontece quando os seus checks passam, menos nas correções de segurança, que esperam você. Sem o plano, o relatório completo é escrito para o seu próprio agente corrigir.",
     },
     {
       q: "A Pearcrow verifica segurança?",
-      a: "Hoje não. A verificação das falhas de segurança mais comuns em apps feitos com IA (como chaves expostas no navegador) está em desenvolvimento. Mesmo assim, não vai ser uma auditoria completa de segurança.",
+      a: "Ela procura erros comuns em apps feitos com IA: chaves secretas expostas no navegador, .env e .git públicos, API que confia em qualquer site, cookies de sessão sem proteção, headers de segurança ausentes e código-fonte publicado. O teste grátis aponta; a Pearcrow corrige no plano. Ela ainda não testa se um usuário abre os dados de outro, e não é uma auditoria completa de segurança.",
     },
     {
       q: "Eu faço apps para clientes. A Pearcrow serve para agências e freelancers?",

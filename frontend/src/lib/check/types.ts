@@ -18,7 +18,7 @@ export interface CheckItem {
   items?: string[];
 }
 
-export type CheckId = "loads" | "https" | "js_errors" | "console" | "network" | "links" | "pages" | "mobile" | "speed" | "preview";
+export type CheckId = "loads" | "https" | "js_errors" | "console" | "network" | "links" | "pages" | "mobile" | "speed" | "preview" | "secrets" | "exposed_files" | "cors" | "cookies" | "security_headers" | "source_maps";
 
 export interface VisitedPage {
   url: string;
@@ -78,6 +78,12 @@ export const CHECK_LABELS: Record<CheckId, string> = {
   mobile: "layout broken on phones",
   speed: "slow loading",
   preview: "missing link previews",
+  secrets: "secret keys exposed in the browser",
+  exposed_files: "private files open to anyone",
+  cors: "an API that trusts any website",
+  cookies: "session cookies without protection",
+  security_headers: "missing security headers",
+  source_maps: "source code published with the app",
 };
 
 export const CHECK_LABELS_PT: Record<CheckId, string> = {
@@ -91,6 +97,12 @@ export const CHECK_LABELS_PT: Record<CheckId, string> = {
   mobile: "layout quebrado no celular",
   speed: "carregamento lento",
   preview: "prévia de link ausente",
+  secrets: "chaves secretas expostas no navegador",
+  exposed_files: "arquivos privados abertos para qualquer um",
+  cors: "uma API que confia em qualquer site",
+  cookies: "cookies de sessão sem proteção",
+  security_headers: "headers de segurança ausentes",
+  source_maps: "código-fonte publicado junto com o app",
 };
 
 /** O que GET /api/check/stats devolve: só contagens, nada que identifique um app. */

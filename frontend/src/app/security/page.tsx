@@ -39,6 +39,16 @@ export default function SecurityPage() {
         <li>Reports have long, random links. You can delete a report and its screenshots from the browser that ran it.</li>
       </ul>
 
+      <h2>What the security part of the check does</h2>
+      <ul>
+        <li>It reads the HTML and scripts your app already sends to every visitor, looking for secret keys. We keep the type of key and the file, never the key.</li>
+        <li>It asks for two well-known addresses, /.env and /.git/HEAD, to see if they were left public. We read the start of the response, and never store it.</li>
+        <li>It repeats up to three read requests your page already made, as if from another website, to see if your API trusts anyone.</li>
+        <li>It looks at the page&apos;s security headers and cookies, and at whether source maps are public.</li>
+        <li>It never uses a key it finds, never tries passwords and never sends attacks. It finds common mistakes; it isn&apos;t a full security audit.</li>
+        <li>Only check apps you own or are allowed to test.</li>
+      </ul>
+
       <h2>Automatic fixes on GitHub</h2>
       <ul>
         <li>You install the {SITE_NAME} GitHub App only on the repositories you pick, and you can remove it from GitHub at any time.</li>
@@ -48,6 +58,10 @@ export default function SecurityPage() {
         <li>
           {SITE_NAME} merges only when your repository&apos;s checks pass. With no automated checks, a failed check, a conflict or a required review, the pull request stays open
           for you.
+        </li>
+        <li>Fixes that touch security are never merged by {SITE_NAME}. You review and merge them.</li>
+        <li>
+          The app asks GitHub for: contents and pull requests (read and write), checks and commit statuses (read) and metadata (read). Nothing else.
         </li>
       </ul>
 

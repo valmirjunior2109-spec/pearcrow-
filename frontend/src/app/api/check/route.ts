@@ -16,6 +16,7 @@ export const maxDuration = 60;
 
 /**
  * POST { url, email?, utm?, referrer?, ref?, firstTouch?, conversionPath? } → { id, url, deleteToken, waitlist }.
+ * allowed: true = o formulário avisou que o teste é só para apps próprios ou autorizados (libera a busca por /.env e /.git).
  * O e-mail é opcional (desde dezembro de 2026, para tirar atrito do teste grátis): com e-mail, a pessoa entra na
  * lista de espera (form "check", com a URL testada) antes do teste começar; sem e-mail, waitlist volta null e o
  * relatório oferece a lista depois. Valida a URL (só endereços públicos), aplica os limites e começa o teste.
@@ -57,7 +58,7 @@ export async function POST(request: Request) {
     await addWaitlistContext(refCode, { firstTouch: cleanFirstTouch(request, body.firstTouch, ownHost), conversionPath: cleanConversionPath(body.conversionPath) });
 
     const { id, deleteToken } = await createCheck(url.href, ipHash, undefined, { utm: cleanUtm(body.utm), referrer: referrerHost(body.referrer, ownHost) });
-    after(() => runQueuedCheck(id, body.locale === "pt" ? "pt" : "en"));
+    after(() => runQueuedCheck(id, body.locale === "pt" ? "pt" : "en", { probeFiles: body.allowed === true }));
     // com e-mail: liga o teste à inscrição (o e-mail sobre os problemas sai depois, pelo agendamento) e dá as boas-vindas
     if (refCode) {
       after(async () => {

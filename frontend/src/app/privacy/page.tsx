@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         <li>
           <strong>Free check (no sign-up):</strong> the URL you enter, the results of the check (errors, failed requests and the addresses of the public pages we opened) and
           screenshots of those public pages. Anyone with the report&apos;s link can view it, and you can delete it, with its screenshots, from the browser you used to run
-          the check.
+          the check. If the check finds an exposed key or private file, we store only its type and address, never its content.
         </li>
         <li>
           <strong>Where you came from:</strong> when you run a check, the campaign link (UTM parameters) and the domain of the site that sent you, never the full address. It

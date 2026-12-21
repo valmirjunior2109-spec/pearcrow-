@@ -125,8 +125,8 @@ export const checkStats = unstable_cache(
   { revalidate: 600, tags: ["app-check-stats"] },
 );
 
-/** Roda um teste da fila. Só um processo pega cada teste (o update só vale se ainda estiver "queued"). */
-export async function runQueuedCheck(id: string, locale: Locale = "en"): Promise<void> {
+/** probeFiles: quem pediu declarou que pode testar o app (lib/check/run.ts). Roda um teste da fila. Só um processo pega cada teste (o update só vale se ainda estiver "queued"). */
+export async function runQueuedCheck(id: string, locale: Locale = "en", { probeFiles = false }: { probeFiles?: boolean } = {}): Promise<void> {
   const { data, error } = await db()
     .from("app_checks")
     .update({ status: "running", started_at: new Date().toISOString() })
@@ -138,7 +138,7 @@ export async function runQueuedCheck(id: string, locale: Locale = "en"): Promise
   if (!data) return;
 
   try {
-    const { result, screenshots } = await runCheck(new URL(data.url as string), { deadlineMs: CHECK_DEADLINE_MS, locale });
+    const { result, screenshots } = await runCheck(new URL(data.url as string), { deadlineMs: CHECK_DEADLINE_MS, locale, probeFiles });
     const { error: saveError } = await db()
       .from("app_checks")
       .update({ status: "done", result, screenshots, finished_at: new Date().toISOString() })

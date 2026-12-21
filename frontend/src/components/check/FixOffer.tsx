@@ -13,9 +13,9 @@ import { WAITLIST_EMAIL_RE } from "@/lib/waitlist";
 const COPY = {
   en: {
     badge: "Pearcrow Pro · US$ 19/month",
-    title: (n: number) => `Let Pearcrow fix ${n === 1 ? "it" : `these ${n} problems`} on GitHub`,
-    lead: "Connect GitHub and pick the repository. An AI engineer fixes the code, runs your build and opens a pull request. Pearcrow merges it when your checks pass.",
-    points: ["Nothing changes in your code before you pay", "You choose which repositories Pearcrow can access", "Merged only when your repository's checks pass; close the PR to stop it", "Fixes unlock after your first 30 days; report and daily monitor start right away", "Bought the US$ 29 report? Subscribe within 14 days and it counts as credit"],
+    title: (n: number) => `Let Pearcrow fix ${n === 1 ? "it" : `these ${n} items`} on GitHub`,
+    lead: "Connect GitHub and pick the repository. An AI engineer fixes the code, runs your build and opens a pull request. Pearcrow merges it when your checks pass, except security fixes, which wait for you.",
+    points: ["Nothing changes in your code before you pay", "You choose which repositories Pearcrow can access", "Merged only when your repository's checks pass; security fixes always wait for you", "Fixes unlock after your first 30 days; report and daily monitor start right away", "Bought the US$ 29 report? Subscribe within 14 days and it counts as credit"],
     cta: "Fix it on GitHub · US$ 19/mo",
     sending: "Opening checkout…",
     subscribed: "Already subscribed?",
@@ -26,9 +26,9 @@ const COPY = {
   },
   pt: {
     badge: "Pearcrow Pro · US$ 19/mês",
-    title: (n: number) => `Deixe a Pearcrow corrigir ${n === 1 ? "isso" : `estes ${n} problemas`} no GitHub`,
-    lead: "Conecte o GitHub e escolha o repositório. Um engenheiro de IA corrige o código, roda o seu build e abre um pull request. A Pearcrow faz o merge quando os seus checks passarem.",
-    points: ["Nada muda no seu código antes do pagamento", "Você escolhe quais repositórios a Pearcrow acessa", "Merge só quando os checks do repositório passam; feche o PR para parar", "As correções liberam depois dos primeiros 30 dias; relatório e monitor diário começam na hora", "Comprou o relatório? Assinando em até 14 dias, o valor vira crédito"],
+    title: (n: number) => `Deixe a Pearcrow corrigir ${n === 1 ? "isso" : `estes ${n} pontos`} no GitHub`,
+    lead: "Conecte o GitHub e escolha o repositório. Um engenheiro de IA corrige o código, roda o seu build e abre um pull request. A Pearcrow faz o merge quando os seus checks passarem, menos nas correções de segurança, que esperam você.",
+    points: ["Nada muda no seu código antes do pagamento", "Você escolhe quais repositórios a Pearcrow acessa", "Merge só quando os checks do repositório passam; correções de segurança sempre esperam você", "As correções liberam depois dos primeiros 30 dias; relatório e monitor diário começam na hora", "Comprou o relatório? Assinando em até 14 dias, o valor vira crédito"],
     cta: "Corrigir no GitHub · US$ 19/mês",
     sending: "Abrindo o pagamento…",
     subscribed: "Já assina?",

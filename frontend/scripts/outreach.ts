@@ -28,7 +28,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildIssues, problemCount, type CheckIssue, type IssueCounts } from "../src/lib/check/issues";
+import { buildIssues, countIssues, isProblem, problemCount, type CheckIssue, type IssueCounts } from "../src/lib/check/issues";
 import type { CheckReport } from "../src/lib/check/types";
 import type { LockedPreview } from "../src/lib/check/unlock";
 
@@ -161,13 +161,17 @@ async function waitReport(id: string, locale: Locale): Promise<CheckReport> {
 function summarize(report: CheckReport, locale: Locale): { problems: number; worst: CheckIssue | null } {
   if (report.locked && report.preview) {
     const preview: LockedPreview = report.preview;
-    return { problems: problemCount(preview.counts), worst: preview.example };
+    return publicOnly(preview.counts, preview.example ? [preview.example] : []);
   }
   if (!report.result) return { problems: 0, worst: null };
   const issues = buildIssues(report.result, locale);
-  const counts: IssueCounts = { crash: 0, request: 0, page: 0, other: 0 };
-  for (const issue of issues) counts[issue.kind] += 1;
-  return { problems: problemCount(counts), worst: issues.find((issue) => issue.kind !== "other") ?? null };
+  return publicOnly(countIssues(issues), issues);
+}
+
+/** Uma falha de segurança nunca vai na mensagem (que pode ser uma resposta pública): avise o dono em particular. */
+function publicOnly(counts: IssueCounts, issues: CheckIssue[]): { problems: number; worst: CheckIssue | null } {
+  if (counts.security) console.warn(`  ! ${counts.security} security problem(s): not in the message. Tell the owner in private.`);
+  return { problems: problemCount(counts) - (counts.security ?? 0), worst: issues.find((issue) => isProblem(issue) && issue.kind !== "security") ?? null };
 }
 
 const hi = (lead: Lead) => (lead.name ? (lead.locale === "pt" ? `Oi, ${lead.name}!` : `Hi ${lead.name},`) : lead.locale === "pt" ? "Oi!" : "Hi,");
