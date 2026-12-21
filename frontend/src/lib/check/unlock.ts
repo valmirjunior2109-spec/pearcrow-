@@ -1,5 +1,5 @@
 import type { Locale } from "../i18n";
-import { buildIssues, countIssues, type CheckIssue, type IssueCounts, type IssueKind, type IssueSeverity } from "./issues";
+import { buildIssues, countIssues, isProblem, type CheckIssue, type IssueCounts, type IssueKind, type IssueSeverity } from "./issues";
 import type { CheckReport } from "./types";
 
 /**
@@ -26,10 +26,11 @@ export const REPORT_UNLOCK_PRODUCT = "report_unlock";
 /** Na volta do Checkout, o relatório recebe ?unlock=<id da sessão> e o servidor confere o pagamento. */
 export const UNLOCK_PARAM = "unlock";
 
-/** Um problema trancado: só o tipo e a gravidade, nada da página, da mensagem ou da evidência. */
+/** Um problema trancado: só o tipo e a gravidade. Nos de segurança, também o título: quem tem uma chave vazada precisa saber já. */
 export interface LockedIssue {
   kind: IssueKind;
   severity: IssueSeverity;
+  title?: string;
 }
 
 /** O que o relatório trancado mostra no lugar da lista inteira. */
@@ -47,11 +48,11 @@ export function splitIssues(issues: CheckIssue[]): { example: CheckIssue | null;
 }
 
 /**
- * Tranca só quando há algo de valor para trancar: pelo menos um problema de verdade (crash, requisição ou página)
+ * Tranca só quando há algo de valor para trancar: pelo menos um problema de verdade (crash, requisição, página ou falha de segurança)
  * além do exemplo. Um relatório limpo, ou com um problema só, sai inteiro de graça.
  */
 export function shouldLock(issues: CheckIssue[]): boolean {
-  return splitIssues(issues).hidden.some((issue) => issue.kind !== "other");
+  return splitIssues(issues).hidden.some(isProblem);
 }
 
 /**
@@ -68,7 +69,7 @@ export function lockReport(report: CheckReport, locale: Locale): CheckReport {
     locked: true,
     // o replay em GIF é do relatório completo; as capturas do desktop e do celular continuam grátis
     screenshots: report.screenshots ? { desktop: report.screenshots.desktop, mobile: report.screenshots.mobile } : null,
-    preview: { counts: countIssues(issues), example, hidden: hidden.map(({ kind, severity }) => ({ kind, severity })) },
+    preview: { counts: countIssues(issues), example, hidden: hidden.map(({ kind, severity, title }) => ({ kind, severity, ...(kind === "security" && { title }) })) },
     result: {
       ...report.result,
       checks: report.result.checks.map(({ id, label, verdict }) => ({ id, label, verdict, detail: "" })),

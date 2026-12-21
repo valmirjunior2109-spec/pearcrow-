@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (await overGlobalLimit()) return errorJson("Lots of people are checking their apps right now. Please try again in a few minutes.", 429, "BUSY");
 
     const created = await createCheck(url.href, ipHash, stored.unlocked ? `recheck:${id}` : undefined);
-    after(() => runQueuedCheck(created.id, body?.locale === "pt" ? "pt" : "en"));
+    after(() => runQueuedCheck(created.id, body?.locale === "pt" ? "pt" : "en", { probeFiles: body?.allowed === true }));
     return json({ id: created.id, deleteToken: created.deleteToken }, 201);
   } catch (error) {
     if (error instanceof InvalidUrlError) return errorJson(error.message, 400, "INVALID_URL");

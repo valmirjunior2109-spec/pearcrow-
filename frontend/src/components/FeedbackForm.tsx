@@ -62,7 +62,7 @@ const COPY = {
 
 /**
  * O feedback sobre a proposta: a reação, onde a pessoa deixaria rodar e o que mudaria.
- * Vai para /api/feedback, que grava no banco e encaminha para copilot@pearcrow.com.
+ * Vai para /api/feedback, que grava no banco e encaminha para pearcrowapp@gmail.com.
  */
 export function FeedbackForm({ locale = "en" }: { locale?: Locale }) {
   const t = COPY[locale];

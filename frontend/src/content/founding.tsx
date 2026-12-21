@@ -102,7 +102,7 @@ const en = {
   faq: [
     { q: "Is there a free trial?", a: `The check itself is free: run it and you'll see exactly what the monitor looks at. The monitor is paid, and your first payment is refundable on request within ${R} days.` },
     { q: "Do I need to talk to anyone?", a: "No. You run the check, turn on the monitor, pay by card and you're done. Alerts arrive by email." },
-    { q: "What does it check?", a: "Your public pages, read-only: pages that fail to load, HTTPS, JavaScript and console errors, failed requests, broken links, the mobile layout and speed. Every day it compares the result with the day before and emails you only about what's new." },
+    { q: "What does it check?", a: "Your public pages, read-only: pages that fail to load, HTTPS, JavaScript and console errors, failed requests, broken links, the mobile layout, speed and common security mistakes, like exposed secret keys. Every day it compares the result with the day before and emails you only about what's new." },
     {
       q: "Why pay US$ 19 if Pearcrow is still early?",
       a: `Today it already replaces opening every page on desktop and phone after each deploy, for up to 3 apps (under US$ 6.50 each). Subscribing now locks your price: it stays US$ 19 while you stay subscribed, including login flows and more frequent checks when they launch. If it isn't worth it, your first payment is refundable on request within ${R} days.`,
@@ -117,8 +117,8 @@ const en = {
         </>
       ),
     },
-    { q: "Does Pearcrow fix code?", a: "No. It shows what broke, with the details to reproduce it, and you or your agent fix it." },
-    { q: "Does Pearcrow check security?", a: "Not yet. It won't be a full security audit." },
+    { q: "Does Pearcrow fix code?", a: "Yes, after your first 30 days on the plan. Connect GitHub and Pearcrow fixes the problems from your report and opens a pull request. It merges when your checks pass, except security fixes, which wait for you." },
+    { q: "Does Pearcrow check security?", a: "Yes, common mistakes: exposed secret keys, private files left public, an API that trusts any website, unprotected session cookies, missing security headers and published source code. It isn't a full security audit, and it doesn't test yet whether one user can open another's data." },
   ] as FaqItem[],
   final: {
     title: "Ship with more confidence.",
@@ -201,7 +201,7 @@ const pt: FoundingCopy = {
   faq: [
     { q: "Tem período grátis?", a: `O teste em si é grátis: faça e veja exatamente o que o monitor olha. O monitor é pago, e a primeira mensalidade é reembolsável a pedido em até ${R} dias.` },
     { q: "Preciso falar com alguém?", a: "Não. Você faz o teste, liga o monitor, paga no cartão e pronto. Os alertas chegam por e-mail." },
-    { q: "O que ele verifica?", a: "Suas páginas públicas, só leitura: páginas que não carregam, HTTPS, erros de JavaScript e do console, requisições que falham, links quebrados, o layout no celular e a velocidade. Todo dia ele compara com o dia anterior e te avisa só do que é novo." },
+    { q: "O que ele verifica?", a: "Suas páginas públicas, só leitura: páginas que não carregam, HTTPS, erros de JavaScript e do console, requisições que falham, links quebrados, o layout no celular, a velocidade e erros comuns de segurança, como chaves secretas expostas. Todo dia ele compara com o dia anterior e te avisa só do que é novo." },
     {
       q: "Por que pagar US$ 19 se a Pearcrow ainda está no começo?",
       a: `Hoje ela já substitui abrir cada página no computador e no celular depois de cada deploy, para até 3 apps (menos de US$ 6,50 cada). Quem assina agora trava o preço: fica em US$ 19 enquanto seguir assinando, inclusive quando entrarem os fluxos com login e as verificações mais frequentes. Se não valer a pena, a primeira mensalidade é reembolsável a pedido em até ${R} dias.`,
@@ -216,8 +216,8 @@ const pt: FoundingCopy = {
         </>
       ),
     },
-    { q: "A Pearcrow corrige código?", a: "Não. Ela mostra o que quebrou, com os detalhes para reproduzir, e quem corrige é você ou seu agente." },
-    { q: "A Pearcrow verifica segurança?", a: "Ainda não. Não vai ser uma auditoria completa de segurança." },
+    { q: "A Pearcrow corrige código?", a: "Sim, depois dos primeiros 30 dias no plano. Conecte o GitHub e a Pearcrow corrige os problemas do relatório e abre um pull request. O merge acontece quando os seus checks passam, menos nas correções de segurança, que esperam você." },
+    { q: "A Pearcrow verifica segurança?", a: "Sim, os erros comuns: chaves secretas expostas, arquivos privados públicos, API que confia em qualquer site, cookies de sessão sem proteção, headers de segurança ausentes e código-fonte publicado. Não é uma auditoria completa, e ainda não testa se um usuário abre os dados de outro." },
   ],
   final: {
     title: "Publique com mais confiança.",

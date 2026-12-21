@@ -85,7 +85,7 @@ const MOUNT = "/workspace/repo";
 /** Teto de gasto por sessão, em centavos de dólar a preço de lista (FIX_SESSION_BUDGET_CENTS; padrão US$ 8). */
 const budgetCents = () => String(Math.max(100, Number(process.env.FIX_SESSION_BUDGET_CENTS) || 800));
 
-export function fixTaskPrompt(input: { repo: string; baseBranch: string; branch: string; appUrl: string; problems: string }): string {
+export function fixTaskPrompt(input: { repo: string; baseBranch: string; branch: string; appUrl: string; problems: string; security?: boolean }): string {
   return [
     `Repository: ${input.repo} (cloned at ${MOUNT}, default branch ${input.baseBranch}).`,
     `Live app that was checked: ${input.appUrl}`,
@@ -97,6 +97,17 @@ export function fixTaskPrompt(input: { repo: string; baseBranch: string; branch:
     input.problems,
     "</report>",
     "",
+    ...(input.security
+      ? [
+          "Some of these problems are about security. For those:",
+          "- Exposed secret key: move the code that uses it to the server and read it from an environment variable without a public prefix (not NEXT_PUBLIC_, VITE_ and the like). Don't invent a value. If there is no server side to move it to, leave it and say so.",
+          "- Never write a key's value, or part of it, in code, commits, the branch, the title or the summary. In the summary, tell the owner to revoke the old key and which variable to create.",
+          "- Security headers: add the safe ones; add Content-Security-Policy only as Content-Security-Policy-Report-Only.",
+          "- Don't weaken login, permissions or database rules to make an error go away.",
+          "- The repository may be public: keep the title and the commit message neutral, without describing how to exploit the problem.",
+          "",
+        ]
+      : []),
     "Fix what can be fixed from the code, verify, push the branch, and write /mnt/session/outputs/result.json as your system prompt says.",
   ].join("\n");
 }

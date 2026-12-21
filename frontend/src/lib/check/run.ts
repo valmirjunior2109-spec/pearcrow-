@@ -4,6 +4,7 @@ import { CHECK_TEXT } from "./text";
 import { launchBrowser } from "./browser";
 import { buildReplay, type ReplayFrame } from "./replay";
 import { isHydrationError, isNotFoundScreen } from "./page";
+import { SecurityCollector, type SecurityFindings } from "./security";
 import type { CheckItem, CheckResult, CheckScreenshots, VisitedPage } from "./types";
 import { assertPublicHost, isBlockedRequestHost } from "./url";
 
@@ -48,6 +49,11 @@ export interface CheckOptions {
   deadlineMs: number;
   /** O idioma do relatório (padrão: inglês). */
   locale?: Locale;
+  /**
+   * Procura /.env e /.git/HEAD. Só com a declaração de quem pediu o teste de que pode testar o app: o script de lote
+   * e o de outreach, que abrem apps de outras pessoas, não ligam isto.
+   */
+  probeFiles?: boolean;
 }
 
 export interface CheckRun {
@@ -108,7 +114,7 @@ export interface Tab {
  * Uma aba com o bloqueio de rede interna e o registro de erros (JavaScript, console e rede).
  * A aba "leve" não baixa imagens nem fontes: serve para ler o texto da tela, não para o visual.
  */
-export async function preparePage(browser: Browser, origin: string, { mobile = false, light = false } = {}): Promise<Tab> {
+export async function preparePage(browser: Browser, origin: string, { mobile = false, light = false, security }: { mobile?: boolean; light?: boolean; security?: SecurityCollector } = {}): Promise<Tab> {
   const page = await browser.newPage();
   const log: PageLog = { jsErrors: [], consoleErrors: [], failed: [], insecure: [], reloading: false };
   const blocked = new WeakSet<HTTPRequest>();
@@ -165,6 +171,7 @@ export async function preparePage(browser: Browser, origin: string, { mobile = f
     log.failed.push({ url: request.url(), reason, sameOrigin: sameOrigin(request.url(), origin), server: false });
   });
   page.on("response", (response) => {
+    security?.watch(response);
     const status = response.status();
     const url = response.url();
     if (status >= 400 && !ignoredRequest(response.request())) log.failed.push({ url, reason: `HTTP ${status}`, sameOrigin: sameOrigin(url, origin), server: status >= 500 });
@@ -385,12 +392,14 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
   let mobileOverflow: boolean | null = null;
   let linkResults: LinkResult[] = [];
   let linksSeen = 0;
+  const collector = new SecurityCollector();
+  let security: SecurityFindings | null = null;
   // as telas da visita, para o replay em GIF (relatório completo): a página colada e as páginas internas
   const replayShots: { url: string; image: string }[] = [];
 
   try {
     // 1. a página colada, no desktop
-    const desktop = await preparePage(browser, origin);
+    const desktop = await preparePage(browser, origin, { security: collector });
     logs.push(desktop.log);
     try {
       const opened = await open(desktop, target.href, Math.min(20000, remaining()));
@@ -431,7 +440,7 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
     // 4. a "jornada": até MAX_PAGES páginas internas no navegador, as importantes primeiro
     for (const link of links.slice(0, MAX_PAGES)) {
       if (remaining() < 9000) break;
-      const visit = await preparePage(browser, origin);
+      const visit = await preparePage(browser, origin, { security: collector });
       logs.push(visit.log);
       const entry: VisitedPage = { url: link.url, kind: "linked", status: null, loadMs: null, jsErrors: 0, notFound: false };
       try {
@@ -460,6 +469,11 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
       if (replay) screenshots.replay = replay;
     }
 
+    // 4c. a segurança: o que o navegador já baixou, mais poucos GETs. Nunca derruba o teste.
+    if (!startError) {
+      security = await withTimeout(collector.finish(base, { probeFiles: options.probeFiles ?? false, network: safeBase && remaining() > 6000 }), Math.max(1000, Math.min(7000, remaining() - 1000)), "security").catch(() => null);
+    }
+
     linkResults = await withTimeout(linkCheck, Math.max(1000, remaining()), "link check").catch(() => []);
 
     // 5. os links que responderam, agora na tela: um 200 pode desenhar um "404" ou recarregar sem parar
@@ -470,7 +484,7 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
     await browser.close().catch(() => undefined);
   }
 
-  const result = buildResult({ target, finalUrl, facts, pages, logs, startStatus, startLoadMs, startError, mobileOverflow, linkResults, linksSeen, durationMs: Date.now() - started, locale: options.locale });
+  const result = buildResult({ target, finalUrl, facts, pages, logs, startStatus, startLoadMs, startError, mobileOverflow, linkResults, linksSeen, security, durationMs: Date.now() - started, locale: options.locale });
   return { result, screenshots };
 }
 
@@ -513,6 +527,8 @@ interface BuildInput {
   linkResults: LinkResult[];
   /** Quantos desses links foram abertos também no navegador. */
   linksSeen?: number;
+  /** null ou ausente = a verificação de segurança não terminou. */
+  security?: SecurityFindings | null;
   durationMs: number;
   locale?: Locale;
 }
@@ -549,7 +565,7 @@ export function buildResult(input: BuildInput): CheckResult {
 
   if (!loaded) {
     // sem a primeira página, o resto não diz nada
-    for (const id of ["js_errors", "console", "network", "links", "pages", "mobile", "speed", "preview"] as const) {
+    for (const id of ["js_errors", "console", "network", "links", "pages", "mobile", "speed", "preview", "secrets", "exposed_files", "cors", "cookies", "security_headers", "source_maps"] as const) {
       checks.push({ id, label: L[id], verdict: "skip", detail: T.skippedNoLoad });
     }
     return finish(input, checks);
@@ -638,7 +654,34 @@ export function buildResult(input: BuildInput): CheckResult {
       : { id: "preview", label: L.preview, verdict: "pass", detail: T.previewOk },
   );
 
+  checks.push(...securityChecks(input.security ?? null, T));
+
   return finish(input, checks);
+}
+
+/** As verificações de segurança. Os itens dizem o tipo e o lugar, nunca o valor de uma chave ou de um cookie. */
+function securityChecks(found: SecurityFindings | null, T: (typeof CHECK_TEXT)["en"]): CheckItem[] {
+  const L = T.labels;
+  const item = (id: "secrets" | "exposed_files" | "cors" | "cookies" | "security_headers" | "source_maps", verdict: CheckItem["verdict"], detail: string, items: string[] = []): CheckItem => ({
+    id,
+    label: L[id],
+    verdict,
+    detail,
+    ...(items.length && { items: items.slice(0, MAX_ITEMS) }),
+  });
+  if (!found) {
+    return [item("secrets", "skip", T.secretsSkip), ...(["exposed_files", "cors", "cookies", "security_headers", "source_maps"] as const).map((id) => item(id, "skip", T.filesSkip))];
+  }
+  const secrets = unique(found.secrets.map((s) => `${s.label} · ${shortUrl(s.url)}`));
+  const headers = found.missingHeaders;
+  return [
+    secrets.length ? item("secrets", "fail", T.secretsFail(secrets.length), secrets) : found.scanned ? item("secrets", "pass", T.secretsOk(found.scanned)) : item("secrets", "skip", T.secretsSkip),
+    found.files === null ? item("exposed_files", "skip", T.filesSkip) : found.files.length ? item("exposed_files", "fail", T.filesFail(found.files.length), found.files.map((f) => `${f.path} · ${shortUrl(f.url)}`)) : item("exposed_files", "pass", T.filesOk),
+    found.cors.length ? item("cors", "warn", T.corsWarn(found.cors.length), found.cors.map(shortUrl)) : item("cors", "pass", T.corsOk),
+    found.cookies.length ? item("cookies", "warn", T.cookiesWarn(found.cookies.length), found.cookies.map((c) => `${c.name} (${c.missing.join(", ")})`)) : item("cookies", "pass", T.cookiesOk),
+    headers === null ? item("security_headers", "skip", T.headersSkip) : headers.length ? item("security_headers", "warn", T.headersWarn(headers.length), headers) : item("security_headers", "pass", T.headersOk),
+    found.sourceMaps.length ? item("source_maps", "warn", T.mapsWarn(found.sourceMaps.length), found.sourceMaps.map(shortUrl)) : item("source_maps", "pass", T.mapsOk),
+  ];
 }
 
 function finish(input: BuildInput, checks: CheckItem[]): CheckResult {

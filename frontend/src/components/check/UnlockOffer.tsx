@@ -5,7 +5,7 @@ import { LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PixelLoader } from "@/components/ui/Pixel";
 import { track } from "@/lib/analytics";
-import { ISSUE_TEXT } from "@/lib/check/issues";
+import { isProblem, ISSUE_TEXT } from "@/lib/check/issues";
 import { REPORT_UNLOCK_PRICES, type LockedIssue } from "@/lib/check/unlock";
 import { FOUNDING_TERMS } from "@/lib/founding";
 import { attribution, sendFunnelEvent } from "@/lib/funnel";
@@ -99,7 +99,7 @@ export function UnlockOffer({ checkId, hidden, locale }: { checkId: string; hidd
     <section aria-labelledby={`unlock-${checkId}`} className="rounded-md border-2 border-action bg-card p-5 sm:p-8">
       <h3 id={`unlock-${checkId}`} className="flex items-start gap-2 text-2xl font-bold">
         <LockKeyhole aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-accent" />
-        {t.title(hidden.filter((issue) => issue.kind !== "other").length, hidden.filter((issue) => issue.kind === "other").length)}
+        {t.title(hidden.filter(isProblem).length, hidden.filter((issue) => !isProblem(issue)).length)}
       </h3>
       <p className="mt-2 max-w-2xl text-muted">{t.lead}</p>
 
@@ -109,8 +109,8 @@ export function UnlockOffer({ checkId, hidden, locale }: { checkId: string; hidd
             <LockKeyhole aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
             <span className={issue.severity === "fail" ? "font-semibold text-critical" : "font-semibold text-warning"}>{t.severity[issue.severity]}</span>
             <span aria-hidden="true" className="text-muted">·</span>
-            <span>{tags[issue.kind]}</span>
-            <span aria-hidden="true" className="ml-auto h-3 w-24 max-w-[30%] rounded bg-line" />
+            <span className="min-w-0 break-words">{issue.title ? `${tags[issue.kind]}: ${issue.title}` : tags[issue.kind]}</span>
+            <span aria-hidden="true" className="ml-auto h-3 w-24 max-w-[30%] shrink-0 rounded bg-line" />
           </li>
         ))}
       </ul>

@@ -12,7 +12,7 @@ import { CHECK_LABELS, CHECK_LABELS_PT, type CheckId, type CheckItem, type Check
  * público para compartilhar (só contagens).
  */
 
-export type IssueKind = "crash" | "request" | "page" | "other";
+export type IssueKind = "security" | "crash" | "request" | "page" | "other";
 export type IssueSeverity = "fail" | "warn";
 
 export interface CheckIssue {
@@ -30,18 +30,26 @@ export interface CheckIssue {
 }
 
 export interface IssueCounts {
+  /** Só as falhas de segurança (chave ou arquivo exposto); os avisos de segurança contam em other. */
+  security: number;
   crash: number;
   request: number;
   page: number;
   other: number;
 }
 
-const MAIN_KINDS: IssueKind[] = ["crash", "request", "page"];
+const MAIN_KINDS: IssueKind[] = ["security", "crash", "request", "page"];
+
+type Kinded = Pick<CheckIssue, "kind" | "severity">;
+/** Conta como "possível problema": crash, requisição, página e as falhas de segurança (não os avisos). */
+export const isProblem = (issue: Kinded) => issue.kind !== "other" && !(issue.kind === "security" && issue.severity === "warn");
+/** O que a correção no GitHub trata: os problemas e também os avisos de segurança (headers, cookies, CORS). */
+export const isFixable = (issue: Kinded) => isProblem(issue) || issue.kind === "security";
 
 const TEXT = {
   en: {
-    kinds: { crash: "Crashes", request: "Failed requests", page: "Broken or unreachable pages", other: "Other things worth a look" } satisfies Record<IssueKind, string>,
-    kindTag: { crash: "Crash", request: "Failed request", page: "Broken page", other: "Warning" } satisfies Record<IssueKind, string>,
+    kinds: { security: "Security", crash: "Crashes", request: "Failed requests", page: "Broken or unreachable pages", other: "Other things worth a look" } satisfies Record<IssueKind, string>,
+    kindTag: { security: "Security", crash: "Crash", request: "Failed request", page: "Broken page", other: "Warning" } satisfies Record<IssueKind, string>,
     startDidntLoad: "Your start page didn't open",
     startNotFound: 'Your start page shows a "not found" screen',
     hydration: "The server and browser versions of the page don't match",
@@ -60,7 +68,23 @@ const TEXT = {
     blockedDesc: "This page answered our browser with an access error. That's normal for pages behind a login or protected against bots, so it isn't counted as a broken page.",
     authRequest: (reason: string) => `A request needed a login (${reason})`,
     authRequestDesc: "The page asked for something that requires a signed-in user. On a public page this is often expected, for example when it checks whether someone is logged in.",
+    secret: (what: string) => `Secret key exposed in the browser: ${what}`,
+    secretDesc: "This key is in code that every visitor downloads, so anyone can copy it and use it as you. We show only its type, never its value.",
+    file: (what: string) => `Private file open to anyone: ${what}`,
+    fileDesc: "Anyone can open this address and read the file. It can hold passwords, keys or your code's history. We don't store what's in it.",
+    securityDesc: {
+      cors: "If these addresses return private data, another website could read it while your user is logged in.",
+      cookies: "Without HttpOnly, a malicious script can steal the session. Without Secure, it can travel unencrypted. In parentheses: what's missing.",
+      security_headers: "These headers limit the damage of common attacks, like injected scripts and clickjacking. Not an open door by itself.",
+      source_maps: "Source maps show your original code to anyone. It's not a flaw by itself, but it makes finding one easier.",
+    },
     steps: {
+      secrets: "Treat this key as leaked: revoke it and create a new one now, before changing code. Then move the call that uses it to the server (an API route or edge function). Deleting it from the code isn't enough: it stays in old builds and in git history.",
+      exposed_files: "Block this path or remove the file from the public folder, then replace every password and key that was in it. Being removed doesn't undo who already read it.",
+      cors: "Allow only your own domains in Access-Control-Allow-Origin when credentials are allowed, instead of repeating whatever origin asks.",
+      cookies: "Set HttpOnly, Secure and SameSite on the session cookie where the server creates it.",
+      security_headers: "Add these headers in your framework or host config (next.config, vercel.json, _headers). Start Content-Security-Policy in report-only mode so it doesn't break the app.",
+      source_maps: "Turn off source maps in the production build, or upload them only to your error tracker.",
       crash: "Open the page with the browser console open, reproduce the error and find the file and line it comes from. Check for missing data (undefined or null) or an environment variable that isn't set in production.",
       hydration: "Look for text that changes between server and browser, like dates, time zones, random values or window checks, and render it only after the page mounts.",
       reload: "Look for a redirect that points to the page itself: location.replace, location.reload, a meta refresh tag or a trailing-slash rule.",
@@ -99,8 +123,8 @@ const TEXT = {
     },
   },
   pt: {
-    kinds: { crash: "Crashes", request: "Requisições que falharam", page: "Páginas quebradas ou inacessíveis", other: "Outros pontos para olhar" } satisfies Record<IssueKind, string>,
-    kindTag: { crash: "Crash", request: "Requisição com falha", page: "Página quebrada", other: "Aviso" } satisfies Record<IssueKind, string>,
+    kinds: { security: "Segurança", crash: "Crashes", request: "Requisições que falharam", page: "Páginas quebradas ou inacessíveis", other: "Outros pontos para olhar" } satisfies Record<IssueKind, string>,
+    kindTag: { security: "Segurança", crash: "Crash", request: "Requisição com falha", page: "Página quebrada", other: "Aviso" } satisfies Record<IssueKind, string>,
     startDidntLoad: "A página inicial não abriu",
     startNotFound: "A página inicial mostra uma tela de “não encontrado”",
     hydration: "A versão do servidor e a do navegador não batem",
@@ -119,7 +143,23 @@ const TEXT = {
     blockedDesc: "Esta página respondeu ao nosso navegador com um erro de acesso. Isso é normal em páginas que exigem login ou têm proteção contra robôs, então não conta como página quebrada.",
     authRequest: (reason: string) => `Uma requisição exigiu login (${reason})`,
     authRequestDesc: "A página pediu algo que exige um usuário logado. Numa página pública isso costuma ser esperado, por exemplo quando ela confere se alguém está logado.",
+    secret: (what: string) => `Chave secreta exposta no navegador: ${what}`,
+    secretDesc: "Esta chave está no código que todo visitante baixa, então qualquer um pode copiá-la e usá-la como se fosse você. Mostramos só o tipo, nunca o valor.",
+    file: (what: string) => `Arquivo privado aberto para qualquer um: ${what}`,
+    fileDesc: "Qualquer pessoa pode abrir este endereço e ler o arquivo. Ele pode ter senhas, chaves ou o histórico do seu código. Não guardamos o que há nele.",
+    securityDesc: {
+      cors: "Se estes endereços devolvem dados privados, outro site poderia lê-los enquanto o seu usuário está logado.",
+      cookies: "Sem HttpOnly, um script malicioso pode roubar a sessão. Sem Secure, ela pode viajar sem criptografia. Entre parênteses: o que falta.",
+      security_headers: "Estes headers limitam o estrago de ataques comuns, como scripts injetados e clickjacking. Sozinho, não é uma porta aberta.",
+      source_maps: "Source maps mostram seu código original para qualquer um. Sozinho não é uma falha, mas facilita achar uma.",
+    },
     steps: {
+      secrets: "Trate esta chave como vazada: revogue e crie outra agora, antes de mexer no código. Depois leve a chamada que a usa para o servidor (uma rota de API ou edge function). Apagar do código não basta: ela continua em builds antigos e no histórico do git.",
+      exposed_files: "Bloqueie este caminho ou tire o arquivo da pasta pública, e troque todas as senhas e chaves que estavam nele. Remover não desfaz quem já leu.",
+      cors: "Libere só os seus domínios em Access-Control-Allow-Origin quando houver credenciais, em vez de repetir a origem que pedir.",
+      cookies: "Defina HttpOnly, Secure e SameSite no cookie de sessão, onde o servidor o cria.",
+      security_headers: "Adicione estes headers na configuração do framework ou do host (next.config, vercel.json, _headers). Comece a Content-Security-Policy em modo report-only para não quebrar o app.",
+      source_maps: "Desligue os source maps no build de produção, ou envie-os só para a sua ferramenta de erros.",
       crash: "Abra a página com o console do navegador aberto, reproduza o erro e encontre o arquivo e a linha de onde ele vem. Confira se falta algum dado (undefined ou null) ou uma variável de ambiente no deploy.",
       hydration: "Procure textos que mudam entre o servidor e o navegador, como datas, fuso horário, valores aleatórios ou checagens de window, e mostre-os só depois que a página montar.",
       reload: "Procure um redirecionamento que aponta para a própria página: location.replace, location.reload, uma tag meta refresh ou uma regra de barra no final da URL.",
@@ -206,6 +246,25 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
       description: redact(loads.detail),
       evidence: [start?.status ? `HTTP ${start.status}` : null, start?.error ? redact(start.error) : null].filter((x): x is string => Boolean(x)),
       step: notFound ? S.notFound : S.pageError,
+    });
+  }
+
+  for (const id of ["secrets", "exposed_files"] as const) {
+    const check = byId.get(id);
+    if (check?.verdict !== "fail") continue;
+    (check.items ?? []).forEach((item, i) => {
+      const { reason, target } = splitItem(item);
+      issues.push({
+        key: `${id}-${i}`,
+        kind: "security",
+        severity: "fail",
+        source: id,
+        title: id === "secrets" ? T.secret(reason) : T.file(reason),
+        route: target ? routeOf(target) : null,
+        description: id === "secrets" ? T.secretDesc : T.fileDesc,
+        evidence: [redact(item)],
+        step: S[id],
+      });
     });
   }
 
@@ -328,6 +387,21 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
   // nos avisos, o nome do problema ("erros no console"), não o da verificação ("Sem erros no console")
   const problemLabels = locale === "pt" ? CHECK_LABELS_PT : CHECK_LABELS;
   const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+  for (const id of ["cors", "cookies", "security_headers", "source_maps"] as const) {
+    const check = byId.get(id);
+    if (check?.verdict !== "warn") continue;
+    issues.push({
+      key: id,
+      kind: "security",
+      severity: "warn",
+      source: id,
+      title: capitalize(problemLabels[id]),
+      route: id === "security_headers" || id === "cookies" ? routeOf(result.finalUrl) : null,
+      description: T.securityDesc[id],
+      evidence: (check.items ?? []).map(redact),
+      step: S[id],
+    });
+  }
   for (const [id, step] of others) {
     const check = byId.get(id);
     if (!check || (check.verdict !== "fail" && check.verdict !== "warn")) continue;
@@ -353,19 +427,21 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
     return true;
   });
 
-  const order: Record<IssueKind, number> = { crash: 0, request: 1, page: 2, other: 3 };
-  return unique.sort((a, b) => order[a.kind] - order[b.kind] || (a.severity === b.severity ? 0 : a.severity === "fail" ? -1 : 1));
+  // as falhas de segurança primeiro; os avisos de segurança depois dos problemas de verdade
+  const order: Record<IssueKind, number> = { security: 0, crash: 1, request: 2, page: 3, other: 5 };
+  const rank = (issue: CheckIssue) => (issue.kind === "security" && issue.severity === "warn" ? 4 : order[issue.kind]);
+  return unique.sort((a, b) => rank(a) - rank(b) || (a.severity === b.severity ? 0 : a.severity === "fail" ? -1 : 1));
 }
 
 export function countIssues(issues: CheckIssue[]): IssueCounts {
-  const counts: IssueCounts = { crash: 0, request: 0, page: 0, other: 0 };
-  for (const issue of issues) counts[issue.kind] += 1;
+  const counts: IssueCounts = { security: 0, crash: 0, request: 0, page: 0, other: 0 };
+  for (const issue of issues) counts[isProblem(issue) ? issue.kind : "other"] += 1;
   return counts;
 }
 
 /** Os problemas que contam como "possíveis problemas": crashes, requisições e páginas (não os avisos gerais). */
 export function problemCount(counts: IssueCounts): number {
-  return MAIN_KINDS.reduce((sum, kind) => sum + counts[kind], 0);
+  return MAIN_KINDS.reduce((sum, kind) => sum + (counts[kind] ?? 0), 0);
 }
 
 export function formatWhen(iso: string, locale: Locale): string {
@@ -450,7 +526,7 @@ export function compareIssues(previous: CheckIssue[], current: CheckIssue[]): Is
 
 /** Quantos dos corrigidos eram "possíveis problemas" (crashes, requisições, páginas), não só avisos. */
 export function fixedProblemCount(comparison: IssueComparison): number {
-  return comparison.fixed.filter((issue) => MAIN_KINDS.includes(issue.kind)).length;
+  return comparison.fixed.filter(isProblem).length;
 }
 
 /**
@@ -484,6 +560,14 @@ export function publicSummary(counts: IssueCounts): PublicSummary {
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Os tipos por extenso no topo do relatório, com a segurança (que nunca entra no resumo público). */
+export function countParts(counts: IssueCounts, locale: Locale): string {
+  const rest = summaryParts(publicSummary(counts), locale);
+  if (!counts.security) return rest;
+  const own = locale === "pt" ? plural(counts.security, "falha de segurança", "falhas de segurança") : plural(counts.security, "security problem", "security problems");
+  return rest ? `${own}; ${rest}` : own;
+}
 
 /** "1 crash, 1 requisição falhando e 1 página quebrada" (só as partes que não são zero). */
 export function summaryParts(summary: PublicSummary, locale: Locale): string {

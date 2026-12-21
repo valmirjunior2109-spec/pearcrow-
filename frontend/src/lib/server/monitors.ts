@@ -1,4 +1,4 @@
-import { buildIssues, compareIssues, type CheckIssue } from "@/lib/check/issues";
+import { buildIssues, compareIssues, isProblem, type CheckIssue } from "@/lib/check/issues";
 import type { CheckResult } from "@/lib/check/types";
 import type { Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
@@ -138,7 +138,7 @@ async function sendAlert(monitor: MonitorRow, added: CheckIssue[], checkId: stri
  * quebradas (os avisos gerais, como lentidão ou prévia de link, não geram e-mail).
  */
 export function newProblems(previous: CheckResult, current: CheckResult, locale: Locale): CheckIssue[] {
-  return compareIssues(buildIssues(previous, locale), buildIssues(current, locale)).added.filter((issue) => issue.kind !== "other");
+  return compareIssues(buildIssues(previous, locale), buildIssues(current, locale)).added.filter(isProblem);
 }
 
 // ---------------------------------------------------------------- criar, confirmar, parar
@@ -273,7 +273,7 @@ export async function startDueMonitors(limit: number): Promise<{ monitorId: stri
  * quebradas; os avisos gerais não geram e-mail). Um teste que falhou por inteiro não alerta nem troca a base.
  */
 export async function runMonitorCheck(monitorId: string, checkId: string, locale: Locale): Promise<void> {
-  await runQueuedCheck(checkId, locale);
+  await runQueuedCheck(checkId, locale, { probeFiles: true });
   const { data, error } = await db().from("monitors").select("id, url, email, locale, status, baseline_check_id, running_check_id, alerts_sent").eq("id", monitorId).maybeSingle();
   if (error) throw error;
   const monitor = data as MonitorRow | null;

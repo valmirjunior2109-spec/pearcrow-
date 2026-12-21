@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bug, EyeOff, FileWarning, Globe, Link2, MonitorSmartphone, MousePointerClick, Route, Share2, ShieldCheck, Timer, Trash2, Unplug } from "lucide-react";
+import { Bug, EyeOff, FileWarning, Globe, KeyRound, Link2, MonitorSmartphone, MousePointerClick, Route, Share2, ShieldCheck, Timer, Trash2, Unplug } from "lucide-react";
 import { CheckForm } from "@/components/check/CheckForm";
 import { CheckStatsLine } from "@/components/check/CheckStatsLine";
 import { FaqList, type FaqItem } from "@/components/FaqList";
@@ -15,7 +15,7 @@ import { Swoosh } from "@/components/ui/Swoosh";
 
 /** A página do teste grátis (/check e /pt/check): a estrutura é a mesma, os textos mudam com o idioma. */
 
-const WHAT_ICONS = [Globe, Bug, Unplug, Route, Link2, MonitorSmartphone, Timer, Share2, ShieldCheck];
+const WHAT_ICONS = [Globe, Bug, Unplug, Route, Link2, MonitorSmartphone, Timer, Share2, ShieldCheck, KeyRound];
 const TRUST_ICONS = [MousePointerClick, ShieldCheck, EyeOff, Trash2];
 
 const en = {
@@ -26,7 +26,7 @@ const en = {
   },
   eyebrow: "Pearcrow Check · Free · Report in about a minute",
   title: "Find out if your app broke before your users do.",
-  sub: "Paste your app's URL. Pearcrow opens the public pages in a real browser and lists crashes, failed requests and broken pages.",
+  sub: "Paste your app's URL. Pearcrow opens the public pages in a real browser and lists crashes, failed requests, broken pages and common security mistakes.",
   submit: "Check my app",
   context: "Free. Read-only. Never logs in or submits forms.",
   worksWith: "Works with apps built in",
@@ -43,6 +43,7 @@ const en = {
     { title: "Loads quickly", text: "How long the page takes to load in a real browser." },
     { title: "Link previews", text: "Title, description and share image for X, LinkedIn and Slack." },
     { title: "HTTPS", text: "Served securely, with no insecure resources." },
+    { title: "Common security mistakes", text: "Exposed secret keys, .env or .git left public, unprotected session cookies and missing security headers." },
   ],
   trustEyebrow: "Your app, your check",
   trustTitle: "It looks. It never touches.",
@@ -60,7 +61,7 @@ const en = {
   faq: [
     {
       q: "What does the free check actually do?",
-      a: "It opens your app's URL in a real Chromium browser on desktop and on a phone-sized screen, records JavaScript errors, console errors and failed network requests, opens up to three of your key pages (sign-up, login, pricing, dashboard), checks your internal links, and takes screenshots. It takes about a minute.",
+      a: "It opens your app's URL in a real Chromium browser on desktop and on a phone-sized screen, records JavaScript errors, console errors and failed network requests, opens up to three of your key pages (sign-up, login, pricing, dashboard), checks your internal links, and takes screenshots. For security, it reads the code your app already sends to every visitor looking for secret keys, checks whether /.env and /.git are public, repeats up to three read requests to your API as if from another website, and looks at headers, cookies and source maps. It never stores a key or a file it finds. It takes about a minute.",
     },
     {
       q: "What's free, and what's paid?",
@@ -103,7 +104,7 @@ const pt: CheckCopy = {
   },
   eyebrow: "Pearcrow Check · Grátis · Relatório em 1 minuto",
   title: "Descubra se seu app quebrou antes dos seus usuários.",
-  sub: "Cole a URL do seu app. A Pearcrow abre as páginas públicas em um navegador real e lista crashes, requisições que falham e páginas quebradas.",
+  sub: "Cole a URL do seu app. A Pearcrow abre as páginas públicas em um navegador real e lista crashes, requisições que falham, páginas quebradas e erros comuns de segurança.",
   submit: "Verificar meu app",
   context: "Grátis. Somente leitura. Não faz login nem envia formulários.",
   worksWith: "Funciona com apps feitos no",
@@ -120,6 +121,7 @@ const pt: CheckCopy = {
     { title: "Carrega rápido", text: "Quanto tempo a página leva para carregar num navegador de verdade." },
     { title: "Prévia de link", text: "Título, descrição e imagem para quando alguém compartilha no X, LinkedIn e Slack." },
     { title: "HTTPS", text: "Servido com segurança, sem recursos inseguros." },
+    { title: "Erros comuns de segurança", text: "Chaves secretas expostas, .env ou .git públicos, cookies de sessão sem proteção e headers de segurança ausentes." },
   ],
   trustEyebrow: "Seu app, seu teste",
   trustTitle: "Ele olha. Nunca mexe.",
@@ -137,7 +139,7 @@ const pt: CheckCopy = {
   faq: [
     {
       q: "O que o teste grátis faz exatamente?",
-      a: "Ele abre a URL do seu app num navegador Chromium de verdade, no desktop e numa tela de celular, registra erros de JavaScript, erros de console e requisições de rede que falharam, abre até três páginas importantes (cadastro, login, preços, painel), confere os links internos e tira capturas de tela. Leva cerca de um minuto.",
+      a: "Ele abre a URL do seu app num navegador Chromium de verdade, no desktop e numa tela de celular, registra erros de JavaScript, erros de console e requisições de rede que falharam, abre até três páginas importantes (cadastro, login, preços, painel), confere os links internos e tira capturas de tela. Na segurança, ele lê o código que seu app já manda para todo visitante atrás de chaves secretas, confere se /.env e /.git estão públicos, repete até três leituras da sua API como se viessem de outro site e olha headers, cookies e source maps. Ele nunca guarda uma chave ou um arquivo que encontra. Leva cerca de um minuto.",
     },
     {
       q: "O que é grátis e o que é pago?",

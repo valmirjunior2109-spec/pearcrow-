@@ -30,7 +30,7 @@ const COPY = {
   },
 } satisfies Record<Locale, unknown>;
 
-const KINDS: IssueKind[] = ["crash", "request", "page", "other"];
+const KINDS: IssueKind[] = ["security", "crash", "request", "page", "other"];
 
 function IssueCard({ issue, locale, copyable }: { issue: CheckIssue; locale: Locale; copyable: boolean }) {
   const t = COPY[locale];

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Terms of service", alternates: { can
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of service" updated="December 17, 2026">
+    <LegalPage title="Terms of service" updated="December 21, 2026">
       <p>By using {SITE_NAME} you agree to these terms.</p>
       <h2>The service</h2>
       <p>
@@ -25,6 +25,10 @@ export default function TermsPage() {
       <p>
         The free app check opens the public pages of the URL you enter in an automated browser and reports what it observes. It doesn&apos;t log in, submit forms or test pages behind a login, so it can&apos;t find every
         problem, and a clean report doesn&apos;t guarantee that your app works. Results are provided &ldquo;as is&rdquo;.
+      </p>
+      <p>
+        It also looks for common security mistakes, as described on the <Link href="/security">security page</Link>, including a request for two well-known addresses (/.env and /.git/HEAD). By running a check you
+        confirm that you own the app or are allowed to test it. This is not a security audit, and a report without security problems doesn&apos;t mean your app is secure.
       </p>
       <h2 id="full-report">Full report (one-time purchase)</h2>
       <p>

@@ -1,4 +1,4 @@
-import { buildIssues, countIssues, problemCount } from "@/lib/check/issues";
+import { buildIssues, countIssues, isProblem, problemCount } from "@/lib/check/issues";
 import { FREE_CHECK_ANCHOR } from "@/lib/founding";
 import type { Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
@@ -173,7 +173,7 @@ async function followupMail(row: NurtureRow, locale: Locale, spots: { left: numb
   if (!report || report.status === "failed") return "skip";
   if (report.status !== "done" || !report.result) return Date.now() - Date.parse(report.createdAt) > DAY ? "skip" : "wait";
   if (Date.now() - Date.parse(report.createdAt) < FOLLOWUP_DELAY_MS) return "wait";
-  const issues = buildIssues(report.result, locale).filter((issue) => issue.kind !== "other");
+  const issues = buildIssues(report.result, locale).filter(isProblem);
   const problems = problemCount(countIssues(issues));
   if (problems === 0) return "skip";
   let host = report.url;

@@ -21,7 +21,7 @@ const COPY = {
     urlPlaceholder: "myapp.vercel.app",
     starting: "Starting…",
     submit: "Check my app free",
-    note: "Free · No sign-up, no email · Read-only: we never log in, submit forms or change anything",
+    note: "Free · No sign-up, no email · Read-only: we never log in, submit forms or change anything · By running it, you confirm the app is yours or you're allowed to test it",
   },
   pt: {
     needUrl: "Digite a URL do seu app, como meuapp.vercel.app.",
@@ -31,7 +31,7 @@ const COPY = {
     urlPlaceholder: "meuapp.vercel.app",
     starting: "Começando…",
     submit: "Testar meu app grátis",
-    note: "Grátis · Sem cadastro e sem e-mail · Só leitura: nunca fazemos login, enviamos formulários ou mudamos nada",
+    note: "Grátis · Sem cadastro e sem e-mail · Só leitura: nunca fazemos login, enviamos formulários ou mudamos nada · Ao testar, você confirma que o app é seu ou que tem permissão para testá-lo",
   },
 } satisfies Record<Locale, unknown>;
 
@@ -76,7 +76,7 @@ export function CheckForm({ source, className, locale = "en", submitLabel, place
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, locale, ...attribution(), ...conversionContext() }) });
+      const response = await fetch("/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, locale, allowed: true, ...attribution(), ...conversionContext() }) });
       const data = (await response.json().catch(() => ({}))) as {
         id?: string;
         deleteToken?: string;

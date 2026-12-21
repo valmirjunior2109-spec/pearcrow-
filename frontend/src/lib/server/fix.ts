@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type Stripe from "stripe";
-import { buildIssues, issueText } from "@/lib/check/issues";
+import { buildIssues, isFixable, issueText } from "@/lib/check/issues";
 import { displayUrl } from "@/lib/check/redact";
 import type { Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
@@ -158,7 +158,7 @@ export async function startFix(job: FixJob, repoName: string): Promise<FixJob> {
 
   const check = await getCheck(job.check_id);
   if (!check?.result) throw new FixError("The report for this fix is gone.", "NO_REPORT");
-  const issues = buildIssues(check.result, "en").filter((i) => i.kind !== "other");
+  const issues = buildIssues(check.result, "en").filter(isFixable);
   if (!issues.length) throw new FixError("This report has no problems to fix.", "NOTHING_TO_FIX");
 
   // trava o pedido antes de criar a sessão: duas abas não começam duas correções
@@ -170,7 +170,7 @@ export async function startFix(job: FixJob, repoName: string): Promise<FixJob> {
   try {
     const token = await installationToken(repo.installation_id, repo.full_name);
     const problems = issues.map((issue, i) => `### ${i + 1}. ${issueText(issue, "en")}`).join("\n\n");
-    const prompt = fixTaskPrompt({ repo: repo.full_name, baseBranch: repo.default_branch, branch, appUrl: displayUrl(check.result.finalUrl || check.url), problems });
+    const prompt = fixTaskPrompt({ repo: repo.full_name, baseBranch: repo.default_branch, branch, appUrl: displayUrl(check.result.finalUrl || check.url), problems, security: issues.some((i) => i.kind === "security") });
     const sessionId = await startFixSession({ jobId: job.id, repo: repo.full_name, baseBranch: repo.default_branch, branch, token, prompt });
     await update(job.id, { branch, agent_session_id: sessionId, token_refreshed_at: new Date().toISOString() });
   } catch (err) {
@@ -218,7 +218,7 @@ export async function advanceFix(job: FixJob): Promise<FixJob> {
       return (await getFixJob(job.id))!;
     }
     const title = result?.title?.trim() || "Fix production problems found by Pearcrow";
-    const body = prBody(job, result?.summary);
+    const body = prBody(job, result?.summary, await touchesSecurity(job));
     const pr = await openPullRequest(token, job.repo, { head: job.branch, base: job.base_branch ?? "main", title, body });
     await update(job.id, { status: "pr_open", pr_number: pr.number, pr_url: pr.html_url, summary: result?.summary ?? null });
     return advanceFix((await getFixJob(job.id))!);
@@ -240,6 +240,8 @@ export async function advanceFix(job: FixJob): Promise<FixJob> {
       return job;
     }
     if (pr.mergeable === false) return finish(job, "checks_failed", { error: "The pull request has a merge conflict, so Pearcrow didn't merge it. It stays open for you." });
+    // segurança: quem decide é a pessoa (uma chave ainda precisa ser trocada, um header pode bloquear algo no app)
+    if (await touchesSecurity(job)) return finish(job, "checks_failed", { error: "Your checks passed. This fix touches security, so Pearcrow leaves the merge to you: review the pull request, replace any exposed key first, then merge." });
     try {
       await mergePull(token, job.repo, job.pr_number, pr.head.sha, `Pearcrow fix (#${job.pr_number})`);
     } catch (err) {
@@ -252,6 +254,12 @@ export async function advanceFix(job: FixJob): Promise<FixJob> {
     return finish(job, "merged", {}, true);
   }
   return job;
+}
+
+/** A correção mexe em segurança? Sem o relatório para conferir, assume que sim e deixa o merge para a pessoa. */
+async function touchesSecurity(job: FixJob): Promise<boolean> {
+  const check = await getCheck(job.check_id);
+  return !check?.result || buildIssues(check.result, "en").some((issue) => issue.kind === "security");
 }
 
 async function finish(job: FixJob, status: FixStatus, patch: Partial<FixJob>, merged = false): Promise<FixJob> {
@@ -268,15 +276,18 @@ async function finish(job: FixJob, status: FixStatus, patch: Partial<FixJob>, me
   return next;
 }
 
-function prBody(job: FixJob, summary?: string): string {
+/** Com segurança no meio, o PR não leva o link do relatório: num repositório público, ele mostraria a falha antes da correção. */
+function prBody(job: FixJob, summary: string | undefined, security: boolean): string {
   return [
     "Pearcrow ran your live app in a real browser, found these problems, and fixed them in the code.",
     "",
     summary?.trim() || "_The fixer didn't leave a summary._",
     "",
     "---",
-    `Report: ${SITE_URL}/check/${job.check_id}`,
-    "Pearcrow merges this automatically when your repository's checks pass. If your repository has no automated checks, it stays open for you to review and merge. To stop it, close the pull request.",
+    ...(security ? [] : [`Report: ${SITE_URL}/check/${job.check_id}`]),
+    security
+      ? "Pearcrow doesn't merge this one: review it and merge it yourself. If a key was exposed, replace it at its provider first."
+      : "Pearcrow merges this automatically when your repository's checks pass. If your repository has no automated checks, it stays open for you to review and merge. To stop it, close the pull request.",
   ].join("\n");
 }
 
@@ -317,7 +328,7 @@ export interface FixView {
 
 export async function fixView(job: FixJob): Promise<FixView> {
   const check = await getCheck(job.check_id);
-  const problems = check?.result ? buildIssues(check.result, "en").filter((i) => i.kind !== "other").length : 0;
+  const problems = check?.result ? buildIssues(check.result, "en").filter(isFixable).length : 0;
   return {
     id: job.id,
     status: job.status,
