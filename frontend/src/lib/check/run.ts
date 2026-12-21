@@ -2,10 +2,11 @@ import type { Browser, HTTPRequest, Page } from "puppeteer-core";
 import type { Locale } from "../i18n";
 import { CHECK_TEXT } from "./text";
 import { launchBrowser } from "./browser";
+import { explore, type Decide } from "./explore";
 import { buildReplay, type ReplayFrame } from "./replay";
 import { isHydrationError, isNotFoundScreen } from "./page";
 import { SecurityCollector, type SecurityFindings } from "./security";
-import type { CheckItem, CheckResult, CheckScreenshots, VisitedPage } from "./types";
+import type { ActionStep, CheckItem, CheckResult, CheckScreenshots, ExploreResult, VisitedPage } from "./types";
 import { assertPublicHost, isBlockedRequestHost } from "./url";
 
 /**
@@ -54,6 +55,8 @@ export interface CheckOptions {
    * e o de outreach, que abrem apps de outras pessoas, não ligam isto.
    */
   probeFiles?: boolean;
+  /** O agente que usa o app depois das verificações. Só quando quem pediu pode testar o app, como em probeFiles. */
+  explore?: { deadlineMs: number; decide?: Decide; onStep?: (steps: ActionStep[]) => void };
 }
 
 export interface CheckRun {
@@ -68,6 +71,10 @@ export interface PageLog {
   insecure: string[];
   /** A página passou do RELOAD_LIMIT. */
   reloading: boolean;
+  /** Para o agente: pedidos feitos, envios bloqueados e janelas de aviso abertas. */
+  requests: number;
+  blockedWrites: number;
+  dialogs: number;
 }
 
 class ReloadLoopError extends Error {
@@ -108,15 +115,32 @@ export interface Tab {
   log: PageLog;
   /** Só rejeita, e só quando a página entra em loop de recarga. */
   reloadLoop: Promise<never>;
+  /** Ligado enquanto o agente usa um elemento: nada que envie dados sai do navegador. */
+  guard: { active: boolean };
+}
+
+/** Analytics e relatórios de erro disparam em todo clique: são parados também, mas não dizem nada sobre a ação. */
+const TELEMETRY = /posthog|google-analytics|analytics\.google|googletagmanager|doubleclick|segment\.(?:io|com)|mixpanel|amplitude|sentry|hotjar|clarity\.ms|plausible|umami|datadoghq|bugsnag|logrocket|fullstory|intercom|facebook\.com\/tr|\/_vercel\/|\/ingest\/|\/collect(?:\?|$)|\/telemetry/i;
+
+/** GraphQL usa POST também para ler: uma query passa, uma mutation não. */
+function isRead(request: HTTPRequest): boolean {
+  if (["GET", "HEAD", "OPTIONS"].includes(request.method())) return true;
+  try {
+    const body = JSON.parse(request.postData() ?? "") as { query?: unknown };
+    return typeof body.query === "string" && /^\s*(query\b|\{)/.test(body.query);
+  } catch {
+    return false;
+  }
 }
 
 /**
  * Uma aba com o bloqueio de rede interna e o registro de erros (JavaScript, console e rede).
  * A aba "leve" não baixa imagens nem fontes: serve para ler o texto da tela, não para o visual.
  */
-export async function preparePage(browser: Browser, origin: string, { mobile = false, light = false, security }: { mobile?: boolean; light?: boolean; security?: SecurityCollector } = {}): Promise<Tab> {
+export async function preparePage(browser: Browser, origin: string, { mobile = false, light = false, security, guard: guarded = false }: { mobile?: boolean; light?: boolean; security?: SecurityCollector; guard?: boolean } = {}): Promise<Tab> {
   const page = await browser.newPage();
-  const log: PageLog = { jsErrors: [], consoleErrors: [], failed: [], insecure: [], reloading: false };
+  const log: PageLog = { jsErrors: [], consoleErrors: [], failed: [], insecure: [], reloading: false, requests: 0, blockedWrites: 0, dialogs: 0 };
+  const guard = { active: false };
   const blocked = new WeakSet<HTTPRequest>();
   const opened = new Map<string, number>();
   let stop: (error: Error) => void = () => undefined;
@@ -130,7 +154,29 @@ export async function preparePage(browser: Browser, origin: string, { mobile = f
   await page.setViewport(mobile ? { width: PHONE_WIDTH, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { width: 1280, height: 800 });
   await page.setRequestInterception(true);
 
+  if (guarded) {
+    // um alert() ou "tem certeza?" pararia a página: fecha sempre com "não"
+    page.on("dialog", (dialog) => {
+      log.dialogs += 1;
+      void dialog.dismiss().catch(() => undefined);
+    });
+    page.on("popup", (popup) => {
+      log.dialogs += 1;
+      void popup?.close().catch(() => undefined);
+    });
+  }
+
   page.on("request", (request: HTTPRequest) => {
+    const telemetry = request.resourceType() === "ping" || TELEMETRY.test(request.url());
+    if (!telemetry) log.requests += 1;
+    if (guard.active) {
+      const leaving = request.isNavigationRequest() && request.frame() === page.mainFrame() && !sameOrigin(request.url(), origin) && /^https?:/.test(request.url());
+      if (leaving || !isRead(request)) {
+        if (leaving || !telemetry) log.blockedWrites += 1;
+        blocked.add(request);
+        return void request.abort("blockedbyclient").catch(() => undefined);
+      }
+    }
     let host = "";
     try {
       host = new URL(request.url()).hostname;
@@ -177,7 +223,7 @@ export async function preparePage(browser: Browser, origin: string, { mobile = f
     if (status >= 400 && !ignoredRequest(response.request())) log.failed.push({ url, reason: `HTTP ${status}`, sameOrigin: sameOrigin(url, origin), server: status >= 500 });
     if (origin.startsWith("https:") && url.startsWith("http:")) log.insecure.push(url);
   });
-  return { page, log, reloadLoop };
+  return { page, log, reloadLoop, guard };
 }
 
 /**
@@ -245,7 +291,7 @@ const READ_FACTS = `(() => {
   };
 })()`;
 
-async function readFacts(page: Page): Promise<PageFacts> {
+export async function readFacts(page: Page): Promise<PageFacts> {
   const raw = (await page.evaluate(READ_FACTS)) as Omit<PageFacts, "notFound"> & { heading: string; body: string; bodyLength: number };
   const { heading, body, bodyLength, ...facts } = raw;
   return { ...facts, notFound: isNotFoundScreen({ title: facts.title ?? "", heading, body, bodyLength }) };
@@ -394,6 +440,7 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
   let linksSeen = 0;
   const collector = new SecurityCollector();
   let security: SecurityFindings | null = null;
+  let actions: ExploreResult | null = null;
   // as telas da visita, para o replay em GIF (relatório completo): a página colada e as páginas internas
   const replayShots: { url: string; image: string }[] = [];
 
@@ -480,11 +527,19 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
     const visited = new Set(pages.map((page) => page.url));
     const toSee = linkResults.filter((l) => l.status !== null && l.status < 400 && !visited.has(l.url) && !FILE_LINK.test(new URL(l.url).pathname));
     linksSeen = await readScreens(browser, origin, toSee, remaining);
+
+    // 6. o agente usa o app, com o próprio prazo. Nunca derruba o teste.
+    if (options.explore && !startError && safeBase) {
+      actions = await explore(browser, base, { ...options.explore, locale: options.locale }).catch((error) => {
+        console.error("explore failed", error instanceof Error ? error.message : error);
+        return null;
+      });
+    }
   } finally {
     await browser.close().catch(() => undefined);
   }
 
-  const result = buildResult({ target, finalUrl, facts, pages, logs, startStatus, startLoadMs, startError, mobileOverflow, linkResults, linksSeen, security, durationMs: Date.now() - started, locale: options.locale });
+  const result = buildResult({ target, finalUrl, facts, pages, logs, startStatus, startLoadMs, startError, mobileOverflow, linkResults, linksSeen, security, actions, explored: Boolean(options.explore), durationMs: Date.now() - started, locale: options.locale });
   return { result, screenshots };
 }
 
@@ -529,6 +584,9 @@ interface BuildInput {
   linksSeen?: number;
   /** null ou ausente = a verificação de segurança não terminou. */
   security?: SecurityFindings | null;
+  actions?: ExploreResult | null;
+  /** O agente foi pedido neste teste (o Monitor e os scripts não pedem). */
+  explored?: boolean;
   durationMs: number;
   locale?: Locale;
 }
@@ -656,6 +714,19 @@ export function buildResult(input: BuildInput): CheckResult {
 
   checks.push(...securityChecks(input.security ?? null, T));
 
+  if (input.explored) {
+    const steps = input.actions?.steps ?? [];
+    const broken = steps.filter((step) => step.problem);
+    const sure = broken.some((step) => step.confirmed);
+    checks.push(
+      !steps.length
+        ? { id: "actions", label: L.actions, verdict: "skip", detail: T.actionsSkip }
+        : broken.length
+          ? { id: "actions", label: L.actions, verdict: sure ? "fail" : "warn", detail: T.actionsFail(broken.length, steps.length, input.actions!.screens) }
+          : { id: "actions", label: L.actions, verdict: "pass", detail: T.actionsOk(steps.length, input.actions!.screens) },
+    );
+  }
+
   return finish(input, checks);
 }
 
@@ -691,6 +762,7 @@ function finish(input: BuildInput, checks: CheckItem[]): CheckResult {
     summary: { pass: count("pass"), warn: count("warn"), fail: count("fail") },
     checks,
     pages: input.pages,
+    ...(input.actions && { actions: input.actions }),
     meta: { title: input.facts?.title ?? null, description: input.facts?.description ?? null, durationMs: input.durationMs },
   };
 }

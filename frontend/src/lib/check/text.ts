@@ -23,6 +23,7 @@ const en = {
     cookies: "Session cookies are protected",
     security_headers: "Security headers are set",
     source_maps: "Source code isn't published",
+    actions: "Works when used",
   },
   notFoundScreen: 'The page loads but shows a "not found" screen.',
   responded: (status: number | null) => `Responded with HTTP ${status}.`,
@@ -76,6 +77,10 @@ const en = {
   headersSkip: "We couldn't read the page's headers.",
   mapsWarn: (n: number) => `${n} source map(s) let anyone read your original code.`,
   mapsOk: "No public source maps found.",
+  broke: { js: "JavaScript error", request: "Request failed", notFound: 'Shows "not found"', blank: "The screen went blank", frozen: "The page stopped responding" },
+  actionsFail: (bad: number, total: number, screens: number) => `${bad} of ${total} action(s) broke, across ${screens} screen(s).`,
+  actionsOk: (total: number, screens: number) => `The agent used ${total} thing(s) across ${screens} screen(s) and nothing broke.`,
+  actionsSkip: "The agent found nothing to use on the public pages, or ran out of time.",
   failed: "We couldn't finish the check. Please try again in a minute.",
 };
 
@@ -99,6 +104,7 @@ const pt: CheckText = {
     cookies: "Cookies de sessão protegidos",
     security_headers: "Headers de segurança configurados",
     source_maps: "Código-fonte não está publicado",
+    actions: "Funciona ao usar",
   },
   notFoundScreen: "A página carrega, mas mostra uma tela de “não encontrado”.",
   responded: (status) => `Respondeu com HTTP ${status}.`,
@@ -152,6 +158,10 @@ const pt: CheckText = {
   headersSkip: "Não conseguimos ler os headers da página.",
   mapsWarn: (n) => `${n} source map(s) deixam qualquer um ler seu código original.`,
   mapsOk: "Nenhum source map público encontrado.",
+  broke: { js: "Erro de JavaScript", request: "Requisição com falha", notFound: "Mostra “não encontrado”", blank: "A tela ficou em branco", frozen: "A página parou de responder" },
+  actionsFail: (bad, total, screens) => `${bad} de ${total} ação(ões) quebraram, em ${screens} tela(s).`,
+  actionsOk: (total, screens) => `O agente usou ${total} coisa(s) em ${screens} tela(s) e nada quebrou.`,
+  actionsSkip: "O agente não achou o que usar nas páginas públicas, ou o tempo acabou.",
   failed: "Não conseguimos terminar o teste. Tente de novo daqui a um minuto.",
 };
 

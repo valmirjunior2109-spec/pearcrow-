@@ -65,7 +65,7 @@ export const NURTURE_MAIL = {
         "The short version: Pearcrow opens your app in a real browser and shows you what broke, with the evidence, before your users find it.",
         "Three things you can do today:",
         [
-          `Run the free check on your public pages. No sign-up, about a minute: ${c.checkUrl}`,
+          `Run the free check on your public pages. No sign-up, one to two minutes: ${c.checkUrl}`,
           `Test your sign-up: it fills in your form like a real user and tells you the exact field it broke at: ${c.signupUrl}`,
           `If your login or checkout makes you money: I test those flows by hand, and the first check is free: ${c.freeCheckUrl}`,
           ...(c.referralUrl ? [`Share your link. Each friend who joins moves you up 10 spots: ${c.referralUrl}`] : []),
@@ -160,7 +160,7 @@ export const NURTURE_MAIL = {
         "Em uma frase: a Pearcrow abre o seu app num navegador real e mostra o que quebrou, com a evidência, antes dos seus usuários encontrarem.",
         "Três coisas que você já pode fazer hoje:",
         [
-          `Rodar o teste grátis nas suas páginas públicas. Sem cadastro, cerca de um minuto: ${c.checkUrl}`,
+          `Rodar o teste grátis nas suas páginas públicas. Sem cadastro, um a dois minutos: ${c.checkUrl}`,
           `Testar o seu cadastro: ele preenche o formulário como um usuário de verdade e diz em qual campo quebrou: ${c.signupUrl}`,
           `Se o seu login ou checkout dão dinheiro: eu testo esses fluxos à mão, e a primeira verificação é grátis: ${c.freeCheckUrl}`,
           ...(c.referralUrl ? [`Compartilhar o seu link. Cada amigo que entra te sobe 10 posições: ${c.referralUrl}`] : []),

@@ -8,7 +8,7 @@ import { crossSite, readJson } from "@/lib/server/waitlist";
 
 export const runtime = "nodejs";
 // o teste roda depois da resposta (after), dentro do mesmo limite da função
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 /**
  * POST { token, locale? } → { id, deleteToken }.
@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (await overGlobalLimit()) return errorJson("Lots of people are checking their apps right now. Please try again in a few minutes.", 429, "BUSY");
 
     const created = await createCheck(url.href, ipHash, stored.unlocked ? `recheck:${id}` : undefined);
-    after(() => runQueuedCheck(created.id, body?.locale === "pt" ? "pt" : "en", { probeFiles: body?.allowed === true }));
+    after(() => runQueuedCheck(created.id, body?.locale === "pt" ? "pt" : "en", { probeFiles: body?.allowed === true, explore: body?.allowed === true }));
     return json({ id: created.id, deleteToken: created.deleteToken }, 201);
   } catch (error) {
     if (error instanceof InvalidUrlError) return errorJson(error.message, 400, "INVALID_URL");

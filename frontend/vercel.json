@@ -2,11 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "src/app/api/check/route.ts": {
-      "maxDuration": 60,
+      "maxDuration": 180,
       "memory": 2048
     },
     "src/app/api/check/*/recheck/route.ts": {
-      "maxDuration": 60,
+      "maxDuration": 180,
       "memory": 2048
     },
     "src/app/api/monitors/run/route.ts": {

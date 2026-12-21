@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildIssues, countIssues, isFixable, problemCount, publicSummary } from "../src/lib/check/issues";
+import { defaultOrder } from "../src/lib/check/explore";
 import { findSecrets, isEnvFile, missingSecurityHeaders, weakCookies } from "../src/lib/check/security";
 import type { CheckReport, CheckResult } from "../src/lib/check/types";
 import { lockReport } from "../src/lib/check/unlock";
@@ -63,4 +64,40 @@ test("relatório trancado: mostra o tipo da chave, esconde o arquivo", () => {
   assert.match(locked.preview?.hidden[0].title ?? "", /OpenAI/);
   assert.ok(!JSON.stringify(locked.preview?.hidden).includes("a.js"));
   assert.ok(!JSON.stringify(locked.result?.checks).includes("OpenAI"));
+});
+
+const step = (label: string, extra = {}) => ({ kind: "button" as const, label, route: "/shop", ...extra });
+const used: CheckResult = {
+  ...result,
+  checks: [],
+  actions: {
+    screens: 1,
+    ai: false,
+    complete: true,
+    steps: [
+      step("Buy", { problem: { kind: "js", text: "TypeError: boom" }, confirmed: true }),
+      step("Buy again", { problem: { kind: "js", text: "TypeError: boom" }, confirmed: true }),
+      step("Search", { problem: { kind: "request", text: "HTTP 500 · app.example.com/api" }, confirmed: false }),
+      step("Dead", { inert: true }),
+      step("Save", { blocked: true }),
+    ],
+  },
+};
+
+test("agente: a mesma quebra aparece uma vez, a não confirmada é aviso, e um envio bloqueado não é quebra", () => {
+  const issues = buildIssues(used, "pt");
+  assert.deepEqual(issues.map((i) => [i.kind, i.route]), [["crash", "/shop"], ["other", "/shop"], ["other", "/shop"]]);
+  assert.match(issues[0].title, /Buy/);
+  assert.equal(problemCount(countIssues(issues)), 1);
+});
+
+test("relatório trancado não entrega os passos do agente", () => {
+  const two = { ...used, checks: result.checks };
+  const locked = lockReport({ id: "x", url: "https://a.example.com", status: "done", createdAt: "", error: null, screenshots: null, result: two } as CheckReport, "en");
+  assert.equal(locked.locked, true);
+  assert.deepEqual(locked.result?.actions?.steps, []);
+});
+
+test("sem a IA, os campos vêm antes do botão que envia", () => {
+  assert.deepEqual(defaultOrder([{ index: 0, kind: "link", label: "Blog" }, { index: 1, kind: "button", label: "Save" }, { index: 2, kind: "input", label: "Name" }]), [2, 1, 0]);
 });

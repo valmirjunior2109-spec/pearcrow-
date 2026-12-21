@@ -104,9 +104,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         ))}
 
         <section aria-labelledby="check-heading" className="mt-14 rounded-md border border-line-strong bg-card p-6 shadow-[5px_5px_0_0_var(--line)] sm:p-8">
-          <p className="eyebrow">Free tool · Report in about a minute</p>
+          <p className="eyebrow">Free tool · Report in one to two minutes</p>
           <h2 id="check-heading" className="mt-3 text-2xl font-bold">
-            Check your app now, in about a minute
+            Check your app now, in one to two minutes
           </h2>
           <p className="mt-2 text-muted">Paste your app&apos;s URL. We open it in a real browser and show JavaScript crashes, failed requests and broken pages. Read-only: we never log in or submit forms.</p>
           <div className="mt-5">
