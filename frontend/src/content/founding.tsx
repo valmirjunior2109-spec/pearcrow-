@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { FaqItem } from "@/components/FaqList";
 import {
   BILLING_PATH,
+  FOUNDING_DEADLINE_NOTE,
+  FOUNDING_DEADLINE_NOTE_PT,
   FOUNDING_HOW_STEPS,
   FOUNDING_HOW_STEPS_PT,
   FOUNDING_PERKS_LAUNCH,
@@ -57,7 +59,7 @@ const en = {
   },
   plan: {
     title: "The plan.",
-    lead: "One price, up to 3 apps monitored with the same email. You pay from the day you subscribe.",
+    lead: `One price, up to 3 apps monitored with the same email. You pay from the day you subscribe. ${FOUNDING_DEADLINE_NOTE}`,
     nowTitle: "From the day you subscribe",
     whyTitle: FOUNDING_PRICE_WHY_TITLE,
     why: [...FOUNDING_PRICE_WHY] as string[],
@@ -156,7 +158,7 @@ const pt: FoundingCopy = {
   },
   plan: {
     title: "O plano.",
-    lead: "Um preço, até 3 apps monitorados com o mesmo e-mail. Você paga a partir do dia em que assina.",
+    lead: `Um preço, até 3 apps monitorados com o mesmo e-mail. Você paga a partir do dia em que assina. ${FOUNDING_DEADLINE_NOTE_PT}`,
     nowTitle: "A partir do dia em que você assina",
     whyTitle: FOUNDING_PRICE_WHY_TITLE_PT,
     why: [...FOUNDING_PRICE_WHY_PT] as string[],

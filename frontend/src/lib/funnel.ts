@@ -44,7 +44,7 @@ let cached: Attribution | null = null;
 export function attribution(): Attribution {
   if (cached) return cached;
   if (typeof window === "undefined") return { utm: {}, referrer: "" };
-  // a primeira origem deste navegador (cookie, gravado uma vez só): lib/attribution.ts
+  // a origem desta visita, só em memória: lib/attribution.ts
   captureFirstTouch();
   const params = new URLSearchParams(window.location.search);
   const utm: Utm = {};

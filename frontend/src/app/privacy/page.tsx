@@ -1,58 +1,100 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy policy", alternates: { canonical: "/privacy" } };
 
+/**
+ * A política de privacidade. Cada item aqui tem que bater com o código: se uma coleta mudar, mude aqui no mesmo PR.
+ * /security resume o mesmo em linguagem de produto.
+ */
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="December 11, 2026">
-      <p>This policy explains what {SITE_NAME} collects when you use pearcrow.com and how we use it.</p>
-      <h2>What we collect</h2>
+    <LegalPage title="Privacy policy" updated="December 21, 2026">
+      <p>
+        {SITE_NAME} is built to need as little about you as possible. The free check needs no account, no email and no password. We never ask for the password, login or
+        any account of the app you check, and we never ask for your name, phone number or address. This page lists everything we do collect, and why.
+      </p>
+
+      <h2>What we never collect</h2>
       <ul>
-        <li>A one-way hash of your IP address, used only to limit sign-ups and free checks and to prevent abuse. We don&apos;t store your IP address itself.</li>
-        <li>
-          If you joined the early-access waitlist (closed in December 2026, so we no longer collect this): your email address, the optional name, AI coding tool, app URL, the flow you&apos;d like checked first and the one-sentence description of what you&apos;re
-          building that you give us, the campaign link you arrived from (UTM parameters), the domain of the site that referred you, the page where you joined and, if you joined through a friend&apos;s
-          referral link, that you were referred by them.
-        </li>
-        <li>
-          If you ask us to check one of your app&apos;s flows from the free check report: your email, the flow you chose, whether your app has paying users, the app URL, your optional note and a link
-          to the report. It&apos;s forwarded to the founder by email so he can reply to you.
-        </li>
-        <li>
-          If you turn on the daily check of an app from its report: your email, the app&apos;s URL and the results of each daily check. We only start after you confirm by email, we email you
-          only when a new problem shows up, and every email has a link to stop it.
-        </li>
-        <li>
-          A first-party cookie, <code>publishub_attribution</code>, that remembers how you first found us (the campaign link and the domain of the referring site, never the full address you came from) and
-          the first page you opened, for up to 90 days. It&apos;s used only to see which channels bring people to Pearcrow, and it&apos;s only stored with your waitlist entry if you join.
-        </li>
-        <li>
-          If you run a free app check: the URL you enter, the results of the check (errors, failed requests and the addresses of the pages we opened) and screenshots of the public pages we opened. Anyone with
-          the report&apos;s link can view it, and you can delete it, with its screenshots, from the browser you used to run the check.
-        </li>
-        <li>If you ask for a free check: your email, your app&apos;s URL, the flows you want checked, whether your app has paying users, and any note you add.</li>
-        <li>If you subscribe to the Founding Customers plan: your card is collected and stored by Stripe. We receive your email and the subscription and payment status, never your full card number.</li>
-        <li>Usage analytics (pages viewed and key actions such as starting a check or a checkout) through PostHog, without collecting the content of form fields.</li>
+        <li>Passwords, logins or sessions of your app. The check only opens public pages, like a visitor, and never logs in or submits forms.</li>
+        <li>Your IP address. We keep only a salted one-way hash of it, used to limit abuse (how many checks one connection can run per hour).</li>
+        <li>Your card number. Payments go through Stripe; we never see or store your card.</li>
+        <li>Your source code, unless you connect GitHub to ask for an automatic fix (see below).</li>
+        <li>Tracking cookies. {SITE_NAME} sets no advertising or tracking cookies, and no third-party ad trackers run on the site.</li>
       </ul>
+
+      <h2>What we collect, only when you use each feature</h2>
+      <ul>
+        <li>
+          <strong>Free check (no sign-up):</strong> the URL you enter, the results of the check (errors, failed requests and the addresses of the public pages we opened) and
+          screenshots of those public pages. Anyone with the report&apos;s link can view it, and you can delete it, with its screenshots, from the browser you used to run
+          the check.
+        </li>
+        <li>
+          <strong>Where you came from:</strong> when you run a check, the campaign link (UTM parameters) and the domain of the site that sent you, never the full address. It
+          is read from the page you&apos;re on and sent with the check; nothing is stored in your browser for it.
+        </li>
+        <li>
+          <strong>Full report (one-time payment):</strong> Stripe collects your email and card to process the payment. We receive the payment status and the email, never your
+          card number.
+        </li>
+        <li>
+          <strong>Daily monitor and the founding plan:</strong> your email (to send alerts and receipts), the URLs of the apps you monitor and the results of each daily check.
+          We email you only when a new problem shows up, and every email has a link to stop it.
+        </li>
+        <li>
+          <strong>Automatic fixes on GitHub (optional):</strong> you install the {SITE_NAME} GitHub App only on the repositories you choose. For each fix, we ask GitHub for a
+          short-lived token, the repository is opened in an isolated sandbox, the fix is pushed to a separate branch and a pull request is opened. The token is never stored and
+          never reaches the code that does the fix. We keep the repository name, the branch and the pull request link. You can remove the app from GitHub at any time.
+        </li>
+        <li>
+          <strong>Requests you send us:</strong> if you ask for a manual check of a flow or send feedback, the email and the details you type, forwarded to the founder so he can
+          reply.
+        </li>
+        <li>
+          <strong>Usage analytics:</strong> pages viewed and key actions (starting a check or a checkout) through PostHog, without the content of form fields and without email
+          addresses or secrets in the URLs we send.
+        </li>
+      </ul>
+
+      <h2>Your browser</h2>
+      <p>
+        The site stores only what a feature needs, in your own browser, and none of it is sent to third parties: the key that lets you delete a report you ran, your
+        light or dark theme, whether you dismissed the language suggestion, the code of a friend&apos;s referral link for 30 days if you arrived through one, and, for this
+        tab only, the campaign link you arrived from. The cookie <code>publishub_attribution</code>, used until December 2026 to remember how you first found us, is no longer set and is deleted on your next visit.
+      </p>
+
       <h2>How we use it</h2>
       <ul>
-        <li>To run the manual checks you ask for, send you their reports, and manage your Founding Customers plan.</li>
-        <li>To run free app checks and show their reports.</li>
-        <li>To prevent abuse and improve the product.</li>
+        <li>To run the checks, monitors and fixes you ask for, and send you their results.</li>
+        <li>To process payments and manage your subscription.</li>
+        <li>To prevent abuse and see, in aggregate, which channels bring people to {SITE_NAME}.</li>
       </ul>
-      <p>We don&apos;t sell your personal information.</p>
-      <h2>Sharing</h2>
+      <p>We don&apos;t sell or rent your personal information, and we don&apos;t use it for advertising.</p>
+
+      <h2>Service providers</h2>
       <p>
-        We use service providers to run {SITE_NAME}: Vercel (hosting), Supabase (database), Stripe (payments) and PostHog (analytics).
+        We use these providers to run {SITE_NAME}, each only for its part: Vercel (hosting), Supabase (database), Stripe (payments), Resend (email), PostHog (analytics),
+        GitHub (repository access for fixes) and Anthropic (the AI that writes fixes, which reads your repository only inside the sandbox of that fix).
       </p>
+
       <h2>Retention and your rights</h2>
       <p>
-        We keep waitlist, Founding Customers and free check data for as long as they&apos;re useful for the service, and payment records as required by law. Data from our discontinued accessibility scanner (scanned store URLs, scan
-        results and the emails left to see reports) is no longer collected and is kept only as an archive until it is deleted. You can ask us to access, correct or delete your personal information, or to stop contacting you, by emailing{" "}
-        <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. If you&apos;re in the EU or UK, you also have rights under the GDPR, including the right to complain to your local data protection authority.
+        Check reports stay until you delete them. Monitor and subscription data stay while the service is active, and payment records as long as the law requires. Data from our
+        discontinued accessibility scanner (scanned store URLs, scan results and the emails left to see reports) is no longer collected and is kept only as an archive until it is
+        deleted. You can ask us to access, correct or delete your personal information, or to stop contacting you, by emailing{" "}
+        <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. If you&apos;re in the EU or UK, you also have rights under the GDPR; in Brazil, under the LGPD. You can
+        complain to your local data protection authority.
       </p>
+
+      <h2>Security</h2>
+      <p>
+        How we protect the site and what to do if you find a vulnerability: <Link href="/security">Security</Link>.
+      </p>
+
       <h2>Contact</h2>
       <p>
         Questions about this policy: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
