@@ -11,6 +11,7 @@ import { FeedbackPanel } from "./FeedbackPanel";
 import { FunnelPanel } from "./FunnelPanel";
 import { GitHubAppPanel } from "./GitHubAppPanel";
 import { MonitorsPanel } from "./MonitorsPanel";
+import { ProductFeedbackPanel } from "./ProductFeedbackPanel";
 import { VerificationPanel } from "./VerificationPanel";
 import { FoundingPanel } from "./FoundingPanel";
 import { WaitlistPanel } from "./WaitlistPanel";
@@ -170,6 +171,7 @@ export function AdminApp() {
       <VerificationPanel token={session.access_token} />
       <GitHubAppPanel token={session.access_token} />
       <MonitorsPanel token={session.access_token} />
+      <ProductFeedbackPanel token={session.access_token} />
       <FeedbackPanel token={session.access_token} />
       <WaitlistPanel token={session.access_token} />
       <FoundingPanel token={session.access_token} />

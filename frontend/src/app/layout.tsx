@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geist_Mono, Inter, Sora } from "next/font/google";
 import { AnalyticsInit } from "@/components/AnalyticsInit";
+import { FeedbackWidget } from "@/components/feedback/FeedbackWidget";
 import { WaitlistFooter, WaitlistHeader } from "@/components/waitlist/WaitlistChrome";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <WaitlistFooter />
+        <FeedbackWidget />
         <AnalyticsInit />
       </body>
     </html>
