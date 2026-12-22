@@ -38,6 +38,23 @@ export function redact(text: string): string {
     .replace(LONG_SECRET, REDACTED);
 }
 
+/** Como BEARER, mas pede um número no valor: num texto comum, "basic functionality" não é uma credencial. */
+const BEARER_PROSE = /\b(bearer|basic|token)\s+(?=[A-Za-z._~+/=-]*\d)[A-Za-z0-9._~+/=-]{8,}/gi;
+/** Só uma query com nome=valor: num texto comum, "?" costuma ser só uma pergunta. */
+const QUERY_PROSE = /\?([^\s#)"'<>?=]+=[^\s#)"'<>]*)/g;
+
+/** O mesmo que redact, para um texto que uma pessoa escreveu (o feedback): sem estragar frases comuns. */
+export function redactProse(text: string): string {
+  return text
+    .replace(QUERY_PROSE, redactQuery)
+    .replace(JWT, REDACTED)
+    .replace(BEARER_PROSE, (_m, kind: string) => `${kind} ${REDACTED}`)
+    .replace(KEY_VALUE, (_m, key: string, sep: string) => `${key}${sep}${REDACTED}`)
+    .replace(EMAIL, "[email]")
+    .replace(UUID, ":id")
+    .replace(LONG_SECRET, REDACTED);
+}
+
 /** Só o caminho de uma URL (ou de um "host/caminho"), sem host, query nem fragmento, já limpo. */
 export function routeOf(raw: string): string {
   const text = raw.trim();

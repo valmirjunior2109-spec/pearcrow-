@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Privacy policy", alternates: { canon
  */
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="December 21, 2026">
+    <LegalPage title="Privacy policy" updated="December 22, 2026">
       <p>
         {SITE_NAME} is built to need as little about you as possible. The free check needs no account, no email and no password. We never ask for your own
         password (a test account for the area behind your login is optional), and we never ask for your name, phone number or address. This page lists everything we do collect, and why.
@@ -53,8 +53,14 @@ export default function PrivacyPage() {
           never reaches the code that does the fix. We keep the repository name, the branch and the pull request link. You can remove the app from GitHub at any time.
         </li>
         <li>
-          <strong>Requests you send us:</strong> if you ask for a manual check of a flow or send feedback, the email and the details you type, forwarded to the founder so he can
+          <strong>Requests you send us:</strong> if you ask for a manual check of a flow, the email and the details you type, forwarded to the founder so he can
           reply.
+        </li>
+        <li>
+          <strong>Feedback button:</strong> what you write or choose, the time, the section of the site you were in (such as &ldquo;Check report&rdquo;, never the full
+          address) and whether your screen is desktop or mobile. It is anonymous: there is no email field, and we don&apos;t link it to a check, a purchase or an account.
+          Email addresses, tokens and keys we recognize in the text are removed before it is saved and forwarded to the founder. To limit spam, we count how many
+          messages one connection sends using a one-way code that changes every hour and is kept apart from the feedback.
         </li>
         <li>
           <strong>Usage analytics:</strong> pages viewed and key actions (starting a check or a checkout) through PostHog, to see where people get stuck and improve the

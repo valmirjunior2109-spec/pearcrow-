@@ -84,12 +84,13 @@ Browser ──► Next.js on Vercel (frontend/)
                  POST /api/waitlist/event      funnel events (page_view, cta_click, share_click)
                  POST /api/waitlist/context    optional context after joining (AI tool, flow, what you build)
                  POST /api/feedback            proposal feedback from the home page (saved + emailed)
+                 POST /api/product-feedback    anonymous in-app feedback from the Feedback button (saved, then emailed)
                  POST /api/founding/checkout   Stripe Checkout (mode "setup", $0 charged)
                  GET  /api/founding/price      the Founding Customers price, read from Stripe (cached 1 h)
                  POST /api/stripe/webhook      Founding Customers reservations/subscriptions; legacy reservation bookkeeping
                  GET  /api/admin/waitlist      waitlist report (admin only)
                  GET  /api/admin/founding      Founding Customers report (admin only)
-                 GET  /api/admin/verification-requests, /api/admin/monitors, /api/admin/feedback  (admin only)
+                 GET  /api/admin/verification-requests, /api/admin/monitors, /api/admin/feedback, /api/admin/product-feedback  (admin only)
                  GET  /api/admin/data          legacy $49 reservations, historical (admin only)
                  GET  /api/health              which env vars reached the server (yes/no only, never values)
                       │
@@ -207,6 +208,16 @@ The first continuous feature: the same check of an app's public pages, every day
 - **Running:** the daily cron (`/api/cron/monitors`, `CRON_SECRET`) picks due monitors (`next_run_at`), creates a check per monitor and calls `/api/monitors/run` for each one, since a check takes most of a 60 s function. The run compares with the previous result (`newProblems` in `lib/server/monitors.ts`): only new crashes, failed requests or broken pages send an alert; general warnings don't, and a run that failed entirely keeps the previous baseline.
 - **Stats:** monitor runs are excluded from the public counts (`app_check_stats`).
 - **Where to see it:** the "Daily monitors" panel in `/admin`.
+
+## Product feedback (the Feedback button)
+
+A Feedback button on every page (except `/admin` and the `/demo` apps, which the check itself opens) with four categories: a 1 to 5 star rating, a problem with optional severity, a suggestion, or general feedback. Migration: `20261222000000_product_feedback.sql` (tables `product_feedback` and `product_feedback_limits`, function `product_feedback_submit`).
+
+- **Anonymous by design:** no email field, user id, IP, user agent or URL. The only metadata is the site section and desktop/mobile, both from fixed lists. The form shows this before sending; `/privacy` says the same. If you change what is collected, change all three.
+- **Server checks** (`lib/server/product-feedback.ts`): unknown fields and oversized bodies are refused, control characters are removed, and emails, tokens and keys are redacted before saving.
+- **Abuse:** same-origin JSON only, honeypot, minimum fill time, 5 per connection and 300 in total per hour. The rate limit key is an hourly HMAC of the IP in its own table, never next to a feedback.
+- **No duplicates:** the browser sends an id per submission, so a retry never saves the same feedback twice.
+- **Where to see it:** the "Product feedback" panel in `/admin`; with `RESEND_API_KEY`, each one is also emailed to the founder.
 
 ## Waitlist (closed)
 
