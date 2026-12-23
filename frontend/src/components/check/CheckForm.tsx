@@ -1,5 +1,6 @@
 "use client";
 
+import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,7 +25,7 @@ const COPY = {
     urlPlaceholder: "myapp.vercel.app",
     starting: "Starting…",
     submit: "Check my app free",
-    note: "The agent is free. 1 problem: free report. 2 or more: US$ 29 for the full one. Nothing is sent or changed in your app.",
+    note: `The agent is free. 1 problem: free report. 2 or more: ${REPORT_UNLOCK_PRICES.en.label} for the full one. Nothing is sent or changed in your app.`,
     example: "See an example report",
     allowed: "By running it, you confirm the app is yours or you're allowed to test it.",
     login: {
@@ -44,7 +45,7 @@ const COPY = {
     urlPlaceholder: "meuapp.vercel.app",
     starting: "Começando…",
     submit: "Testar meu app grátis",
-    note: "O agente é grátis. 1 problema: relatório grátis. 2 ou mais: R$ 149 pelo completo. Nada é enviado ou mudado no seu app.",
+    note: `O agente é grátis. 1 problema: relatório grátis. 2 ou mais: ${REPORT_UNLOCK_PRICES.pt.label} pelo completo. Nada é enviado ou mudado no seu app.`,
     example: "Ver um relatório de exemplo",
     allowed: "Ao testar, você confirma que o app é seu ou que tem permissão para testá-lo.",
     login: {

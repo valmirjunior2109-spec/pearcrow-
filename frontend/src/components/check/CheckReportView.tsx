@@ -1,5 +1,6 @@
 "use client";
 
+import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -94,7 +95,7 @@ const COPY = {
     agentFailed: "Couldn't copy automatically. Select the report below and copy it:",
     agentHint: "Paste it into Claude Code, Lovable, Base44, Bolt, Replit, Cursor or v0: it gets each problem, the evidence and where to start, without screenshots or private data.",
     unlockAgent: "Unlock the full report and the agent prompt",
-    unlockAgentHint: (n: number) => `Below: one problem in full, free. The other ${n === 1 ? "one" : n} and the prompt to paste into Claude Code, Lovable, Base44, Bolt or Replit are in the full report (US$ 29, one-time).`,
+    unlockAgentHint: (n: number) => `Below: one problem in full, free. The other ${n === 1 ? "one" : n} and the prompt to paste into Claude Code, Lovable, Base44, Bolt or Replit are in the full report (${REPORT_UNLOCK_PRICES.en.label}, one-time).`,
     exampleLead: "The most serious problem, in full and free. The others are listed below and open in the full report.",
     privateLink: "Only people with this link can see this report. It isn't listed anywhere and search engines don't index it.",
     issuesTitle: "What we found",
@@ -182,7 +183,7 @@ const COPY = {
     agentFailed: "Não deu para copiar automaticamente. Selecione o relatório abaixo e copie:",
     agentHint: "Cole no Claude Code, Lovable, Base44, Bolt, Replit, Cursor ou v0: ele recebe cada problema, a evidência e por onde começar, sem prints nem dados privados.",
     unlockAgent: "Desbloquear o relatório completo e o prompt",
-    unlockAgentHint: (n: number) => `Abaixo: um problema inteiro, de graça. Os outros ${n} e o prompt para colar no Claude Code, Lovable, Base44, Bolt ou Replit estão no relatório completo (R$ 149, pagamento único).`,
+    unlockAgentHint: (n: number) => `Abaixo: um problema inteiro, de graça. Os outros ${n} e o prompt para colar no Claude Code, Lovable, Base44, Bolt ou Replit estão no relatório completo (${REPORT_UNLOCK_PRICES.pt.label}, pagamento único).`,
     exampleLead: "O problema mais grave, inteiro e de graça. Os outros aparecem listados abaixo e abrem no relatório completo.",
     privateLink: "Só quem tem este link vê este relatório. Ele não aparece em lugar nenhum e não é indexado por buscadores.",
     issuesTitle: "O que encontramos",

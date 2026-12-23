@@ -8,7 +8,7 @@ import { captureServer } from "./posthog";
 import { stripe } from "./stripe";
 
 /**
- * O relatório completo pago (US$ 29, ou R$ 149 no site em português; pagamento único pelo Stripe Checkout). Sem preço criado à mão no Stripe:
+ * O relatório completo pago (preço em lib/check/price.ts; pagamento único pelo Stripe Checkout). Sem preço criado à mão no Stripe:
  * o item vai no próprio Checkout (price_data). O relatório libera por dois caminhos, o que chegar primeiro:
  * a volta do Checkout (?unlock=<sessão>, conferida aqui no Stripe) e o webhook checkout.session.completed.
  */
@@ -51,8 +51,8 @@ export async function createUnlockCheckout(input: { checkId: string; appHost: st
     custom_text: {
       submit: {
         message: pt
-          ? `Pagamento único de ${price.label}, sem assinatura. O relatório completo abre assim que o pagamento concluir. Reembolsável a pedido em até 14 dias. Assinando o plano em até 14 dias, este valor vira crédito.`
-          : `One-time payment of ${price.label}, no subscription. Your full report opens as soon as the payment goes through. Refundable on request within 14 days. Upgrade to the plan within 14 days and this counts as credit.`,
+          ? `Pagamento único de ${price.label}, sem assinatura. O relatório completo abre assim que o pagamento concluir. Reembolsável a pedido em até 14 dias.`
+          : `One-time payment of ${price.label}, no subscription. Your full report opens as soon as the payment goes through. Refundable on request within 14 days.`,
       },
     },
     success_url: `${back}?${UNLOCK_PARAM}={CHECKOUT_SESSION_ID}`,

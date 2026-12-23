@@ -1,9 +1,11 @@
 "use client";
 
+import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { Check, FileWarning, GitMerge, GitPullRequest, Globe, Lock, ScanSearch } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { FOUNDING_PLAN_ON_SALE } from "@/lib/founding";
 import type { Locale } from "@/lib/i18n";
 
 /**
@@ -18,9 +20,9 @@ const COPY = {
   en: {
     eyebrow: "Product demo",
     title: "What Pearcrow does, start to finish.",
-    sub: "Steps 1 and 2 are a real run on our demo app, which has bugs on purpose: try it free right now. Step 3 shows the GitHub fix of the US$ 19/month plan with an example repository.",
+    sub: "This is a real run on our demo app, which has bugs on purpose: try it free right now.",
     tabs: ["1. Free check", "2. The report", "3. Fix on GitHub"],
-    tags: ["Free", "Free summary · full report US$ 29", "US$ 19/month · after 30 days"],
+    tags: ["Free", `Free summary · full report ${REPORT_UNLOCK_PRICES.en.label}`, "US$ 19/month · after 30 days"],
     check: {
       steps: ["Opening the app in Chromium", "Desktop and phone-sized screens", "Visiting key pages, following internal links", "Recording crashes and failed requests"],
       found: "4 problems found in 41 s",
@@ -48,9 +50,9 @@ const COPY = {
   pt: {
     eyebrow: "Demonstração do produto",
     title: "O que a Pearcrow faz, do começo ao fim.",
-    sub: "Os passos 1 e 2 são uma execução real no nosso app de demonstração, que tem bugs de propósito: teste agora, de graça. O passo 3 mostra a correção no GitHub do plano de US$ 19/mês com um repositório de exemplo.",
+    sub: "Esta é uma execução real no nosso app de demonstração, que tem bugs de propósito: teste agora, de graça.",
     tabs: ["1. Teste grátis", "2. O relatório", "3. Correção no GitHub"],
-    tags: ["Grátis", "Resumo grátis · completo R$ 149", "US$ 19/mês · após 30 dias"],
+    tags: ["Grátis", `Resumo grátis · completo ${REPORT_UNLOCK_PRICES.pt.label}`, "US$ 19/mês · após 30 dias"],
     check: {
       steps: ["Abrindo o app no Chromium", "Tela de computador e de celular", "Visitando as páginas principais e os links internos", "Registrando erros e requisições com falha"],
       found: "4 problemas encontrados em 41 s",
@@ -79,6 +81,9 @@ const COPY = {
 
 const ADVANCE_MS = 6500;
 
+/** O passo 3 (a correção no GitHub) é do plano mensal: só aparece com ele à venda. */
+const STEPS = FOUNDING_PLAN_ON_SALE ? 3 : 2;
+
 export function ProductDemo({ locale }: { locale: Locale }) {
   const t = COPY[locale];
   const [tab, setTab] = useState(0);
@@ -89,7 +94,7 @@ export function ProductDemo({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (!auto || !inView || reduce) return;
-    const timer = setTimeout(() => setTab((n) => (n + 1) % 3), ADVANCE_MS);
+    const timer = setTimeout(() => setTab((n) => (n + 1) % STEPS), ADVANCE_MS);
     return () => clearTimeout(timer);
   }, [tab, auto, inView, reduce]);
 
@@ -110,7 +115,7 @@ export function ProductDemo({ locale }: { locale: Locale }) {
 
       <div ref={ref} className="mx-auto mt-10 max-w-4xl">
         <div role="tablist" aria-label={t.eyebrow} className="flex flex-wrap justify-center gap-2">
-          {t.tabs.map((label, i) => (
+          {t.tabs.slice(0, STEPS).map((label, i) => (
             <button
               key={label}
               role="tab"

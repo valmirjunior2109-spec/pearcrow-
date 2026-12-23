@@ -1,5 +1,6 @@
 import type { Locale } from "../i18n";
 import { buildIssues, countIssues, isProblem, type CheckIssue, type IssueCounts, type IssueKind, type IssueSeverity } from "./issues";
+import { REPORT_UNLOCK_PRICES } from "./price";
 import type { CheckReport } from "./types";
 
 /**
@@ -8,15 +9,7 @@ import type { CheckReport } from "./types";
  * Nada de import do Node: o servidor tranca o relatório e o navegador mostra a versão trancada.
  */
 
-/**
- * O preço do relatório completo, por idioma, na menor unidade da moeda (o Checkout do Stripe cria o item com este valor).
- * O site em português cobra em reais (sem IOF nem cartão internacional para quem está no Brasil); o inglês cobra em dólar,
- * e o Adaptive Pricing do Stripe mostra o valor na moeda local de quem paga (euro, libra etc.) quando dá.
- */
-export const REPORT_UNLOCK_PRICES = {
-  en: { amount: 2900, currency: "usd", label: "US$ 29" },
-  pt: { amount: 14900, currency: "brl", label: "R$ 149" },
-} as const satisfies Record<Locale, { amount: number; currency: string; label: string }>;
+export { REPORT_UNLOCK_PRICES };
 
 export const reportUnlockPrice = (locale: Locale) => REPORT_UNLOCK_PRICES[locale];
 

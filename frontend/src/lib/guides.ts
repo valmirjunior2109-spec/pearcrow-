@@ -1,7 +1,7 @@
 /**
  * Os guias (pearcrow.com/guides/<slug>): respostas completas às perguntas que quem constrói com IA faz
  * ao Google e ao ChatGPT. Cada um começa pela resposta direta (é o trecho que os assistentes citam), segue
- * com passos concretos e termina no teste grátis e no plano pago (Pearcrow Monitor). Só fatos gerais e verificáveis:
+ * com passos concretos e termina no teste grátis. Só fatos gerais e verificáveis:
  * nada de estatística inventada, nada de promessa do produto que ainda não existe.
  */
 
@@ -435,7 +435,7 @@ with check (auth.uid() = user_id);`,
         heading: "Do the browser part now",
         paragraphs: [
           "The free Pearcrow Check covers the second layer. Paste your address, and an AI agent uses your public screens in a real browser, on desktop and phone, in one to two minutes. With a test account, it can also look at the area behind the login. It never really sends a form or changes data, so finishing a purchase is still yours to test by hand.",
-          "For the last layer, Pearcrow Monitor (paid) repeats the check on your public pages every day and emails you only when something new breaks.",
+          "For the last layer, run the check again after each deploy, because that's when something that worked tends to break.",
         ],
       },
     ],
@@ -863,7 +863,7 @@ const url2 = import.meta.env.SUPABASE_URL;`,
         heading: "Confirm it works",
         paragraphs: [
           "Open the live URL in a private window, so no old session or cache helps you. Load the home page, sign up with a new account, save something and reload to see it is still there. Then check the console and the Network tab one more time: no red errors means the live site matches the preview.",
-          "Pearcrow tests web apps, not social media posts. Its free Pearcrow Check looks at public pages of your live site, and Pearcrow Monitor (paid) keeps checking them every day. With a test account, the free check can also look at the area behind the login.",
+          "Pearcrow tests web apps, not social media posts. Its free Pearcrow Check looks at public pages of your live site. With a test account, the free check can also look at the area behind the login.",
         ],
       },
     ],
@@ -1641,7 +1641,7 @@ git bisect reset            # when you're done`,
         heading: "Check part of this list now",
         paragraphs: [
           "The free Pearcrow Check covers the parts a browser can see. Paste the live address and it looks for crashes, failed requests, broken links, phone layout problems, a missing link preview and known kinds of secret keys, in one to two minutes. It never really sends a form or pays for anything, so sign-up, saved data and payments are still yours to test.",
-          "After launch, Pearcrow Monitor (paid) repeats the check on your public pages every day and emails you when something new breaks.",
+          "After launch, run the check again after each deploy, because that's when something that worked tends to break.",
         ],
       },
     ],

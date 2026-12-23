@@ -5,12 +5,12 @@ import { stripe } from "./stripe";
 
 /**
  * Crédito do relatório pago (dezembro de 2026): quem comprou o relatório completo e assina o plano em até
- * REPORT_CREDIT_DAYS dias leva o valor do relatório (US$ 29) como crédito. Assim o relatório é a porta de entrada do
+ * REPORT_CREDIT_DAYS dias leva o valor do relatório (lib/check/price.ts) como crédito. Assim o relatório é a porta de entrada do
  * plano, não um concorrente dele.
  *
- * Como o crédito entra (o plano é em dólar, então o crédito também, mesmo para quem pagou R$ 149):
+ * Como o crédito entra (o plano é em dólar, então o crédito também, mesmo para quem pagou em reais):
  *   1. no Checkout da assinatura, um cupom "once" zera a primeira mensalidade (até o valor do relatório);
- *   2. no webhook, o que sobrar (US$ 29 − US$ 19 = US$ 10) vira saldo do cliente no Stripe e abate a próxima fatura.
+ *   2. no webhook, o que sobrar (se o relatório custar mais que a mensalidade) vira saldo do cliente no Stripe e abate a próxima fatura.
  * Cada pagamento de relatório dá crédito uma vez só: o PaymentIntent do relatório recebe credited_subscription.
  * Relatório reembolsado não dá crédito.
  */

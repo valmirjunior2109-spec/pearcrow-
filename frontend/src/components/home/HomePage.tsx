@@ -1,3 +1,4 @@
+import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -49,7 +50,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
  *
  * Posicionamento (2026-12-17, docs/marca/posicionamento.md): a Pearcrow é a marca; o stillworks (open source) é a
  * porta para quem usa terminal e agente, o formulário do hero é a porta do Cloud. O que se vende é o relatório
- * completo (US$ 29) e o Pearcrow Monitor (US$ 19/mês, automático), em #pricing. As âncoras #how-it-works, #pricing, #faq e
+ * completo e o Pearcrow Monitor (US$ 19/mês, automático), em #pricing. As âncoras #how-it-works, #pricing, #faq e
  * #early-access continuam existindo: o cabeçalho e links antigos (README do stillworks, guias, posts) apontam para elas.
  */
 
@@ -84,7 +85,10 @@ function homeJsonLd(locale: Locale): string {
       operatingSystem: "Web",
       inLanguage: HTML_LANG[locale],
       description: t.meta.description,
-      offers: { "@type": "Offer", name: "Pearcrow Check", price: "0", priceCurrency: "USD" },
+      offers: [
+        { "@type": "Offer", name: "Pearcrow Check", price: "0", priceCurrency: "USD" },
+        { "@type": "Offer", name: t.plans.report.name, price: String(REPORT_UNLOCK_PRICES[locale].amount / 100), priceCurrency: REPORT_UNLOCK_PRICES[locale].currency.toUpperCase() },
+      ],
     },
     {
       "@context": "https://schema.org",
@@ -405,7 +409,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           </h2>
           <p className="mt-4 text-lg text-muted">{t.plans.sub}</p>
         </Reveal>
-        <div className={cn("mx-auto mt-12 grid items-start gap-6", FOUNDING_PLAN_ON_SALE ? "max-w-5xl lg:grid-cols-2" : "max-w-xl")}>
+        <div className={cn("mx-auto mt-12 grid gap-6", FOUNDING_PLAN_ON_SALE ? "max-w-6xl lg:grid-cols-3" : "max-w-4xl lg:grid-cols-2")}>
           {/* grátis */}
           <div className="flex flex-col rounded-md border-2 border-action bg-card p-6 shadow-pixel-lg sm:p-8">
             <h3 className="text-xl font-bold">{t.plans.free.name}</h3>
@@ -419,20 +423,40 @@ export function HomePage({ locale }: { locale: Locale }) {
                 </li>
               ))}
             </ul>
-            <div className="pt-8">
+            <div className="mt-auto pt-8">
               <a href={startHref} data-cta="pricing_free_check" className={buttonClasses("primary", "lg", "w-full")}>
                 {t.plans.free.cta}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </a>
               <p className="mt-3 text-sm text-muted">{t.plans.free.note}</p>
             </div>
-            {/* o relatório completo pago (US$ 29): desbloqueia no próprio relatório, depois do resumo grátis */}
-            <div className="mt-6 border-t border-line pt-5">
-              <p className="flex items-center gap-2 font-semibold">
-                <Lock aria-hidden="true" className="h-4 w-4 text-accent" />
-                {t.plans.free.paidTitle}
-              </p>
-              <p className="mt-1.5 text-[15px] text-muted">{t.plans.free.paidText}</p>
+          </div>
+
+          {/* o relatório completo pago: a única oferta. Desbloqueia no próprio relatório, depois do resumo grátis */}
+          <div className="flex flex-col rounded-md border border-line-strong bg-card p-6 sm:p-8">
+            <h3 className="flex items-center gap-2 text-xl font-bold">
+              <Lock aria-hidden="true" className="h-5 w-5 text-accent" />
+              {t.plans.report.name}
+            </h3>
+            <p className="mt-1 text-[15px] text-muted">{t.plans.report.tagline}</p>
+            <p className="mt-5 flex flex-wrap items-baseline gap-x-3">
+              <span className="text-5xl font-extrabold tracking-[-0.04em]">{t.plans.report.price}</span>
+              <span className="text-muted">{t.plans.report.cadence}</span>
+            </p>
+            <ul className="mt-6 grid gap-3">
+              {t.plans.report.items.map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-success" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto pt-8">
+              <Link href={to("/check/example")} data-cta="pricing_example_report" className={buttonClasses("secondary", "lg", "w-full")}>
+                {t.plans.report.cta}
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+              <p className="mt-3 text-sm text-muted">{t.plans.report.note}</p>
             </div>
           </div>
 
