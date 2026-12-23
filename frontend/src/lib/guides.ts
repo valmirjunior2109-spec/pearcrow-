@@ -875,6 +875,341 @@ const url2 = import.meta.env.SUPABASE_URL;`,
     source: "guide_bolt_preview_live",
     updated: "2026-12-14",
   },
+  {
+    slug: "failed-to-fetch-error-how-to-fix",
+    title: "\"Failed to fetch\" error in my app: what it means and how to fix it",
+    description:
+      "\"TypeError: Failed to fetch\" means the browser never got a usable response. How to find which request failed and fix the usual causes: a wrong URL, CORS, http on an https page, a blocked request or a server that is down.",
+    answer:
+      "\"Failed to fetch\" means the browser tried to call an API and got no response it was allowed to read. It isn't a 404 or a 500: those are responses, and fetch doesn't fail on them. Open DevTools (F12), go to the Network tab, reload and click the red request. The usual causes are a wrong or localhost URL, a CORS rule on the API, an http address called from an https page, a browser extension blocking the request, or a server that is down or paused.",
+    sections: [
+      {
+        heading: "Find the request that failed",
+        paragraphs: [
+          "The error message is the same for every cause, so the message alone won't tell you what to fix. Firefox shows it as \"NetworkError when attempting to fetch resource\" and Safari as \"Load failed\", but it's the same problem.",
+        ],
+        steps: [
+          { title: "Open the Network tab and repeat the action", text: "Press F12, open Network, then reload the page or click the button that fails. The failed request is in red." },
+          { title: "Read the full address it called", text: "Look for localhost, a typo, the word undefined inside the URL, or an address that starts with http:// instead of https://." },
+          { title: "Read the Console tab too", text: "The browser often explains the cause there, next to the error. If the message mentions CORS or \"Access-Control-Allow-Origin\", the API is refusing your site's address." },
+          { title: "Try a private window with extensions off", text: "Ad blockers and privacy extensions can block requests. If it works there, your code may be fine." },
+        ],
+      },
+      {
+        heading: "Fix it by cause",
+        steps: [
+          {
+            title: "The URL is wrong, undefined or points to localhost",
+            text: "On your computer, localhost is your computer. On a visitor's phone, it's their phone. Put the API address in an environment variable, set it on the host that runs the live site, and redeploy. In browser code, Vite only exposes variables that start with VITE_, and Next.js only those that start with NEXT_PUBLIC_.",
+            code: `// breaks for everyone except you
+fetch("http://localhost:3000/api/notes");
+
+// same site: a relative path works everywhere
+fetch("/api/notes");`,
+          },
+          {
+            title: "CORS: the API doesn't allow your site",
+            text: "The fix goes in the API, not in your page. Add your live address, with https and without a slash at the end, to the list of allowed origins. If you use a preview address and a custom domain, add both. Setting mode: \"no-cors\" in fetch hides the error, but your code can't read the response, so it doesn't fix anything.",
+          },
+          {
+            title: "An https page calling an http address",
+            text: "Browsers can block insecure requests from a secure page. Serve the API over https and change the address in your code.",
+          },
+          {
+            title: "The server is down, paused or crashed",
+            text: "Open the API address directly in a new tab. If it doesn't load there either, the problem is the server. On Supabase, projects on the Free Plan are paused after a week without activity: open the dashboard and resume the project.",
+          },
+          {
+            title: "The function crashes before it answers",
+            text: "If your API runs, check its logs for the same moment. An error that happens before the CORS headers are added can look like a CORS problem in the browser.",
+          },
+        ],
+      },
+      {
+        heading: "Handle the error so users aren't stuck",
+        paragraphs: [
+          "Networks fail even when your code is right, so the screen needs an answer for it. Catch the error, tell the person what happened and let them try again. Check response.ok as well, because a 404 or a 500 doesn't reach the catch block by itself.",
+        ],
+        steps: [
+          {
+            title: "Cover both kinds of failure",
+            text: "The catch block handles requests with no response. The response.ok check handles responses that carry an error.",
+            code: `try {
+  const response = await fetch("/api/notes");
+  if (!response.ok) throw new Error(\`HTTP \${response.status}\`);
+  const notes = await response.json();
+} catch (error) {
+  // show a message and a "Try again" button
+}`,
+          },
+        ],
+      },
+      {
+        heading: "Confirm it works",
+        paragraphs: [
+          "Open the live site in a private window and on your phone using mobile data, not the Wi-Fi your computer is on. The request should show a 200 status in the Network tab.",
+          "To check the other pages too, the free Pearcrow Check opens the public pages of your live app in a real browser and lists the requests that failed on each one.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Why does it work on my computer but not on the live site?",
+        a: "Most often the live site calls a localhost address, is missing an environment variable, or runs on an address the API doesn't allow yet. All three show up in the Network tab of the live site.",
+      },
+      {
+        q: "Is \"Failed to fetch\" always a CORS error?",
+        a: "No. CORS is one common cause, but a wrong address, a server that is down, a blocked insecure request and a browser extension give the same message. The Console tab names CORS when that is the reason.",
+      },
+      {
+        q: "Why does the same API work in Postman or curl?",
+        a: "Those tools aren't browsers, so they don't apply CORS or block http calls from an https page. If it works there and fails in the browser, look at the API's allowed origins and at the address your page calls.",
+      },
+    ],
+    source: "guide_failed_to_fetch",
+    updated: "2026-12-23",
+  },
+  {
+    slug: "test-app-on-mobile-without-every-phone",
+    title: "How to know if my app works on mobile without owning every phone",
+    description:
+      "You don't need a drawer full of phones. How to check a web app on small screens with your browser, what the simulation can't show, and which real devices are worth borrowing.",
+    answer:
+      "Check your main pages at three widths in your browser's device mode (320, 375 and 768 pixels), looking for sideways scrolling, cut-off buttons and text you can't read. Then open the live app on one real iPhone and one real Android phone and finish your most important task on each. The simulation catches most layout problems, but it doesn't run your app on a phone's hardware or in its browser, so the real devices are for typing, scrolling, speed and login.",
+    sections: [
+      {
+        heading: "Check the layout in your browser",
+        steps: [
+          { title: "Open device mode", text: "In Chrome or Edge, press F12, then click the phone and tablet icon in the DevTools toolbar. Choose Responsive so you can type any width." },
+          { title: "Test 320, 375 and 768 pixels wide", text: "320 is a very narrow phone, 375 is a common phone width and 768 is a small tablet. Tablets are easy to forget, and menus often break at that size." },
+          { title: "Look for sideways scrolling", text: "If the page moves left and right, something is wider than the screen. Common culprits are tables, code blocks, long links, fixed widths in pixels and rows of buttons that don't wrap." },
+          { title: "Open every menu, dialog and form", text: "A page can look fine until something opens. Check that you can reach the close button and the submit button without zooming." },
+          { title: "Try your longest content", text: "Use a long name, a long email and a second language if you have one. A button that fits \"Save\" may not fit a longer label." },
+        ],
+      },
+      {
+        heading: "Fix the usual problems",
+        steps: [
+          {
+            title: "The whole page looks tiny on a phone",
+            text: "The viewport tag is probably missing. Without it, phones can draw the page as if the screen were wider and shrink it to fit. Add it inside <head>. Next.js adds this one for you.",
+            code: `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
+          },
+          {
+            title: "Find what is wider than the screen",
+            text: "Paste this into the Console at the narrow width. It lists the elements that go past the right edge.",
+            code: `[...document.querySelectorAll("*")].filter(
+  (el) => el.getBoundingClientRect().right > document.documentElement.clientWidth
+);`,
+          },
+          {
+            title: "Let wide things shrink or scroll on their own",
+            text: "Give images a maximum width of 100%, let rows of buttons wrap, and put wide tables inside a container that scrolls sideways by itself.",
+            code: `img { max-width: 100%; height: auto; }
+.table-wrapper { overflow-x: auto; }
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; }`,
+          },
+          {
+            title: "Things that only appear on hover",
+            text: "Touch screens have no mouse to hover with. If a menu or an action only shows on hover, make it work with a tap too.",
+          },
+        ],
+      },
+      {
+        heading: "What to check on a real phone",
+        paragraphs: [
+          "Chrome's own documentation calls device mode a first-order approximation: your code still runs on your computer, in your computer's browser. Borrow a phone of the other type from a friend for ten minutes and do these on the live address.",
+        ],
+        steps: [
+          { title: "Fill in a form", text: "See whether the keyboard covers the field or the submit button, and whether email fields bring up the email keyboard." },
+          { title: "Sign up and log in", text: "Include the confirmation email and the Google login, if you have them. Opening a link from an email app is a different path from clicking it on a computer." },
+          { title: "Use mobile data", text: "Turn Wi-Fi off. You'll notice slow pages, large images and screens with no loading state." },
+          { title: "Finish the one task that matters", text: "Buy, book, save or send. If a stranger can do it with one thumb, you're in good shape." },
+        ],
+      },
+      {
+        heading: "Repeat it after changes",
+        paragraphs: [
+          "Mobile layouts tend to break after changes made while looking at a large screen, so run the three widths again before each release.",
+          "The free Pearcrow Check also opens your public page at a phone-sized width in a real browser and tells you if it scrolls sideways. It doesn't replace the real phone: it runs in Chromium, not in Safari on an iPhone.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Is Chrome's device mode enough?",
+        a: "It's enough to find most layout problems. It isn't enough for the on-screen keyboard, real speed, or differences between Safari and Chrome. Use one real iPhone and one real Android phone for those.",
+      },
+      {
+        q: "Which screen sizes should I test?",
+        a: "Start with 320, 375 and 768 pixels wide. Then drag the width slowly from narrow to wide: the sizes where the layout jumps are the ones worth a closer look.",
+      },
+      {
+        q: "How do I see the console of a real phone?",
+        a: "Connect an Android phone by USB and use remote debugging in Chrome on your computer, at chrome://inspect. For an iPhone you need a Mac, using Safari's Web Inspector.",
+      },
+    ],
+    source: "guide_mobile_test",
+    updated: "2026-12-23",
+  },
+  {
+    slug: "404-when-refreshing-page-vercel-netlify",
+    title: "404 when refreshing a page on Vercel or Netlify: how to fix it",
+    description:
+      "Your app works when you click around, but refreshing a page or opening its link shows a 404. Why it happens in single-page apps, and the exact file to add on Vercel and Netlify.",
+    answer:
+      "Your app is a single-page app: it has one real file, index.html, and the other addresses exist only inside the JavaScript. Clicking a link works because the JavaScript handles it, but refreshing asks the host for a file that doesn't exist, so it answers 404. The fix is a rule that sends every unknown address to index.html: a rewrite in vercel.json on Vercel, or a _redirects file on Netlify. Add it, redeploy and refresh the page again.",
+    sections: [
+      {
+        heading: "Check that this is your problem",
+        steps: [
+          { title: "Go to an inner page by clicking", text: "Open the home page, then click through to something like /dashboard. It loads." },
+          { title: "Refresh that same page", text: "If you now get a 404 from the host, with Vercel's or Netlify's look and not your own design, this is the problem." },
+          { title: "Check what the app is built with", text: "It affects apps that route in the browser, such as React with Vite and React Router. In a Next.js app, routes are normally handled for you, so a 404 on refresh usually means that the route file is missing or named differently." },
+        ],
+      },
+      {
+        heading: "Fix it on Vercel",
+        steps: [
+          {
+            title: "Add a rewrite to vercel.json",
+            text: "Create vercel.json in your project's root folder, the one with package.json, and commit it.",
+            code: `{
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}`,
+          },
+          {
+            title: "If you have API routes in the same project",
+            text: "Leave them out of the rule, so a call to a missing API route doesn't get your home page back.",
+            code: `{
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+}`,
+          },
+          {
+            title: "If it still shows a 404",
+            text: "Check that the file is committed, that it sits in the root directory set in the Vercel project, and that the output directory is right (dist for Vite). If your vercel.json also has \"cleanUrls\": true, use \"/index\" as the destination instead of \"/index.html\".",
+          },
+        ],
+      },
+      {
+        heading: "Fix it on Netlify",
+        steps: [
+          {
+            title: "Add a _redirects file to the published folder",
+            text: "In a Vite project, put it in the public folder, so the build copies it to the final site. The name has no extension. The 200 at the end keeps the address in the bar and serves your app.",
+            code: `/*    /index.html   200`,
+          },
+          {
+            title: "Or put the same rule in netlify.toml",
+            text: "Use one or the other. If you have other rules, keep this one last, because it matches everything.",
+            code: `[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200`,
+          },
+        ],
+      },
+      {
+        heading: "Then add your own \"not found\" page",
+        paragraphs: [
+          "With this rule, the host stops answering 404 for wrong addresses, because every address now opens your app. Add a catch-all route in your router (path=\"*\" in React Router) that shows a clear message and a link home. Without it, a wrong address can show a blank screen.",
+        ],
+      },
+      {
+        heading: "Confirm it works",
+        paragraphs: [
+          "Redeploy, open an inner page in a private window by pasting its full address, and refresh it. Do the same with a link you send to people, such as a password reset or an invite, because those are the first to break.",
+          "The free Pearcrow Check opens the internal links on your live page directly, the way a refresh does, and lists the ones that answer with an error or show a \"not found\" screen.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Why does it work on localhost?",
+        a: "The development server already sends unknown addresses to index.html. A static host only serves the files you published, unless you add the rule.",
+      },
+      {
+        q: "Will the rule break my images and scripts?",
+        a: "No, files that exist are still served as they are. On both hosts, this rule works as a fallback for addresses that don't match a file. The exception is on Netlify if you write 200! with an exclamation mark, which forces the rule.",
+      },
+      {
+        q: "Should I switch to addresses with a # instead?",
+        a: "It avoids the problem, because the host never sees what comes after the #, but the links look worse and search engines may not treat them as separate pages. The rule is a one-time fix.",
+      },
+    ],
+    source: "guide_404_refresh",
+    updated: "2026-12-23",
+  },
+  {
+    slug: "how-to-test-a-replit-app-before-sharing",
+    title: "How to test a Replit app before sharing it with users",
+    description:
+      "The Preview works, but your users get the published app, which has its own secrets, database and files. What to check on a Replit app before you send the link.",
+    answer:
+      "Test the published address, not the Preview. On Replit, the published app is a separate release with its own secrets and its own production database, and files it saves to disk are reset each time you publish. Publish it, open the link in a private window, sign up as a new user, save something and refresh, then try it on your phone. If something works in the Preview and fails there, check the deployment's secrets, the database and the logs, in that order.",
+    sections: [
+      {
+        heading: "Know what changes when you publish",
+        steps: [
+          { title: "Your edits don't go live by themselves", text: "Changes in the editor stay there until you select Republish. Before testing, republish, so you test what your users will get." },
+          { title: "The database is a different one", text: "A published app gets its own production database, separate from the one you used while building. Test accounts and sample data from the Preview may not be there. Some older apps still share one database, so check yours before deleting any test data." },
+          { title: "Secrets are set per environment", text: "Open the settings in the Publishing pane and compare the deployment's secrets with the ones you use in development. A missing key is a common reason for a feature that only fails live." },
+          { title: "Saved files disappear", text: "The file system of a published app isn't permanent: it resets every time you publish. Keep uploads and user data in a database or in storage, not in a folder of the project." },
+        ],
+      },
+      {
+        heading: "Test it like a new user",
+        steps: [
+          { title: "Open the published link in a private window", text: "You're signed out there, with no saved session, which is what a new user sees." },
+          { title: "Do the whole path once", text: "Sign up, confirm the email if there is one, do the main task, refresh, sign out and sign in again. What you saved should still be there." },
+          { title: "Republish, then look again", text: "Upload a file or save something, republish, and check that it's still there. This catches data kept on the disk by mistake." },
+          { title: "Use a second account", text: "Sign in as another person and try to open the first account's page by its address. If you can see the data, fix that before you share anything." },
+          { title: "Try the wrong things", text: "Submit an empty form, click the button twice, use a wrong password. You should see a clear message, not a blank screen." },
+          { title: "Open it on your phone", text: "Use mobile data and finish the main task there too." },
+        ],
+      },
+      {
+        heading: "If it works in the Preview but not live",
+        steps: [
+          { title: "Read the deployment logs", text: "Find the first line marked ERROR or FAILED. The lines after it are usually consequences of that one." },
+          {
+            title: "Look for localhost in the code",
+            text: "An address like localhost:3000 or 127.0.0.1 works while you build and fails for everyone else. Use a relative path, or a value that comes from an environment variable.",
+          },
+          {
+            title: "Make the server listen on 0.0.0.0",
+            text: "Replit's documentation says a server that listens only on localhost or 127.0.0.1 doesn't work in a published app. In Express, for example:",
+            code: `app.listen(process.env.PORT || 3000, "0.0.0.0");`,
+          },
+          { title: "Check the ports in .replit", text: "Autoscale and Reserved VM deployments support a single external port. If the .replit file lists ports, keep only the one your server uses, with externalPort set to 80." },
+          { title: "Check the services outside Replit", text: "Google login, payment webhooks and APIs with a list of allowed addresses need the published address, and your custom domain if you have one." },
+        ],
+      },
+      {
+        heading: "Before you send the link",
+        paragraphs: [
+          "Look once at the browser console (F12) on each main page of the published app. Red errors there are the ones users hit without telling you.",
+          "The free Pearcrow Check does that pass for you: paste the published address, and it opens your public pages in a real browser and lists crashes, failed requests, broken links and common security mistakes, such as a secret key in the browser code.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Why is my published Replit app empty when the Preview has data?",
+        a: "The published app normally uses its own production database, so what you saved while building isn't in it. Check which database the published app uses, then add the starting data your app needs there.",
+      },
+      {
+        q: "Why did the images my users uploaded disappear?",
+        a: "They were probably saved to the app's own disk, which resets every time you publish. Move uploads to a storage service and keep only their addresses in the database.",
+      },
+      {
+        q: "Can I ask Replit Agent to test the app?",
+        a: "Yes, and it's worth doing, but still open the published address yourself. The settings that differ between the Preview and the live app are the part you need to see working.",
+      },
+    ],
+    source: "guide_replit_launch",
+    updated: "2026-12-23",
+  },
 ];
 
 export function guideBySlug(slug: string): Guide | undefined {

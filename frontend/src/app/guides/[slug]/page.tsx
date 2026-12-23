@@ -108,7 +108,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <h2 id="check-heading" className="mt-3 text-2xl font-bold">
             Check your app now, in one to two minutes
           </h2>
-          <p className="mt-2 text-muted">Paste your app&apos;s URL. We open it in a real browser and show JavaScript crashes, failed requests and broken pages. Read-only: we never log in or submit forms.</p>
+          <p className="mt-2 text-muted">Paste your app&apos;s URL. We open it in a real browser and show JavaScript crashes, failed requests and broken pages. Nothing is sent or changed in your app.</p>
           <div className="mt-5">
             <CheckForm source={guide.source} />
           </div>
