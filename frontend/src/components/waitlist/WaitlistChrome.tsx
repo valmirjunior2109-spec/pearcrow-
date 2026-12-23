@@ -43,7 +43,7 @@ const COPY = {
     ],
     main: "Principal",
     join: "Testar meu app grátis",
-    joinShort: "Testar grátis",
+    joinShort: "Testar",
     logo: `${SITE_NAME}, acesso antecipado`,
     switchLabel: "View in English",
     switchShort: "EN",
@@ -115,9 +115,9 @@ export function WaitlistHeader() {
 
   return (
     <header className="sticky top-0 z-40 px-2 pt-3 sm:px-4">
-      <div className="nav-pill mx-auto flex min-h-16 w-full max-w-[1216px] items-center justify-between gap-2 py-2 pl-3 pr-1.5 sm:gap-3 sm:pl-6 sm:pr-2">
+      <div className="nav-pill mx-auto flex min-h-16 w-full max-w-[1216px] items-center justify-between gap-1.5 py-2 pl-3 pr-1.5 sm:gap-3 sm:pl-6 sm:pr-2">
         <Logo href={localePath(locale, "/")} label={t.logo} />
-        <nav aria-label={t.main} className="hidden md:block">
+        <nav aria-label={t.main} className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {t.nav.map((item) => (
               <li key={item.href}>
@@ -128,21 +128,22 @@ export function WaitlistHeader() {
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Link
             href={counterpart(pathname)}
             hrefLang={locale === "en" ? "pt-BR" : "en-US"}
             data-cta={locale === "en" ? "lang_pt" : "lang_en"}
             aria-label={t.switchLabel}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line px-3 text-[13px] font-semibold tracking-wide text-muted no-underline hover:border-line-strong hover:text-ink"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line text-[13px] sm:px-3 font-semibold tracking-wide text-muted no-underline hover:border-line-strong hover:text-ink"
           >
             {t.switchShort}
           </Link>
-          <ThemeToggle />
-          {/* em telas bem estreitas (320 px) o texto longo não cabe ao lado da marca: vira a versão curta, com o mesmo nome acessível */}
-          <Link href={localePath(locale, "/check")} data-cta="nav_check_cta" aria-label={t.join} className={buttonClasses("primary", "md", "max-sm:px-4")}>
-            <span className="min-[420px]:hidden">{t.joinShort}</span>
-            <span className="hidden min-[420px]:inline">{t.join}</span>
+          {/* abaixo de 360 px não cabe tudo: o tema segue o do sistema */}
+          <ThemeToggle className="max-[359px]:hidden" />
+          {/* no celular (até 640 px) o texto longo não cabe ao lado da marca: vira a versão curta. O nome acessível contém o texto visível */}
+          <Link href={localePath(locale, "/check")} data-cta="nav_check_cta" className={buttonClasses("primary", "md", "whitespace-nowrap max-sm:px-3 max-sm:text-[14px]")}>
+            <span className="sm:hidden">{t.joinShort}</span>
+            <span className="hidden sm:inline">{t.join}</span>
           </Link>
         </div>
       </div>

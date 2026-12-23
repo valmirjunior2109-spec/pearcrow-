@@ -1,12 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowRight, Bot, Code2, CreditCard, House, LayoutDashboard, Link2, LogIn, Server, Terminal } from "lucide-react";
+import { Bot, Code2, CreditCard, House, LayoutDashboard, Link2, LogIn, Server, Terminal } from "lucide-react";
 import { CheckForm } from "@/components/check/CheckForm";
 import { LogoMark } from "@/components/Logo";
 import { PipelineHero, type PipelineNode } from "@/components/ui/pipeline-hero";
 import { HOME_COPY } from "@/content/home";
-import { FOUNDING_PLAN_ON_SALE } from "@/lib/founding";
 import type { Locale } from "@/lib/i18n";
 
 /**
@@ -30,7 +29,7 @@ const DESTINATION_ICONS: Record<string, ReactNode> = {
   report: <Link2 className={ICON} aria-hidden="true" />,
 };
 
-export function HomeHero({ locale, tools, howHref }: { locale: Locale; tools: string[]; howHref: string }) {
+export function HomeHero({ locale, tools }: { locale: Locale; tools: string[] }) {
   const t = HOME_COPY[locale].hero;
   const p = t.pipeline;
   const sources: PipelineNode[] = p.sources.map((n) => ({ ...n, role: "source", icon: SOURCE_ICONS[n.id] }));
@@ -57,20 +56,6 @@ export function HomeHero({ locale, tools, howHref }: { locale: Locale; tools: st
       action={
         <div id="start" className="scroll-mt-28">
           <CheckForm source="home_hero" locale={locale} submitLabel={t.ctaPrimary} />
-          <p className="mt-3 text-center">
-            <a href={howHref} data-cta="hero_how_it_works" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-ink no-underline hover:underline">
-              {t.ctaSecondary}
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </a>
-          </p>
-          {FOUNDING_PLAN_ON_SALE && (
-            <p className="text-center text-[15px] text-muted">
-              {t.planLead}{" "}
-              <a href="#founding-plan" data-cta="hero_founding" className="font-semibold text-accent">
-                {t.planLink}
-              </a>
-            </p>
-          )}
         </div>
       }
       checkLabel={p.check}

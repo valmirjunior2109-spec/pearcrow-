@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -11,11 +12,12 @@ import { cn } from "@/lib/cn";
 import { conversionContext } from "@/lib/attribution";
 import { attribution, sendFunnelEvent } from "@/lib/funnel";
 import { deleteTokenKey } from "@/lib/check/types";
+import { EXAMPLE_REPORT_PATH } from "@/lib/check/example";
 import { apiError, localePath, type Locale } from "@/lib/i18n";
 
 const COPY = {
   en: {
-    needUrl: "Enter your app's URL, like myapp.vercel.app.",
+    needUrl: "Paste your app's URL first, like myapp.vercel.app.",
     startError: "We couldn't start the check. Please try again.",
     form: "Check your app",
     url: "Your app's URL",
@@ -23,6 +25,7 @@ const COPY = {
     starting: "Starting…",
     submit: "Check my app free",
     note: "The agent is free. 1 problem: free report. 2 or more: US$ 29 for the full one. Nothing is sent or changed in your app.",
+    example: "See an example report",
     allowed: "By running it, you confirm the app is yours or you're allowed to test it.",
     login: {
       open: "Also test the area behind the login (optional)",
@@ -34,7 +37,7 @@ const COPY = {
     },
   },
   pt: {
-    needUrl: "Digite a URL do seu app, como meuapp.vercel.app.",
+    needUrl: "Cole primeiro a URL do seu app, como meuapp.vercel.app.",
     startError: "Não conseguimos começar o teste. Tente de novo.",
     form: "Teste seu app",
     url: "URL do seu app",
@@ -42,6 +45,7 @@ const COPY = {
     starting: "Começando…",
     submit: "Testar meu app grátis",
     note: "O agente é grátis. 1 problema: relatório grátis. 2 ou mais: R$ 149 pelo completo. Nada é enviado ou mudado no seu app.",
+    example: "Ver um relatório de exemplo",
     allowed: "Ao testar, você confirma que o app é seu ou que tem permissão para testá-lo.",
     login: {
       open: "Testar também a área com login (opcional)",
@@ -70,7 +74,7 @@ function checkFailed(code: string) {
 const noSubscribe = () => () => {};
 const readPrefill = () => new URLSearchParams(window.location.search).get("url")?.trim().slice(0, 2048) ?? "";
 
-export function CheckForm({ source, className, locale = "en", submitLabel, placeholder }: { source: string; className?: string; locale?: Locale; submitLabel?: string; placeholder?: string }) {
+export function CheckForm({ source, className, locale = "en", submitLabel, placeholder, showExample = true }: { source: string; className?: string; locale?: Locale; submitLabel?: string; placeholder?: string; showExample?: boolean }) {
   const t = COPY[locale];
   const ids = { url: useId(), error: useId(), note: useId() };
   const router = useRouter();
@@ -182,7 +186,16 @@ export function CheckForm({ source, className, locale = "en", submitLabel, place
       <p id={ids.note} className="mt-2 text-center text-sm text-muted">
         {t.note} {t.allowed}
       </p>
-      <details className="group mx-auto mt-2 w-full max-w-xl text-center">
+      {/* sendFunnelEvent aqui, e não data-cta: nem toda página com o formulário tem o WaitlistTracker */}
+      {showExample && (
+        <p className="mt-1 text-center">
+          <Link href={localePath(locale, EXAMPLE_REPORT_PATH)} onClick={() => sendFunnelEvent("cta_click", "example_report")} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold">
+            {t.example}
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        </p>
+      )}
+      <details className="group mx-auto w-full max-w-xl text-center">
         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-accent [&::-webkit-details-marker]:hidden">
           <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
             ›

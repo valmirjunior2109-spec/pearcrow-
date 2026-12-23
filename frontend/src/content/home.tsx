@@ -42,7 +42,7 @@ const R = FOUNDING_TERMS.refundDays;
 
 const en = {
   meta: {
-    title: "Is your AI-built app broken or exposed? Find out now.",
+    title: "Your AI built the app. See what it broke.",
     description:
       "Pearcrow tests your app in a real browser, finds broken pages, JavaScript errors, failed requests and common security mistakes, and gives you the evidence to fix them, ready for your coding agent. Free check, no sign-up.",
     keywords: [
@@ -62,10 +62,10 @@ const en = {
   },
   hero: {
     tag: "For apps built with Claude Code, Lovable, Base44, Bolt and Replit",
-    h1: "Is your AI-built app broken or exposed? Find out now.",
+    h1: "Your AI built the app. See what it broke.",
     // o trecho do h1 que ganha o marca-texto amarelo
-    h1Mark: "Find out now.",
-    sub: "An AI agent uses your app like a customer would: it opens screens, clicks buttons and fills in fields. It finds what really breaks, and common security mistakes, before they turn into refunds. You get the evidence to fix them, or Pearcrow fixes them on your GitHub.",
+    h1Mark: "See what it broke.",
+    sub: "Paste your URL. An agent uses your live app like a customer would and shows what breaks, with the evidence and a prompt your coding agent can use to fix it.",
     description: "",
     commandLabel: "While you build · stillworks, free and open source",
     copy: "Copy",
@@ -74,10 +74,7 @@ const en = {
     github: "Star stillworks on GitHub",
     noTerminal: "Paste your app's URL. The result takes one to two minutes.",
     ctaPrimary: "Test your app for free",
-    planLead: "Want it watched every day, without testing first?",
-    planLink: "Founding plan, US$ 19/month",
     previewCaption: "What the check gives you. Illustration: the app and its results are a made-up example.",
-    ctaSecondary: "See how it works",
     liveLead: "App already live?",
     liveText: "Pearcrow Monitor checks it every day and emails you when something new breaks.",
     liveLink: "See the Monitor",
@@ -256,8 +253,8 @@ const en = {
         text: "Free: how many problems, what kind, and the most serious one in full. For US$ 29, the full report: every problem with the failing request, the error and steps to reproduce, ready to paste into Claude Code or Cursor, plus re-checks.",
       },
       {
-        title: "Fix it, or let Pearcrow fix it",
-        text: "Paste the prompt from the full report into Claude Code, Cursor or Lovable. Or, on the US$ 19/month plan, connect GitHub: Pearcrow fixes the code, opens a pull request and merges it when your checks pass. Security fixes wait for your review.",
+        title: "Fix it, then check again",
+        text: "Paste the prompt from the report into Claude Code, Cursor or Lovable, then run the check again to confirm. On the US$ 19/month plan, Pearcrow repeats the check every day and, after your first 30 days, can fix the code on GitHub for you.",
       },
     ],
     today: "Covers the public part of your app and, with a test account, the area behind the login. It never sends or changes data, so it stops before finishing a purchase.",
@@ -331,7 +328,7 @@ const en = {
   },
   plans: {
     eyebrow: "Pricing",
-    title: "Test free. Pay for one report, or lock the founding price.",
+    title: "See what's broken for free. Pay only if you want the rest.",
     sub: "Fully automatic, paid through Stripe. The free check shows what's wrong; the full report shows how to fix it; the founding plan watches your app every day and locks your price for what's next.",
     free: {
       name: "Free",
@@ -352,9 +349,9 @@ const en = {
     founding: {
       name: "Founding plan",
       badge: `US$ 19 until ${FOUNDING_PRICE_ENDS.en}, then ${FOUNDING_NEXT_PRICE}`,
-      tagline: "AI fixes merged on your GitHub, plus daily monitoring. The roadmap comes at the same price as it launches.",
-      first: `No test needed to subscribe. After paying, run the free check, then use "Fix it on GitHub" on the report (with your subscription email) or turn on daily monitoring. Your first payment is refundable on request within ${R} days.`,
-      perksTitle: "If you subscribe, from day one:",
+      tagline: "Your app checked every day, and an email when something new breaks. The roadmap comes at the same price as it launches.",
+      first: `Best started from your report: run the free check, then turn on daily monitoring there. It also unlocks that full report. Your first payment is refundable on request within ${R} days.`,
+      perksTitle: "What you get:",
       whyTitle: FOUNDING_PRICE_WHY_TITLE,
       why: [...FOUNDING_PRICE_WHY] as string[],
       perks: [...FOUNDING_PERKS_NOW] as string[],
@@ -401,7 +398,7 @@ const en = {
     },
     {
       q: "Does Pearcrow check security?",
-      a: "It looks for common mistakes in AI-built apps: secret keys exposed in the browser, .env and .git left public, an API that trusts any website, session cookies without protection, missing security headers and published source code. The free check points them out; Pearcrow fixes them on the plan. It doesn't test whether one user can open another's data yet, and it isn't a full security audit.",
+      a: "It looks for common mistakes in AI-built apps: secret keys exposed in the browser, .env and .git left public, an API that trusts any website, session cookies without protection, missing security headers and published source code. The free check points them out; on the plan, Pearcrow can fix them after your first 30 days. It doesn't test whether one user can open another's data yet, and it isn't a full security audit.",
     },
     {
       q: "I build apps for clients. Does Pearcrow work for agencies and freelancers?",
@@ -428,7 +425,7 @@ export type HomeCopy = typeof en;
 
 const pt: HomeCopy = {
   meta: {
-    title: "Seu app feito com IA quebrou ou está exposto? Descubra agora.",
+    title: "A IA fez o seu app. Veja o que ela quebrou.",
     description:
       "A Pearcrow testa seu app num navegador real, encontra páginas quebradas, erros de JavaScript, requisições com falha e erros comuns de segurança, e te dá a evidência para corrigir, pronta para o seu agente de IA. Teste grátis, sem cadastro.",
     keywords: [
@@ -448,9 +445,9 @@ const pt: HomeCopy = {
   },
   hero: {
     tag: "Para apps feitos com Claude Code, Lovable, Base44, Bolt e Replit",
-    h1: "Seu app feito com IA quebrou ou está exposto? Descubra agora.",
-    h1Mark: "Descubra agora.",
-    sub: "Um agente de IA usa seu app como um cliente usaria: abre telas, clica nos botões e preenche campos. Ele acha o que quebra de verdade, e falhas comuns de segurança, antes que virem reembolso. Você recebe a evidência para corrigir, ou a Pearcrow corrige no seu GitHub.",
+    h1: "A IA fez o seu app. Veja o que ela quebrou.",
+    h1Mark: "Veja o que ela quebrou.",
+    sub: "Cole a URL. Um agente usa seu app no ar como um cliente usaria e mostra o que quebra, com a evidência e um prompt para o seu agente de código corrigir.",
     description: "",
     commandLabel: "Enquanto você constrói · stillworks, grátis e open source",
     copy: "Copiar",
@@ -459,10 +456,7 @@ const pt: HomeCopy = {
     github: "Dar estrela no stillworks no GitHub",
     noTerminal: "Cole a URL do seu app. O resultado sai em um a dois minutos.",
     ctaPrimary: "Testar meu app grátis",
-    planLead: "Quer o app vigiado todo dia, sem testar antes?",
-    planLink: "Plano Fundador, US$ 19/mês",
     previewCaption: "O que o teste te entrega. Ilustração: o app e os resultados são um exemplo inventado.",
-    ctaSecondary: "Veja como funciona",
     liveLead: "App já no ar?",
     liveText: "O Pearcrow Monitor verifica todo dia e te avisa por e-mail quando algo novo quebra.",
     liveLink: "Conhecer o Monitor",
@@ -639,8 +633,8 @@ const pt: HomeCopy = {
         text: "Grátis: quantos problemas, de que tipo e o mais grave inteiro. Por R$ 149, o relatório completo: todos os problemas com a requisição que falhou, o erro e os passos para reproduzir, prontos para colar no Claude Code ou no Cursor, e o reteste.",
       },
       {
-        title: "Corrija, ou deixe a Pearcrow corrigir",
-        text: "Cole o prompt do relatório completo no Claude Code, no Cursor ou no Lovable. Ou, no plano de US$ 19/mês, conecte o GitHub: a Pearcrow corrige o código, abre um pull request e faz o merge quando os seus checks passarem. Correções de segurança esperam a sua revisão.",
+        title: "Corrija e teste de novo",
+        text: "Cole o prompt do relatório no Claude Code, no Cursor ou no Lovable e rode o teste de novo para confirmar. No plano de US$ 19/mês, a Pearcrow repete o teste todo dia e, depois dos primeiros 30 dias, pode corrigir o código no GitHub por você.",
       },
     ],
     today: "Cobre a parte pública do seu app e, com uma conta de teste, a área com login. Nunca envia nem muda dados, então para antes de concluir uma compra.",
@@ -714,7 +708,7 @@ const pt: HomeCopy = {
   },
   plans: {
     eyebrow: "Preços",
-    title: "Teste grátis. Pague um relatório, ou trave o preço de fundador.",
+    title: "Veja o que quebrou de graça. Pague só se quiser o resto.",
     sub: "Tudo automático, pago pelo Stripe. O teste grátis mostra o que está errado; o relatório completo mostra como corrigir; o Plano Fundador vigia seu app todo dia e trava seu preço para o que vem.",
     free: {
       name: "Grátis",
@@ -735,9 +729,9 @@ const pt: HomeCopy = {
     founding: {
       name: "Plano Fundador",
       badge: `US$ 19 até ${FOUNDING_PRICE_ENDS.pt}, depois ${FOUNDING_NEXT_PRICE}`,
-      tagline: "Correções com IA com merge no seu GitHub, mais o monitoramento diário. O roadmap entra no mesmo preço conforme for lançando.",
-      first: `Não precisa testar antes de assinar. Depois de pagar, faça o teste grátis e use "Corrigir no GitHub" no relatório (com o e-mail da assinatura) ou ligue o monitor diário. A primeira mensalidade é reembolsável a pedido em até ${R} dias.`,
-      perksTitle: "Se você assinar, desde o primeiro dia:",
+      tagline: "Seu app testado todo dia, e um e-mail quando algo novo quebra. O roadmap entra no mesmo preço conforme for lançando.",
+      first: `O melhor começo é o seu relatório: faça o teste grátis e ligue o monitor diário por lá. Isso também abre aquele relatório completo. A primeira mensalidade é reembolsável a pedido em até ${R} dias.`,
+      perksTitle: "O que você recebe:",
       whyTitle: FOUNDING_PRICE_WHY_TITLE_PT,
       why: [...FOUNDING_PRICE_WHY_PT] as string[],
       perks: [...FOUNDING_PERKS_NOW_PT] as string[],
@@ -784,7 +778,7 @@ const pt: HomeCopy = {
     },
     {
       q: "A Pearcrow verifica segurança?",
-      a: "Ela procura erros comuns em apps feitos com IA: chaves secretas expostas no navegador, .env e .git públicos, API que confia em qualquer site, cookies de sessão sem proteção, headers de segurança ausentes e código-fonte publicado. O teste grátis aponta; a Pearcrow corrige no plano. Ela ainda não testa se um usuário abre os dados de outro, e não é uma auditoria completa de segurança.",
+      a: "Ela procura erros comuns em apps feitos com IA: chaves secretas expostas no navegador, .env e .git públicos, API que confia em qualquer site, cookies de sessão sem proteção, headers de segurança ausentes e código-fonte publicado. O teste grátis aponta; no plano, a Pearcrow pode corrigir depois dos primeiros 30 dias. Ela ainda não testa se um usuário abre os dados de outro, e não é uma auditoria completa de segurança.",
     },
     {
       q: "Eu faço apps para clientes. A Pearcrow serve para agências e freelancers?",

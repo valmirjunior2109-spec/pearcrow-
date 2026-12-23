@@ -283,7 +283,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: homeJsonLd(locale) }} />
 
       {/* ---------- 1. hero: a promessa e o teste grátis; embaixo, o fluxo do produto (páginas → resultado → agente) ---------- */}
-      <HomeHero locale={locale} tools={TOOLS} howHref={`#${HOW_ANCHOR}`} />
+      <HomeHero locale={locale} tools={TOOLS} />
 
       {/* ---------- 1b. demonstração: teste grátis → relatório → correção no GitHub ---------- */}
       <ProductDemo locale={locale} />

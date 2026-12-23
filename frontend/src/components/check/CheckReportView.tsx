@@ -706,8 +706,8 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
   const counts = preview?.counts ?? countIssues(issues);
   const problems = problemCount(counts);
   const summary = publicSummary(counts);
-  // o que a correção no GitHub trata (no relatório trancado, o exemplo e os escondidos)
-  const fixable = (preview ? [...issues, ...preview.hidden] : issues).filter(isFixable).length;
+  // o que a correção no GitHub trata
+  const fixable = issues.filter(isFixable).length;
   const checks = [...result.checks].sort((a, b) => ORDER[a.verdict] - ORDER[b.verdict]);
   // sem possíveis problemas o título é verde, mesmo com avisos gerais (lentidão, prévia de link): eles aparecem em laranja na lista
   const tone = problems ? "text-critical" : "text-success";
@@ -845,10 +845,10 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
       )}
 
       {/* o monitor diário (o que se vende), logo depois dos problemas: só para quem criou o teste (este relatório é a primeira base) */}
-      {/* a correção automática no GitHub (assinatura de US$ 19/mês): só aparece quando o servidor tem o GitHub App e o agente */}
-      {FOUNDING_PLAN_ON_SALE && <FixOffer checkId={report.id} locale={locale} problems={fixable} />}
-
       {FOUNDING_PLAN_ON_SALE && <MonitorOffer checkId={report.id} appUrl={result.finalUrl} locale={locale} problems={problems} locked={Boolean(preview)} />}
+
+      {/* a correção no GitHub libera só depois de 30 dias de plano: não disputa com o desbloqueio enquanto o relatório está trancado */}
+      {FOUNDING_PLAN_ON_SALE && !preview && <FixOffer checkId={report.id} locale={locale} problems={fixable} />}
 
       {/* o que o teste grátis não abre: o cadastro, que o teste de cadastro (beta) cobre */}
       {MONITOR_ON_SALE && <SignupBridge appUrl={result.finalUrl} locale={locale} />}
