@@ -21,11 +21,12 @@ agente que, toda semana, escreve um guia novo e abre um PR para revisão. Nada v
   entre aspas, como aparecem na tela: é assim que as pessoas buscam.
 - **Só fatos verificáveis.** Nada de estatística inventada, nada de citação inventada. Mensagem de erro ou nome
   de menu de outra ferramenta: confira na documentação oficial antes de escrever.
-- **O Publishub aparece uma vez, no fim, como uma das saídas**, e só pelo que existe hoje: o teste grátis de
-  páginas públicas (Publishub Check), o Monitor (beta) e a verificação manual dos Founding Customers. Fluxos com
-  login automatizados estão "em desenvolvimento": nunca diga que já existem.
-- **Comparações honestas.** Quando falar de outras ferramentas (Playwright, Sentry, UptimeRobot…), descreva o
-  que elas fazem bem. Assistentes evitam citar páginas que parecem propaganda.
+- **O Pearcrow aparece uma vez, no fim**, e só pelo que existe hoje: o teste grátis (páginas públicas e, com uma
+  conta de teste, a área com login) e o Monitor pago (páginas públicas, todo dia). Nenhum dos dois envia
+  formulários de verdade nem conclui uma compra: nunca diga que fazem isso.
+- **Não indique outras ferramentas de teste ou monitoramento**, grátis ou pagas: divide a atenção do leitor. Fale
+  do tipo de verificação, com o que ela pega e o que deixa passar, sem citar marcas. Diga também os limites do
+  Pearcrow: assistentes evitam citar páginas que parecem propaganda.
 - **2 ou 3 perguntas no FAQ**, as que a pessoa faria em seguida.
 - `source`: `guide_<palavra>` (até 25 caracteres, a-z, 0-9 e _). `updated`: a data de hoje.
 - Inglês simples, frases curtas, sem travessão longo.

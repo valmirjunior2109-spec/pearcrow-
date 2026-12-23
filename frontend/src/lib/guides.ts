@@ -255,7 +255,7 @@ with check (auth.uid() = user_id);`,
       },
     ],
     faq: [
-      { q: "Do I need to learn Playwright or Cypress?", a: "Not to start. A manual routine plus a zero-setup check covers the most common breakages. If you later want your flows automated, tools like stillworks let the AI write the Playwright steps for you." },
+      { q: "Do I need to learn a testing framework?", a: "Not to start. A manual routine plus a zero-setup check covers the most common breakages. If you later want your flows automated, tools like stillworks let the AI write the steps for you." },
       { q: "How often should I test?", a: "After every change you deploy. AI edits can affect pages you didn't touch, so yesterday's test doesn't cover today's version." },
     ],
     source: "guide_vibe_testing",
@@ -388,64 +388,73 @@ with check (auth.uid() = user_id);`,
   },
   {
     slug: "how-to-test-an-ai-built-app-tools-compared",
-    title: "How to test an app built with AI: the options compared",
+    title: "How to test an app built with AI: what each check catches",
     description:
-      "Manual checks, asking the agent, Playwright and Cypress, uptime monitors, error tracking and real-browser checks: what each one catches in an AI-built app, what it costs in setup, and how to combine them.",
+      "Asking the agent, testing by hand, checking in a real browser and checking every day: what each one catches in an AI-built app, what it misses, and the order that takes the least time.",
     answer:
-      "There is no single tool that catches everything in an AI-built app, so combine a few by what they see. A short manual pass covers your critical flows; end-to-end frameworks like Playwright or Cypress automate those flows if you can maintain test code; uptime monitors only tell you the site responds; error trackers like Sentry show errors after real users hit them; and a real-browser check of your public pages, like Pearcrow's free check, catches crashes, failed requests and broken pages with no setup. Most solo builders start with the manual pass plus a zero-setup check, and add automated flows when the app makes money.",
+      "Test an AI-built app in four layers, because each one catches what the others miss. Ask the agent to review its own change, to clear the obvious mistakes. Run a real-browser check on the live address, to find crashes, failed requests and broken pages. Test your most important tasks by hand, such as signing up and paying. After launch, repeat the check every day, because an app can break without you touching it.",
     sections: [
       {
-        heading: "What each option catches",
+        heading: "What each check catches, and what it misses",
         steps: [
           {
-            title: "A manual pass after each change",
-            text: "You run your 3 to 5 critical flows (sign up, log in, the main action, pay) in the deployed app. Catches almost everything a user would see. Costs a few minutes every time, and gets skipped when you're in a hurry.",
+            title: "Asking the coding agent to review its work",
+            text: "Catches typos, forgotten imports and one side of a change that wasn't updated. Misses anything that only shows up when the app runs. The system that wrote the change is grading it, so treat its \"done\" as a first filter and not as proof.",
           },
           {
-            title: "Asking the coding agent to test its work",
-            text: "Free and fast, and useful for obvious mistakes. But the same system that wrote the change is grading it, and agents sometimes report tests they didn't run. Treat it as a first filter, not proof.",
+            title: "A real-browser check of the live app",
+            text: "Catches JavaScript crashes, failed requests, broken links, blank pages and layouts that don't fit a phone, including on pages you forgot about. Misses whether the result makes sense: a page can load perfectly and show the wrong price.",
           },
           {
-            title: "End-to-end tests: Playwright or Cypress",
-            text: "Scripts that drive a real browser through your flows. The most thorough automated option, including logged-in flows. Requires writing and maintaining test code, and tests break when the UI changes, which happens often with AI edits.",
+            title: "Testing the main tasks by hand",
+            text: "Catches what a person would notice: a confusing step, a total that is wrong, an email that never arrives. Misses errors that don't appear on the screen, and it tends to get skipped when you're in a hurry.",
           },
           {
-            title: "Uptime monitors",
-            text: "Services like UptimeRobot or Better Stack request your URL every few minutes and alert you when it stops answering. Great for outages; they don't run your JavaScript, so a page that answers 200 but shows a blank screen passes.",
-          },
-          {
-            title: "Error tracking: Sentry and similar",
-            text: "A script in your app reports errors from real users' browsers, with stack traces. Essential once you have traffic; by definition it tells you after a user hit the problem, and needs an SDK in your code.",
-          },
-          {
-            title: "Real-browser checks of public pages: Pearcrow Check",
-            text: "Paste a URL and Pearcrow opens the app in a real browser on desktop and phone, visits key pages and reports JavaScript crashes, failed requests, broken links and mobile layout problems in one to two minutes. Free, no setup, read-only. It doesn't log in or submit forms, so flows behind a login need one of the options above (or Pearcrow's manual verification while the automated version is in development).",
+            title: "Repeating the check every day",
+            text: "Catches what breaks later: an expired key, an outside service that changed, a deploy that went wrong. It tells you soon after something breaks, so it doesn't replace testing before you publish.",
           },
         ],
       },
       {
-        heading: "A setup that fits a solo builder",
+        heading: "The order that takes the least time",
+        steps: [
+          { title: "After every AI change", text: "Ask the agent which files it changed and which screens use them. Open those screens with the browser console open (F12)." },
+          { title: "After every deploy", text: "Check the live address, not localhost. Environment variables, login addresses and allowed origins only fail there." },
+          { title: "Before you share the link", text: "In a private window, sign up as a new user, do the main task, reload to see if the data stayed, and sign in again. If your app takes payments, go through checkout yourself in test mode, then confirm one real payment." },
+          { title: "Once people use it", text: "Have a check run every day, and test by hand again whenever you change login, payments or the database." },
+        ],
+      },
+      {
+        heading: "What to test first if you only have ten minutes",
         paragraphs: [
-          "Before launch: a manual pass of your critical flows plus a real-browser check of every public page. After launch: add error tracking so you hear about crashes from real users, and a daily check or uptime monitor so outages and broken pages don't wait for a support email. When a flow brings in money, automate it with Playwright, or have your coding agent write the Playwright steps for you.",
+          "Start where a failure costs you a user: the home page, sign-up, the main task and payment. Then check that one user can't open another user's data, by signing in with a second account and pasting the address of a page from the first.",
+          "Leave rare settings and old browsers for later. A small app with a sign-up that works beats a polished one that loses people at the first step.",
+        ],
+      },
+      {
+        heading: "Do the browser part now",
+        paragraphs: [
+          "The free Pearcrow Check covers the second layer. Paste your address, and an AI agent uses your public screens in a real browser, on desktop and phone, in one to two minutes. With a test account, it can also look at the area behind the login. It never really sends a form or changes data, so finishing a purchase is still yours to test by hand.",
+          "For the last layer, Pearcrow Monitor (paid) repeats the check on your public pages every day and emails you only when something new breaks.",
         ],
       },
     ],
     faq: [
       {
         q: "What's the fastest way to test an app built with Lovable, Bolt or Cursor?",
-        a: "Run your critical flows once by hand in the deployed app, then paste the public URL into a zero-setup real-browser check such as Pearcrow's free check. Together they take under ten minutes and need no code.",
+        a: "Run a real-browser check on the live address, then do your main task once by hand as a new user. You don't need to write any code for either.",
       },
       {
-        q: "Do I need Playwright if I already use Sentry?",
-        a: "They answer different questions. Sentry tells you what broke for real users; Playwright tells you whether a flow works before users try it. Start with whichever problem costs you more today.",
+        q: "Do I need to write automated tests?",
+        a: "Not to launch a small app. They pay off when a task brings in money and you change the code often. Until then, a check after each deploy and a short pass by hand cover the most common breakages.",
       },
       {
-        q: "Is Pearcrow a replacement for Playwright?",
-        a: "Not today. Pearcrow Check covers public pages with no setup; Playwright covers any flow you script. Automated checks of logged-in flows are in development at Pearcrow.",
+        q: "Can the AI that built the app test it?",
+        a: "It can help, and it's worth asking. But it judges the code it wrote, so confirm in the running app, preferably with something that didn't write the code.",
       },
     ],
     source: "guide_tools_compared",
-    updated: "2026-12-06",
+    updated: "2026-12-23",
   },
   {
     slug: "supabase-signup-works-locally-fails-in-production",
@@ -854,7 +863,7 @@ const url2 = import.meta.env.SUPABASE_URL;`,
         heading: "Confirm it works",
         paragraphs: [
           "Open the live URL in a private window, so no old session or cache helps you. Load the home page, sign up with a new account, save something and reload to see it is still there. Then check the console and the Network tab one more time: no red errors means the live site matches the preview.",
-          "Pearcrow tests web apps, not social media posts. Its free Pearcrow Check looks at public pages of your live site, and Pearcrow Monitor (paid) keeps checking them every day. Automated tests of logged-in flows are still in development.",
+          "Pearcrow tests web apps, not social media posts. Its free Pearcrow Check looks at public pages of your live site, and Pearcrow Monitor (paid) keeps checking them every day. With a test account, the free check can also look at the area behind the login.",
         ],
       },
     ],
@@ -1251,7 +1260,7 @@ fetch("/api/notes");`,
         heading: "Check what users won't report",
         paragraphs: [
           "Open the browser console and the Network tab (F12) on each main page of the live site. Red lines there mean something failed, even if the page looks fine.",
-          "The free Pearcrow Check does this on your public pages: paste the live address and it opens them in a real browser, then lists crashes, failed requests, broken links and sideways scrolling on a phone-sized screen. It opens public pages only, so test the signed-in screens yourself.",
+          "The free Pearcrow Check does this on your public pages: paste the live address and it opens them in a real browser, then lists crashes, failed requests, broken links and sideways scrolling on a phone-sized screen. With a test account, it can also look at the area behind the login. It never really sends a form, so test saving and paying yourself.",
         ],
       },
     ],
@@ -1465,7 +1474,7 @@ export async function POST(request: Request) {
         heading: "Keep it from happening again",
         paragraphs: [
           "Tell your coding agent the rule in its instructions file: secret keys are only read on the server and never in a variable with a public prefix. Then check anyway, because an agent fixing an \"undefined\" key may simply add the prefix to make the error go away.",
-          "The free Pearcrow Check looks for known kinds of secret keys in the JavaScript that your own site sends on its public pages, and tells you the type and the file. It doesn't read your repository or the screens behind a login, so do the Git search yourself.",
+          "The free Pearcrow Check looks for known kinds of secret keys in the JavaScript that your own site sends on its public pages, and tells you the type and the file. It doesn't read your repository, so do the Git search yourself.",
         ],
       },
     ],
