@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import test from "node:test";
 import { buildIssues, countIssues, isFixable, isNewBreak, problemCount, publicSummary, retested } from "../src/lib/check/issues";
 import { exampleResult } from "../src/lib/check/example";
 import { defaultOrder } from "../src/lib/check/explore";
+import { buildResult, newPace, probeAll } from "../src/lib/check/run";
 import { findSecrets, isEnvFile, missingSecurityHeaders, weakCookies } from "../src/lib/check/security";
 import type { CheckReport, CheckResult } from "../src/lib/check/types";
 import { lockReport } from "../src/lib/check/unlock";
@@ -136,4 +139,84 @@ test("o relatório de exemplo mostra os mesmos problemas nos dois idiomas", () =
     const counts = countIssues(buildIssues(exampleResult(locale), locale));
     assert.deepEqual(counts, { security: 0, crash: 1, request: 1, page: 2, other: 1 });
   }
+});
+
+/** Um site que funciona, mas responde 429 depois de `burst` pedidos seguidos, até ficar `coolMs` sem receber nenhum. */
+async function rateLimited(burst: number, coolMs: number, run: (origin: string, hits: () => number) => Promise<void>) {
+  let recent = 0;
+  let last = 0;
+  let hits = 0;
+  const server = createServer((request, response) => {
+    hits += 1;
+    if (Date.now() - last >= coolMs) recent = 0;
+    last = Date.now();
+    recent += 1;
+    response.statusCode = recent > burst ? 429 : request.url === "/gone" ? 404 : 200;
+    if (response.statusCode === 429) response.setHeader("retry-after", "1");
+    response.end();
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    await run(`http://127.0.0.1:${(server.address() as AddressInfo).port}`, () => hits);
+  } finally {
+    server.close();
+  }
+}
+
+test("429: o teste vai mais devagar, confere o link de novo e ainda acha o que está quebrado", async () => {
+  await rateLimited(3, 600, async (origin) => {
+    const urls = ["/a", "/b", "/c", "/d", "/gone"].map((path) => origin + path);
+    const results = await probeAll(urls, newPace(), Date.now() + 20000);
+    assert.equal(results.length, 5);
+    assert.deepEqual(results.filter((r) => r.status !== 200).map((r) => [r.url, r.status]), [[`${origin}/gone`, 404]]);
+  });
+});
+
+test("429: se o site continua limitando, o teste para de pedir", async () => {
+  await rateLimited(0, 0, async (origin, hits) => {
+    const urls = Array.from({ length: 25 }, (_, i) => `${origin}/${i}`);
+    const results = await probeAll(urls, newPace(), Date.now() + 20000);
+    assert.equal(results.length, 25);
+    assert.ok(results.every((r) => r.status === 429));
+    assert.ok(hits() <= 7, `${hits()} pedidos`);
+  });
+});
+
+const visit = (path: string, kind: "start" | "linked", status: number) => ({ url: `https://app.example.com${path}`, kind, status, loadMs: 1, jsErrors: 0, notFound: false });
+const built = (pages: ReturnType<typeof visit>[], links: [string, number][], failed: string[] = []) =>
+  buildResult({
+    target: new URL("https://app.example.com/"),
+    finalUrl: "https://app.example.com/",
+    facts: { title: "a", description: "b", ogImage: true, viewport: true, notFound: false, links: [] },
+    pages,
+    logs: [{ jsErrors: [], consoleErrors: [], failed: failed.map((reason) => ({ url: "https://app.example.com/api", reason, sameOrigin: true, server: false })), insecure: [], reloading: false, requests: 0, blockedWrites: 0, dialogs: 0, limited: 0 }],
+    startStatus: pages[0].status,
+    startLoadMs: 1,
+    mobileOverflow: false,
+    linkResults: links.map(([path, status]) => ({ url: `https://app.example.com${path}`, status })),
+    durationMs: 1,
+  });
+
+test("429 não é problema: nem em página, nem em link, nem em requisição, e o relatório não tranca", () => {
+  const limited = built([visit("/", "start", 200), visit("/x", "linked", 429), visit("/y", "linked", 200)], [["/z", 429], ["/w", 200]], ["HTTP 429"]);
+  assert.equal(limited.summary.fail, 0);
+  assert.equal(problemCount(countIssues(buildIssues(limited, "en"))), 0);
+  assert.match(limited.checks.find((c) => c.id === "links")!.detail, /All 1 internal.*1 not checked.*429/);
+  assert.match(limited.checks.find((c) => c.id === "network")!.detail, /429/);
+  assert.equal(built([visit("/", "start", 200), visit("/x", "linked", 429)], [["/z", 429]]).checks.find((c) => c.id === "links")!.verdict, "skip");
+
+  // um relatório antigo, gravado com o 429 como falha, também deixa de contar
+  const old: CheckResult = { ...limited, checks: [{ id: "links", label: "", verdict: "fail", detail: "", items: ["HTTP 429 · app.example.com/a", "HTTP 404 · app.example.com/b"] }, { id: "pages", label: "", verdict: "fail", detail: "", items: ["HTTP 429 · app.example.com/c"] }] };
+  assert.deepEqual(buildIssues(old, "en").map((i) => i.route), ["/b"]);
+});
+
+test("429 na primeira página: um aviso, não um problema do app", () => {
+  const issues = buildIssues(built([visit("/", "start", 429)], []), "en");
+  assert.deepEqual(issues.map((i) => [i.source, i.kind, i.severity]), [["loads", "other", "warn"]]);
+});
+
+test("reteste: um 404 que agora respondeu 429 não conta como corrigido", () => {
+  const before = built([visit("/", "start", 200)], [["/a", 404], ["/b", 404]]);
+  const now = built([visit("/", "start", 200)], [["/a", 429], ["/b", 200]]);
+  assert.deepEqual(retested(buildIssues(before, "en"), before, now).map((i) => i.route), ["/b"]);
 });

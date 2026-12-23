@@ -71,6 +71,8 @@ export interface CheckResult {
   summary: { pass: number; warn: number; fail: number };
   checks: CheckItem[];
   pages: VisitedPage[];
+  /** Endereços não conferidos porque o app limitou o ritmo do teste (HTTP 429). */
+  limited?: string[];
   /** O que o agente fez no app (relatórios antigos e os do Monitor não têm). */
   actions?: ExploreResult;
   meta: { title: string | null; description: string | null; durationMs: number };

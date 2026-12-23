@@ -33,6 +33,13 @@ const RELOAD_LIMIT = 5;
 const LINK_RESERVE_MS = 5000;
 /** Uma visita a um link nunca passa disto, nem do prazo do teste. */
 const LINK_VISIT_MS = 11000;
+/** O site respondeu 429 ("devagar"): quanto esperar antes de tentar de novo, se ele não disser. */
+const SLOW_DOWN_MS = 3000;
+const SLOW_DOWN_MAX_MS = 6000;
+/** Depois de um 429, o intervalo entre um pedido e o outro, um de cada vez. */
+const SLOW_GAP_MS = 700;
+/** Com tantos 429 seguidos mesmo devagar, para de pedir. */
+const MAX_LIMITED = 2;
 const PHONE_WIDTH = 390;
 const MAX_ITEMS = 8;
 const TEXT_MAX = 240;
@@ -76,7 +83,30 @@ export interface PageLog {
   requests: number;
   blockedWrites: number;
   dialogs: number;
+  /** Respostas 429 do próprio app: ele limitou o ritmo do teste, o que não é um erro dele. */
+  limited: number;
+  /** O Retry-After da última delas. */
+  retryAfter?: string;
 }
+
+/** O ritmo do teste, dividido entre tudo o que faz pedidos ao app. */
+export interface Pace {
+  limited: boolean;
+  waitMs: number;
+  /** Quantas páginas ainda podem ser abertas de novo por causa de um 429. */
+  retries: number;
+}
+
+export const newPace = (): Pace => ({ limited: false, waitMs: SLOW_DOWN_MS, retries: 3 });
+
+/** O site pediu calma: daqui em diante, um pedido de cada vez, depois da espera que ele pediu (até um teto). */
+function slowDown(pace: Pace, retryAfter?: string | null) {
+  const seconds = retryAfter ? Number(retryAfter) : NaN;
+  pace.limited = true;
+  pace.waitMs = Number.isFinite(seconds) ? Math.min(SLOW_DOWN_MAX_MS, Math.max(1000, seconds * 1000)) : SLOW_DOWN_MS;
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 class ReloadLoopError extends Error {
   constructor() {
@@ -140,7 +170,7 @@ function isRead(request: HTTPRequest): boolean {
  */
 export async function preparePage(browser: Browser, origin: string, { mobile = false, light = false, security, guard: guarded = false }: { mobile?: boolean; light?: boolean; security?: SecurityCollector; guard?: boolean } = {}): Promise<Tab> {
   const page = await browser.newPage();
-  const log: PageLog = { jsErrors: [], consoleErrors: [], failed: [], insecure: [], reloading: false, requests: 0, blockedWrites: 0, dialogs: 0 };
+  const log: PageLog = { jsErrors: [], consoleErrors: [], failed: [], insecure: [], reloading: false, requests: 0, blockedWrites: 0, dialogs: 0, limited: 0 };
   const guard = { active: false };
   const blocked = new WeakSet<HTTPRequest>();
   const opened = new Map<string, number>();
@@ -240,6 +270,10 @@ export async function preparePage(browser: Browser, origin: string, { mobile = f
     security?.watch(response);
     const status = response.status();
     const url = response.url();
+    if (status === 429 && sameOrigin(url, origin)) {
+      log.limited += 1;
+      log.retryAfter = response.headers()["retry-after"];
+    }
     if (status >= 400 && !ignoredRequest(response.request())) log.failed.push({ url, reason: `HTTP ${status}`, sameOrigin: sameOrigin(url, origin), server: status >= 500 });
     if (origin.startsWith("https:") && url.startsWith("http:")) log.insecure.push(url);
   });
@@ -277,6 +311,19 @@ export async function open({ page, log, reloadLoop }: Tab, url: string, timeoutM
   await Promise.race([page.waitForNetworkIdle({ idleTime: 600, timeout: Math.min(5000, timeoutMs) }).catch(() => undefined), reloadLoop]);
   if (log.reloading) throw new ReloadLoopError();
   return { status: response ? response.status() : null, loadMs };
+}
+
+/** Abre a página e, se o app responder 429, espera e abre de novo, numa aba nova, se couber no prazo. */
+async function openPatiently(newTab: () => Promise<Tab>, url: string, timeoutMs: () => number, pace: Pace, spare: () => number): Promise<{ tab: Tab; status: number | null; loadMs: number | null; error?: unknown }> {
+  for (;;) {
+    const tab = await newTab();
+    const opened = await open(tab, url, timeoutMs()).catch((error: unknown) => ({ status: null, loadMs: null, error }));
+    if (tab.log.limited) slowDown(pace, tab.log.retryAfter);
+    if (!tab.log.limited || pace.retries <= 0 || spare() < pace.waitMs) return { tab, ...opened };
+    pace.retries -= 1;
+    await tab.page.close().catch(() => undefined);
+    await sleep(pace.waitMs);
+  }
 }
 
 interface PageFacts {
@@ -351,27 +398,57 @@ function internalLinks(links: PageFacts["links"], base: URL): { url: string; key
 }
 
 /** Confere um link por HTTP, sem seguir redirecionamentos (um 3xx conta como funcionando). */
-async function probe(url: string): Promise<{ url: string; status: number | null; error?: string }> {
+async function probe(url: string): Promise<{ url: string; status: number | null; error?: string; retryAfter?: string | null }> {
   const request = (method: "HEAD" | "GET") =>
     fetch(url, { method, redirect: "manual", headers: { "user-agent": USER_AGENT, accept: "text/html,*/*" }, signal: AbortSignal.timeout(6000) });
   try {
     let response = await request("HEAD");
     if (response.status === 405 || response.status === 501) response = await request("GET");
     await response.body?.cancel().catch(() => undefined);
-    return { url, status: response.status };
+    return { url, status: response.status, ...(response.status === 429 && { retryAfter: response.headers.get("retry-after") }) };
   } catch (error) {
     return { url, status: null, error: error instanceof Error ? error.message : "unreachable" };
   }
 }
 
-async function probeAll(urls: string[], concurrency = 5) {
+/**
+ * Confere os links por HTTP. Num 429, espera e segue um por um; o que não der para conferir até `until`
+ * volta com status 429, que o relatório mostra como "não conferido", nunca como quebrado.
+ */
+export async function probeAll(urls: string[], pace: Pace, until: number, concurrency = 5): Promise<LinkResult[]> {
   const queue = [...urls];
-  const results: Awaited<ReturnType<typeof probe>>[] = [];
+  const results: LinkResult[] = [];
+  const again: string[] = [];
   await Promise.all(
     Array.from({ length: concurrency }, async () => {
-      for (let next = queue.shift(); next; next = queue.shift()) results.push(await probe(next));
+      while (!pace.limited) {
+        const next = queue.shift();
+        if (!next) return;
+        const { retryAfter, ...result } = await probe(next);
+        if (result.status === 429) {
+          slowDown(pace, retryAfter);
+          again.push(next);
+        } else results.push(result);
+      }
     }),
   );
+  let misses = 0;
+  let wait = pace.waitMs;
+  for (const url of [...again, ...queue]) {
+    if (misses >= MAX_LIMITED || Date.now() + wait > until) {
+      results.push({ url, status: 429 });
+      continue;
+    }
+    await sleep(wait);
+    const { retryAfter, ...result } = await probe(url);
+    results.push(result);
+    wait = SLOW_GAP_MS;
+    if (result.status === 429) {
+      misses += 1;
+      slowDown(pace, retryAfter);
+      wait = pace.waitMs;
+    } else misses = 0;
+  }
   return results;
 }
 
@@ -385,7 +462,7 @@ interface LinkResult {
 }
 
 /** Abre um link e olha só a tela: mostra "não encontrado" ou recarrega sem parar? undefined = não deu para ver. */
-async function readScreen(browser: Browser, origin: string, url: string, limitMs: number): Promise<ScreenProblem | "ok" | undefined> {
+async function readScreen(browser: Browser, origin: string, url: string, limitMs: number, pace: Pace): Promise<ScreenProblem | "ok" | undefined> {
   const tab = await preparePage(browser, origin, { light: true });
   const look = async () => (await withTimeout(readFacts(tab.page), 3000, "read page")).notFound;
   const visit = async (): Promise<ScreenProblem | "ok"> => {
@@ -399,25 +476,35 @@ async function readScreen(browser: Browser, origin: string, url: string, limitMs
   try {
     const visiting = visit();
     visiting.catch(() => undefined);
-    return await withTimeout(Promise.race([visiting, tab.reloadLoop]), limitMs, "open link");
+    const screen = await withTimeout(Promise.race([visiting, tab.reloadLoop]), limitMs, "open link");
+    // a tela de "devagar" (ou uma página sem os dados que o 429 segurou) não diz nada sobre o link
+    return tab.log.limited ? undefined : screen;
   } catch {
     // um link lento ou que a leitura perdeu não é prova de problema
-    return tab.log.reloading ? "reloading" : undefined;
+    return tab.log.reloading && !tab.log.limited ? "reloading" : undefined;
   } finally {
+    if (tab.log.limited) slowDown(pace, tab.log.retryAfter);
     await withTimeout(tab.page.close(), 2000, "close tab").catch(() => undefined);
   }
 }
 
 /** Confere na tela os links que responderam por HTTP, até o prazo. Devolve quantos deu para ver. */
-async function readScreens(browser: Browser, origin: string, links: LinkResult[], remaining: () => number): Promise<number> {
+async function readScreens(browser: Browser, origin: string, links: LinkResult[], remaining: () => number, pace: Pace): Promise<number> {
   const queue = [...links];
   let seen = 0;
+  let misses = 0;
   await Promise.all(
-    Array.from({ length: LINK_TABS }, async () => {
-      for (let link = queue.shift(); link; link = queue.shift()) {
+    Array.from({ length: LINK_TABS }, async (_, tab) => {
+      for (;;) {
+        // o app limitou o ritmo: segue uma aba só, com intervalo, e desiste se ele continuar limitando
+        if (pace.limited && (tab > 0 || misses >= MAX_LIMITED)) return;
+        if (pace.limited) await sleep(misses ? pace.waitMs : SLOW_GAP_MS);
         if (remaining() < LINK_RESERVE_MS) return;
+        const link = queue.shift();
+        if (!link) return;
         // a visita que não couber no que falta é cortada e o link fica como "não deu para ver"; 1 s sobra para fechar
-        const screen = await readScreen(browser, origin, link.url, Math.min(LINK_VISIT_MS, remaining() - 1000)).catch(() => undefined);
+        const screen = await readScreen(browser, origin, link.url, Math.min(LINK_VISIT_MS, remaining() - 1000), pace).catch(() => undefined);
+        misses = screen ? 0 : misses + 1;
         if (screen) seen += 1;
         if (screen && screen !== "ok") link.screen = screen;
       }
@@ -445,6 +532,7 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
   const deadline = started + options.deadlineMs;
   const remaining = () => deadline - Date.now();
   const origin = target.origin;
+  const pace = newPace();
 
   const browser = await launchBrowser();
   const pages: VisitedPage[] = [];
@@ -466,15 +554,14 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
 
   try {
     // 1. a página colada, no desktop
-    const desktop = await preparePage(browser, origin, { security: collector });
+    const first = await openPatiently(() => preparePage(browser, origin, { security: collector }), target.href, () => Math.min(20000, remaining()), pace, () => remaining() - 20000);
+    const desktop = first.tab;
     logs.push(desktop.log);
-    try {
-      const opened = await open(desktop, target.href, Math.min(20000, remaining()));
-      startStatus = opened.status;
-      startLoadMs = opened.loadMs;
+    if (first.error) startError = first.error instanceof Error ? clip(first.error.message) : "The page didn't load.";
+    else {
+      startStatus = first.status;
+      startLoadMs = first.loadMs;
       finalUrl = desktop.page.url();
-    } catch (error) {
-      startError = error instanceof Error ? clip(error.message) : "The page didn't load.";
     }
     if (!startError) {
       // a página carregou: se a leitura falhar (a página navegou no meio, por exemplo), segue sem os detalhes
@@ -489,13 +576,14 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
     // 2. os links internos, por HTTP, em paralelo com o resto. Se o app redirecionou para outro
     // domínio, ele também precisa ser público (o fetch do Node não passa pelo bloqueio do navegador).
     const safeBase = base.hostname === target.hostname || (await assertPublicHost(base).then(() => true, () => false));
-    const linkCheck = safeBase && links.length && remaining() > 8000 ? probeAll(links.slice(0, MAX_LINKS).map((l) => l.url)) : Promise.resolve([]);
+    const linkCheck = safeBase && links.length && remaining() > 8000 ? probeAll(links.slice(0, MAX_LINKS).map((l) => l.url), pace, deadline - 7000) : Promise.resolve([]);
 
     // 3. a mesma página no celular (cabe na tela?)
     if (!startError && remaining() > 12000) {
-      const mobile = await preparePage(browser, origin, { mobile: true });
+      const { tab: mobile, ...opened } = await openPatiently(() => preparePage(browser, origin, { mobile: true }), finalUrl, () => Math.min(15000, remaining()), pace, () => remaining() - 15000);
       try {
-        await open(mobile, finalUrl, Math.min(15000, remaining()));
+        if (opened.error) throw opened.error;
+        if (opened.status === 429) throw new Error("rate limited");
         mobileOverflow = (await mobile.page.evaluate(READ_OVERFLOW)) as boolean;
         screenshots.mobile = await screenshot(mobile.page);
       } catch {
@@ -506,12 +594,19 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
 
     // 4. a "jornada": até MAX_PAGES páginas internas no navegador, as importantes primeiro
     for (const link of links.slice(0, MAX_PAGES)) {
+      if (pace.limited) await sleep(SLOW_GAP_MS);
       if (remaining() < 9000) break;
-      const visit = await preparePage(browser, origin, { security: collector });
-      logs.push(visit.log);
+      const { tab: visit, ...opened } = await openPatiently(() => preparePage(browser, origin, { security: collector }), link.url, () => Math.min(12000, remaining() - 4000), pace, () => remaining() - 12000);
       const entry: VisitedPage = { url: link.url, kind: "linked", status: null, loadMs: null, jsErrors: 0, notFound: false };
+      if (opened.status === 429) {
+        // o app limitou o ritmo do teste: a página fica como não conferida, sem print nem erros
+        pages.push({ ...entry, status: 429 });
+        await visit.page.close().catch(() => undefined);
+        continue;
+      }
+      logs.push(visit.log);
       try {
-        const opened = await open(visit, link.url, Math.min(12000, remaining() - 4000));
+        if (opened.error) throw opened.error;
         entry.status = opened.status;
         entry.loadMs = opened.loadMs;
         entry.notFound = (await withTimeout(readFacts(visit.page), 5000, "read page").catch(() => null))?.notFound ?? false;
@@ -546,7 +641,7 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
     // 5. os links que responderam, agora na tela: um 200 pode desenhar um "404" ou recarregar sem parar
     const visited = new Set(pages.map((page) => page.url));
     const toSee = linkResults.filter((l) => l.status !== null && l.status < 400 && !visited.has(l.url) && !FILE_LINK.test(new URL(l.url).pathname));
-    linksSeen = await readScreens(browser, origin, toSee, remaining);
+    linksSeen = await readScreens(browser, origin, toSee, remaining, pace);
 
     // 6. o agente usa o app, com o próprio prazo. Nunca derruba o teste.
     if (options.explore && !startError && safeBase) {
@@ -582,7 +677,7 @@ export function replayFrames(pages: VisitedPage[], shots: { url: string; image: 
 function pageProblem(page: VisitedPage, locale: Locale): string | undefined {
   const pt = locale === "pt";
   if (page.error) return pt ? "não carregou" : "didn't load";
-  if (page.status !== null && page.status >= 400) return `HTTP ${page.status}`;
+  if (page.status !== null && page.status >= 400 && page.status !== 429) return `HTTP ${page.status}`;
   if (page.notFound) return pt ? "mostra um 404" : "shows a 404";
   if (page.jsErrors > 0) return pt ? `${page.jsErrors} ${page.jsErrors === 1 ? "erro" : "erros"} de JavaScript` : `${page.jsErrors} JavaScript ${page.jsErrors === 1 ? "error" : "errors"}`;
   if (page.reloading) return pt ? "recarrega sem parar" : "reloads nonstop";
@@ -622,7 +717,9 @@ export function buildResult(input: BuildInput): CheckResult {
   checks.push(
     loaded
       ? { id: "loads", label: L.loads, verdict: facts?.notFound ? "fail" : "pass", detail: facts?.notFound ? T.notFoundScreen : T.responded(startStatus) }
-      : { id: "loads", label: L.loads, verdict: "fail", detail: startError ? T.didntLoad(startError) : T.serverStatus(startStatus) },
+      : startStatus === 429
+        ? { id: "loads", label: L.loads, verdict: "warn", detail: T.startLimited }
+        : { id: "loads", label: L.loads, verdict: "fail", detail: startError ? T.didntLoad(startError) : T.serverStatus(startStatus) },
   );
 
   const finalProtocol = (() => {
@@ -666,7 +763,10 @@ export function buildResult(input: BuildInput): CheckResult {
       : { id: "console", label: L.console, verdict: "pass", detail: T.consoleOk },
   );
 
-  const failed = logs.flatMap((log) => log.failed);
+  // 429 = "devagar": o ritmo é do teste, não de quem usa o app. Não é falha, mas o relatório diz que aconteceu.
+  const requests = logs.flatMap((log) => log.failed);
+  const failed = requests.filter((f) => f.reason !== "HTTP 429");
+  const slowed = unique(requests.filter((f) => f.reason === "HTTP 429").map((f) => f.url)).length;
   const serious = failed.filter((f) => f.sameOrigin || f.server);
   const failedItems = unique(failed.map((f) => `${f.reason} · ${shortUrl(f.url)}`));
   checks.push(
@@ -674,38 +774,47 @@ export function buildResult(input: BuildInput): CheckResult {
       ? { id: "network", label: L.network, verdict: "fail", detail: T.networkFail(unique(serious.map((f) => f.url)).length), items: failedItems.slice(0, MAX_ITEMS) }
       : failed.length
         ? { id: "network", label: L.network, verdict: "warn", detail: T.networkWarn(unique(failed.map((f) => f.url)).length), items: failedItems.slice(0, MAX_ITEMS) }
-        : { id: "network", label: L.network, verdict: "pass", detail: T.networkOk },
+        : { id: "network", label: L.network, verdict: "pass", detail: slowed ? T.networkLimited(slowed) : T.networkOk },
   );
 
-  const broken = linkResults.filter((l) => l.status === null || l.status >= 400 || l.screen);
+  const answered = linkResults.filter((l) => l.status !== 429);
+  const unanswered = linkResults.length - answered.length;
+  const note = (n: number) => (n ? ` ${T.limited(n)}` : "");
+  const broken = answered.filter((l) => l.status === null || l.status >= 400 || l.screen);
   checks.push(
     !linkResults.length
       ? { id: "links", label: L.links, verdict: "skip", detail: T.noLinks }
+      : !answered.length
+      ? { id: "links", label: L.links, verdict: "skip", detail: T.limited(unanswered) }
       : broken.length
         ? {
             id: "links",
             label: L.links,
             verdict: "fail",
-            detail: T.linksFail(broken.length, linkResults.length),
+            detail: T.linksFail(broken.length, answered.length) + note(unanswered),
             items: broken.slice(0, MAX_ITEMS).map((l) => `${l.screen === "notFound" ? T.pageNotFound : l.screen === "reloading" ? T.pageReloads : l.status ? `HTTP ${l.status}` : T.unreachable} · ${shortUrl(l.url)}`),
           }
-        : { id: "links", label: L.links, verdict: "pass", detail: T.linksOk(linkResults.length, input.linksSeen ?? 0) },
+        : { id: "links", label: L.links, verdict: "pass", detail: T.linksOk(answered.length, input.linksSeen ?? 0) + note(unanswered) },
   );
 
-  const linked = pages.filter((p) => p.kind === "linked");
+  const visitedPages = pages.filter((p) => p.kind === "linked");
+  const linked = visitedPages.filter((p) => p.status !== 429);
+  const unopened = visitedPages.length - linked.length;
   const badPages = linked.filter((p) => p.error || (p.status !== null && p.status >= 400) || p.notFound || p.jsErrors > 0);
   checks.push(
-    !linked.length
+    !linked.length && unopened
+      ? { id: "pages", label: L.pages, verdict: "skip", detail: T.limited(unopened) }
+      : !linked.length
       ? { id: "pages", label: L.pages, verdict: "skip", detail: T.noPages }
       : badPages.length
         ? {
             id: "pages",
             label: L.pages,
             verdict: "fail",
-            detail: T.pagesFail(badPages.length, linked.length),
+            detail: T.pagesFail(badPages.length, linked.length) + note(unopened),
             items: badPages.map((p) => `${p.reloading ? T.pageReloads : p.error ? T.pageDidntLoad : p.notFound ? T.pageNotFound : p.status !== null && p.status >= 400 ? `HTTP ${p.status}` : T.pageJsErrors(p.jsErrors)} · ${shortUrl(p.url)}`),
           }
-        : { id: "pages", label: L.pages, verdict: "pass", detail: T.pagesOk(linked.length) },
+        : { id: "pages", label: L.pages, verdict: "pass", detail: T.pagesOk(linked.length) + note(unopened) },
   );
 
   checks.push(
@@ -778,12 +887,14 @@ function securityChecks(found: SecurityFindings | null, T: (typeof CHECK_TEXT)["
 }
 
 function finish(input: BuildInput, checks: CheckItem[]): CheckResult {
+  const limited = unique([...input.pages, ...input.linkResults].filter((p) => p.status === 429).map((p) => shortUrl(p.url)));
   const count = (verdict: CheckItem["verdict"]) => checks.filter((c) => c.verdict === verdict).length;
   return {
     finalUrl: input.finalUrl,
     summary: { pass: count("pass"), warn: count("warn"), fail: count("fail") },
     checks,
     pages: input.pages,
+    ...(limited.length && { limited }),
     ...(input.actions && { actions: input.actions }),
     meta: { title: input.facts?.title ?? null, description: input.facts?.description ?? null, durationMs: input.durationMs },
   };

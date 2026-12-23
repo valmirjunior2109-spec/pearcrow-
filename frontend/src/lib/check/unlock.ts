@@ -74,6 +74,7 @@ export function lockReport(report: CheckReport, locale: Locale): CheckReport {
       ...report.result,
       checks: report.result.checks.map(({ id, label, verdict }) => ({ id, label, verdict, detail: "" })),
       pages: [],
+      limited: undefined,
       // trancado: só quanto o agente andou, não os passos
       ...(report.result.actions && { actions: { ...report.result.actions, steps: [] } }),
     },
