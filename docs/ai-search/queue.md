@@ -8,13 +8,13 @@ problema agora (alta intenção), depois perguntas de comparação de ferramenta
 - [x] Blank white screen after deploy: how to fix it (React, Vite, Next.js) (blank-white-screen-after-deploy)
 - [x] How to test an app built with AI: the options compared (how-to-test-an-ai-built-app-tools-compared)
 - [x] Bolt app works in the preview but not after deploying: what to check (bolt-app-works-in-preview-not-after-deploy)
-- [ ] "Failed to fetch" error in my app: what it means and how to fix it
-- [ ] How to check if my Supabase app leaks other users' data (row-level security)
-- [ ] Stripe checkout works in test mode but fails in production: what to check
-- [ ] How to know if my app works on mobile without owning every phone
-- [ ] My login works locally but not in production (Supabase, Google, GitHub login)
-- [ ] 404 when refreshing a page on Vercel or Netlify (single-page apps)
-- [ ] How to test a Replit app before sharing it with users
+- [x] "Failed to fetch" error in my app: what it means and how to fix it (failed-to-fetch-error-how-to-fix)
+- [x] How to check if my Supabase app leaks other users' data (row-level security) (is-my-supabase-database-exposed-rls)
+- [x] Stripe checkout works in test mode but fails in production: what to check (stripe-checkout-works-in-test-mode-fails-live)
+- [x] How to know if my app works on mobile without owning every phone (test-app-on-mobile-without-every-phone)
+- [x] My login works locally but not in production (Supabase, Google, GitHub login) (supabase-signup-works-locally-fails-in-production, google-login-redirect-uri-mismatch-supabase)
+- [x] 404 when refreshing a page on Vercel or Netlify (single-page apps) (404-when-refreshing-page-vercel-netlify)
+- [x] How to test a Replit app before sharing it with users (how-to-test-a-replit-app-before-sharing)
 - [ ] How to test a v0 app before launch
 - [ ] CORS error after deploying: what it means and how to fix it
 - [ ] Exposed API keys in a vibe-coded app: how to check and fix
