@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildIssues, countIssues, isFixable, isNewBreak, problemCount, publicSummary, retested } from "../src/lib/check/issues";
+import { exampleResult } from "../src/lib/check/example";
 import { defaultOrder } from "../src/lib/check/explore";
 import { findSecrets, isEnvFile, missingSecurityHeaders, weakCookies } from "../src/lib/check/security";
 import type { CheckReport, CheckResult } from "../src/lib/check/types";
@@ -128,4 +129,11 @@ test("reteste: só conta como corrigido o que foi testado de novo", () => {
   const issues = buildIssues(before, "pt");
   assert.equal(retested(issues, before, withSteps([step("Other")])).length, 0);
   assert.equal(retested(issues, before, withSteps([step("Buy")], { login: "ok" })).length, 1);
+});
+
+test("o relatório de exemplo mostra os mesmos problemas nos dois idiomas", () => {
+  for (const locale of ["en", "pt"] as const) {
+    const counts = countIssues(buildIssues(exampleResult(locale), locale));
+    assert.deepEqual(counts, { security: 0, crash: 1, request: 1, page: 2, other: 1 });
+  }
 });
