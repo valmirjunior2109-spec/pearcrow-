@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/site";
 import type { Utm } from "@/lib/waitlist";
 import { unlockCheck } from "./checks";
 import { captureServer } from "./posthog";
+import { sendReportEmail } from "./report-email";
 import { stripe } from "./stripe";
 
 /**
@@ -18,7 +19,7 @@ const reportPath = (checkId: string, locale: Locale) => `${locale === "pt" ? "/p
 export async function createUnlockCheckout(input: { checkId: string; appHost: string; locale: Locale; utm?: Utm }): Promise<string> {
   const pt = input.locale === "pt";
   const price = reportUnlockPrice(input.locale);
-  const metadata: Stripe.MetadataParam = { product: REPORT_UNLOCK_PRODUCT, check_id: input.checkId, ...(input.utm ?? {}) };
+  const metadata: Stripe.MetadataParam = { product: REPORT_UNLOCK_PRODUCT, check_id: input.checkId, app_host: input.appHost.slice(0, 200), locale: input.locale, ...(input.utm ?? {}) };
   const back = `${SITE_URL}${reportPath(input.checkId, input.locale)}`;
   const session = await stripe().checkout.sessions.create({
     mode: "payment",
@@ -78,6 +79,7 @@ export async function confirmUnlockSession(checkId: string, sessionId: string): 
   }
   if (!paidFor(session, checkId)) return false;
   await unlockCheck(checkId, session.id);
+  await sendReportEmail(session, checkId);
   return true;
 }
 
@@ -89,6 +91,7 @@ export async function applyReportUnlockEvent(event: Stripe.Event): Promise<boole
   const checkId = session.metadata.check_id;
   if (!checkId || !paidFor(session, checkId)) return true;
   await unlockCheck(checkId, session.id);
+  await sendReportEmail(session, checkId);
   await captureServer("report_unlocked", session.customer_details?.email ?? session.id, {
     amount: session.amount_total,
     currency: session.currency,

@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Full report (one-time payment):</strong> Stripe collects your email and card to process the payment. We receive the payment status and the email, never your
-          card number.
+          card number, and use the email to send you the link to your report.
         </li>
         <li>
           <strong>Daily monitor and the founding plan:</strong> your email (to send alerts and receipts), the URLs of the apps you monitor and the results of each daily check.

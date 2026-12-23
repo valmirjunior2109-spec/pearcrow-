@@ -157,6 +157,7 @@ All variables are documented in [`frontend/.env.example`](frontend/.env.example)
 | `FEEDBACK_FROM_EMAIL`, `FEEDBACK_TO_EMAIL` | no | Sender (verified domain) and destination of the founder's emails. Destination defaults to the first `ADMIN_EMAIL` |
 | `CRON_SECRET` | for the monitor | Vercel sends it to the daily cron (`vercel.json → crons`). Without it, the cron is refused and no monitor runs |
 | `MONITOR_FROM_EMAIL`, `MONITOR_MAX_PER_RUN` | no | Sender of the monitor emails (default `Publishub Monitor <alerts@getpublishub.com>`) and max monitors per cron run (default 25) |
+| `REPORT_FROM_EMAIL` | no | Sender of the email with the link to a paid report (default `Pearcrow <alerts@pearcrow.com>`) |
 
 ## Testing
 

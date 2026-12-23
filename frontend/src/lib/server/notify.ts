@@ -29,6 +29,7 @@ export async function sendEmail({
   replyTo,
   headers,
   tags,
+  idempotencyKey,
 }: {
   from: string;
   to: string;
@@ -40,13 +41,15 @@ export async function sendEmail({
   headers?: Record<string, string>;
   /** etiquetas do Resend, para filtrar os envios no painel */
   tags?: { name: string; value: string }[];
+  /** o Resend ignora um segundo envio com a mesma chave por 24 horas */
+  idempotencyKey?: string;
 }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY?.trim();
   if (!key) return false;
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json", ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}) },
       body: JSON.stringify({ from, to: [to], ...(replyTo ? { reply_to: replyTo } : {}), subject, text, html, ...(headers ? { headers } : {}), ...(tags?.length ? { tags } : {}) }),
       signal: AbortSignal.timeout(8000),
     });
