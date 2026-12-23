@@ -1,4 +1,6 @@
+import { ownerEmail } from "@/lib/server/notify";
 import { json } from "@/lib/server/request";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +26,8 @@ export function GET() {
       // sem ela nenhum e-mail sai (nem o link do relatório pago), e o site não mostra erro
       resendApiKey: has("RESEND_API_KEY"),
       feedbackToEmail: has("FEEDBACK_TO_EMAIL"),
+      // o destino dos feedbacks é a caixa de suporte do site? (sem mostrar o endereço)
+      feedbackToSupport: ownerEmail().toLowerCase() === SUPPORT_EMAIL.toLowerCase(),
     },
     kind: {
       stripeSecretKey: prefix("STRIPE_SECRET_KEY"),
