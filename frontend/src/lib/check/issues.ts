@@ -67,6 +67,7 @@ const TEXT = {
     linkDesc: "A link on your page leads to a page that doesn't work. Visitors who click it hit a dead end.",
     blocked: (status: number) => `A page blocks automated browsers or needs a login (HTTP ${status})`,
     blockedDesc: "This page answered our browser with an access error. That's normal for pages behind a login or protected against bots, so it isn't counted as a broken page.",
+    startLimited: "Your site limited our test (HTTP 429)",
     authRequest: (reason: string) => `A request needed a login (${reason})`,
     authRequestDesc: "The page asked for something that requires a signed-in user. On a public page this is often expected, for example when it checks whether someone is logged in.",
     broke: (step: ActionStep) => (step.kind === "input" ? `Breaks when filling in “${step.label}”` : step.kind === "link" ? `Breaks when opening “${step.label}”` : `Breaks when clicking “${step.label}”`),
@@ -107,6 +108,7 @@ const TEXT = {
       speed: "Check what blocks the first load: large images, heavy scripts or slow API calls on the server.",
       preview: "Add a title, a meta description and an og:image to the page's metadata.",
       blocked: "If this page should open for any visitor, check your host's bot protection or firewall and the route's access rules. If it needs a login, you can ignore this.",
+      startLimited: "Run the check again in a few minutes. If it keeps happening, check your host's bot protection or rate limit rules.",
       authRequest: "Check whether the public page should call this endpoint before login. If it's expected (like a \"who's logged in\" check), you can ignore this.",
     },
     at: "on",
@@ -147,6 +149,7 @@ const TEXT = {
     linkDesc: "Um link da sua página leva a uma página que não funciona. Quem clica cai num beco sem saída.",
     blocked: (status: number) => `Uma página bloqueia navegadores automáticos ou exige login (HTTP ${status})`,
     blockedDesc: "Esta página respondeu ao nosso navegador com um erro de acesso. Isso é normal em páginas que exigem login ou têm proteção contra robôs, então não conta como página quebrada.",
+    startLimited: "Seu site limitou o nosso teste (HTTP 429)",
     authRequest: (reason: string) => `Uma requisição exigiu login (${reason})`,
     authRequestDesc: "A página pediu algo que exige um usuário logado. Numa página pública isso costuma ser esperado, por exemplo quando ela confere se alguém está logado.",
     broke: (step: ActionStep) => (step.kind === "input" ? `Quebra ao preencher “${step.label}”` : step.kind === "link" ? `Quebra ao abrir “${step.label}”` : `Quebra ao clicar em “${step.label}”`),
@@ -187,6 +190,7 @@ const TEXT = {
       speed: "Veja o que trava o primeiro carregamento: imagens grandes, scripts pesados ou chamadas lentas à API no servidor.",
       preview: "Adicione título, meta description e og:image nos metadados da página.",
       blocked: "Se essa página deveria abrir para qualquer visitante, confira a proteção contra robôs ou o firewall do host e as regras de acesso da rota. Se ela exige login, pode ignorar.",
+      startLimited: "Rode o teste de novo em alguns minutos. Se continuar, confira a proteção contra robôs ou o limite de requisições do seu host.",
       authRequest: "Confira se a página pública deveria chamar esse endpoint antes do login. Se for esperado (como conferir quem está logado), pode ignorar.",
     },
     at: "em",
@@ -244,8 +248,11 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
   const errorPages = [...new Set(pagesWithErrors)].join(", ");
 
   const loads = byId.get("loads");
-  if (loads?.verdict === "fail") {
-    const start = result.pages.find((p) => p.kind === "start");
+  const start = result.pages.find((p) => p.kind === "start");
+  // 429: o site limitou o ritmo do teste. Não diz nada sobre o app, então nunca conta como problema (nem em relatórios antigos).
+  if (loads && start?.status === 429) {
+    issues.push({ key: "loads", kind: "other", severity: "warn", source: "loads", title: T.startLimited, route: routeOf(result.finalUrl), description: CHECK_TEXT[locale].startLimited, evidence: ["HTTP 429"], step: S.startLimited });
+  } else if (loads?.verdict === "fail") {
     const notFound = Boolean(start?.notFound);
     issues.push({
       key: "loads",
@@ -307,6 +314,7 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
     (network.items ?? []).forEach((item, i) => {
       const { reason, target } = splitItem(item);
       const status = statusOf(reason);
+      if (status === 429) return;
       // 401/403: a requisição exige login, o que numa página pública muitas vezes é esperado
       if (status === 401 || status === 403) {
         issues.push({
@@ -343,6 +351,7 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
     (pages.items ?? []).forEach((item, i) => {
       const { reason, target } = splitItem(item);
       const status = statusOf(reason);
+      if (status === 429) return;
       // uma página que só falhou por erro de JavaScript já aparece nos crashes (com a mensagem do erro)
       if (status === null && /JS/.test(reason)) return;
       // 401/403: a página exige login ou bloqueia navegadores automáticos (Cloudflare, rotas de login): não é página quebrada
@@ -369,6 +378,7 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
     (links.items ?? []).forEach((item, i) => {
       const { reason, target } = splitItem(item);
       const status = statusOf(reason);
+      if (status === 429) return;
       // 401/403: a página exige login ou bloqueia navegadores automáticos (Cloudflare, rotas de login): não é página quebrada
       if (status === 401 || status === 403) {
         issues.push({ key: `link-${i}`, kind: "other", severity: "warn", source: "links", title: T.blocked(status), route: target ? routeOf(target) : null, description: T.blockedDesc, evidence: [redact(item)], step: S.blocked });
@@ -578,7 +588,11 @@ function triedIn(issue: CheckIssue, from: CheckResult, other: CheckResult): "wor
 
 /** Os problemas do teste anterior que o novo testou de novo: só eles podem contar como corrigidos. */
 export function retested(previous: CheckIssue[], before: CheckResult, now: CheckResult): CheckIssue[] {
-  return previous.filter((issue) => issue.source !== "actions" || triedIn(issue, before, now) !== "unknown");
+  // o app limitou o teste nessa página (429): não foi conferida de novo
+  if (now.pages.some((p) => p.kind === "start" && p.status === 429)) return [];
+  const limited = new Set((now.limited ?? []).map(routeOf));
+  const skipped = (issue: CheckIssue) => issue.route?.split(", ").some((route) => limited.has(route)) ?? false;
+  return previous.filter((issue) => (issue.source === "actions" ? triedIn(issue, before, now) !== "unknown" : !skipped(issue)));
 }
 
 /** Um problema novo do agente só é novo se, da outra vez, a mesma ação funcionou ou ainda não existia. */

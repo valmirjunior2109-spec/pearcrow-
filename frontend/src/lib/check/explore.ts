@@ -164,6 +164,14 @@ async function openGuarded(tab: Tab, url: string, timeoutMs: number): Promise<vo
 
 /** Usa um elemento e mede o que aconteceu. */
 async function act(tab: Tab, el: ExploreElement): Promise<Observed> {
+  const limited = tab.log.limited;
+  const seen = await perform(tab, el);
+  // o app respondeu 429 no meio: o que pareceu quebrar pode ser só o limite, então esta ação não conta
+  if (tab.log.limited > limited && (seen.problem || seen.inert)) throw new Error("rate limited");
+  return seen;
+}
+
+async function perform(tab: Tab, el: ExploreElement): Promise<Observed> {
   const { page, log } = tab;
   const before = { js: log.jsErrors.length, failed: log.failed.length, blocked: log.blockedWrites, requests: log.requests, dialogs: log.dialogs, url: page.url() };
   const screenBefore = (await withTimeout(page.evaluate(SCREEN), 3000, "screen")) as { text: number; media: number };
