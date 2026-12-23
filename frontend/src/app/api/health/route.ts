@@ -21,6 +21,9 @@ export function GET() {
       stripeSecretKey: has("STRIPE_SECRET_KEY"),
       stripeFoundingCustomersPriceId: has("STRIPE_FOUNDING_CUSTOMERS_PRICE_ID"),
       stripeFoundingWebhookSecret: has("STRIPE_FOUNDING_WEBHOOK_SECRET"),
+      // sem ela nenhum e-mail sai (nem o link do relatório pago), e o site não mostra erro
+      resendApiKey: has("RESEND_API_KEY"),
+      feedbackToEmail: has("FEEDBACK_TO_EMAIL"),
     },
     kind: {
       stripeSecretKey: prefix("STRIPE_SECRET_KEY"),
