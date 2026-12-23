@@ -1210,6 +1210,374 @@ fetch("/api/notes");`,
     source: "guide_replit_launch",
     updated: "2026-12-23",
   },
+  {
+    slug: "how-to-test-a-v0-app-before-launch",
+    title: "How to test a v0 app before launch",
+    description:
+      "The v0 preview looks finished, but it isn't your live app. What to check on a v0 app before you share it: the published version, environment variables, forms, mobile and login.",
+    answer:
+      "Publish the app and test the live address, not the v0 preview. The preview only reads the variables from the Development environment, while your live site uses the Production ones, so a feature can work in one and fail in the other. Open the live site in a private window, submit every form and reload to see if the data was saved, look for buttons that do nothing and sample data left on the page, and then repeat the main task on a phone.",
+    sections: [
+      {
+        heading: "Make sure you're testing the real thing",
+        steps: [
+          { title: "Publish, then open the production address", text: "A preview deployment has its own address and doesn't change your live site. If your project is connected to GitHub, publishing merges your changes and waits for the production deployment, so let it finish before testing." },
+          { title: "Compare the environment variables", text: "They live in the connected Vercel project. Check that each key your app needs exists for Production, and not only for Development. A key that is missing there is a common reason for a feature that works in v0 and fails live." },
+          { title: "Deploy again after changing a variable", text: "Existing deployments keep the values they were built with. A new value only works after a new deployment." },
+        ],
+      },
+      {
+        heading: "Look for parts that only look finished",
+        paragraphs: [
+          "A generated screen can look complete before anything behind it works. Go through each page and ask what is real.",
+        ],
+        steps: [
+          { title: "Click every button and link", text: "Watch for buttons that do nothing, links to \"#\" and pages that were never created. Check the menu and the footer too, because few people test those." },
+          { title: "Submit each form, then reload", text: "A success message can appear without anything being saved. If the data is gone after a reload, the form isn't connected to a database yet." },
+          { title: "Search for sample content", text: "Replace invented names, numbers, reviews, logos and images. Fake reviews and customer counts are a problem even when nobody complains." },
+          { title: "Open the empty state", text: "Sign up as a new user with no data. Screens designed with sample data can look broken, or crash, when the list is empty." },
+        ],
+      },
+      {
+        heading: "Test it like a stranger",
+        steps: [
+          { title: "Use a private window", text: "Sign up, confirm the email if there is one, do the main task, sign out and sign in again." },
+          { title: "Try a second account", text: "Copy the address of a page that belongs to the first account and open it while signed in as the second. If the data shows up, fix that before launch." },
+          { title: "Make mistakes on purpose", text: "Send an empty form, a wrong password and a very long name. You should get a clear message each time." },
+          { title: "Check it at phone size", text: "Look for sideways scrolling and cut-off buttons at 375 pixels wide, then open it on a real phone." },
+        ],
+      },
+      {
+        heading: "Check what users won't report",
+        paragraphs: [
+          "Open the browser console and the Network tab (F12) on each main page of the live site. Red lines there mean something failed, even if the page looks fine.",
+          "The free Pearcrow Check does this on your public pages: paste the live address and it opens them in a real browser, then lists crashes, failed requests, broken links and sideways scrolling on a phone-sized screen. It opens public pages only, so test the signed-in screens yourself.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Why does my v0 app work in the preview but not after publishing?",
+        a: "Start with the environment variables. The v0 preview reads the Development ones and the live site reads the Production ones. After that, check that your login provider and any outside API allow the live address.",
+      },
+      {
+        q: "Can I ask v0 to test its own app?",
+        a: "You can ask it to review the code and fix the problems you report. Still, open the live site yourself, because the variables, the domain and the real data are outside the chat.",
+      },
+      {
+        q: "What should I send v0 when something fails?",
+        a: "Send the exact error text from the console, the address of the page and the steps to repeat it. \"It doesn't work\" makes it guess, and a guess can change parts that were fine.",
+      },
+    ],
+    source: "guide_v0_launch",
+    updated: "2026-12-23",
+  },
+  {
+    slug: "cors-error-after-deploying-how-to-fix",
+    title: "CORS error after deploying: what it means and how to fix it",
+    description:
+      "\"Blocked by CORS policy: No 'Access-Control-Allow-Origin' header\" on your live site? What the browser is telling you, what to change on the API, and the fixes that make it worse.",
+    answer:
+      "A CORS error means your page called an API on a different address, and that API didn't say your site is allowed to read the answer. It often appears after deploying because the API only allows localhost. The fix goes in the API: add the exact address of your live site, such as https://myapp.com, to its allowed origins and answer the browser's OPTIONS request too. If you don't control the API, call it from your own server instead of from the browser.",
+    sections: [
+      {
+        heading: "Read the message first",
+        paragraphs: [
+          "Open the Console tab (F12) on the live site. The message names your site's address (the origin), the address it called and the rule that failed. Each version has a different fix.",
+        ],
+        steps: [
+          { title: "\"No 'Access-Control-Allow-Origin' header is present\"", text: "The API didn't allow anyone, or it crashed before adding the header. Check the status of the request in the Network tab: if it's a 500, fix the crash first." },
+          { title: "The header has a value that isn't your site", text: "The API allows another address, often http://localhost:3000. Add the live one." },
+          { title: "\"Response to preflight request doesn't pass access control check\"", text: "Before some requests, the browser sends an OPTIONS request to ask for permission. Your API isn't answering it correctly." },
+          { title: "The value must not be the wildcard \"*\" when credentials are included", text: "Your request sends cookies. In that case the API has to name your address instead of using *." },
+        ],
+      },
+      {
+        heading: "Fix it in the API",
+        steps: [
+          {
+            title: "Use the exact origin",
+            text: "An origin is the protocol, the domain and the port, with no path and no slash at the end. https://myapp.com and https://www.myapp.com are two different origins, so add both if you use both.",
+            code: `https://myapp.com        // right
+https://myapp.com/       // wrong: slash at the end
+myapp.com                // wrong: no https://`,
+          },
+          {
+            title: "Express",
+            text: "The cors package adds the headers and answers the OPTIONS request. Put it before your routes.",
+            code: `import cors from "cors";
+
+app.use(cors({
+  origin: ["https://myapp.com", "http://localhost:3000"],
+  credentials: true, // only if you send cookies
+}));`,
+          },
+          {
+            title: "Supabase Edge Functions",
+            text: "Your function has to answer the OPTIONS request itself and add the headers to every response, including the error ones.",
+            code: `const corsHeaders = {
+  "Access-Control-Allow-Origin": "https://myapp.com",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+  try {
+    const data = { ok: true }; // your code here
+    return Response.json(data, { headers: corsHeaders });
+  } catch {
+    return Response.json(
+      { error: "Something went wrong" },
+      { status: 500, headers: corsHeaders },
+    );
+  }
+});`,
+          },
+          {
+            title: "Check for a redirect",
+            text: "Some browsers refuse a redirect after the OPTIONS request. Call the final address directly: https instead of http, with or without www, and with or without the last slash, exactly as the API answers.",
+          },
+        ],
+      },
+      {
+        heading: "If the API isn't yours",
+        paragraphs: [
+          "You can't change its headers, and that may be on purpose: many APIs that need a secret key aren't meant to be called from a browser. Create a route on your own server that calls the API, and have your page call that route. It also keeps the key out of the browser.",
+        ],
+        steps: [
+          {
+            title: "A small route in Next.js",
+            text: "The browser calls /api/weather on your own site, so there is no CORS check, and the key stays on the server.",
+            code: `// app/api/weather/route.ts
+export async function GET() {
+  const response = await fetch("https://api.example.com/weather", {
+    headers: { Authorization: \`Bearer \${process.env.WEATHER_API_KEY}\` },
+  });
+  if (!response.ok) {
+    return Response.json({ error: "Weather is unavailable" }, { status: 502 });
+  }
+  return Response.json(await response.json());
+}`,
+          },
+        ],
+      },
+      {
+        heading: "Fixes to avoid",
+        steps: [
+          { title: "mode: \"no-cors\"", text: "The error goes away, but your code can't read the response. The feature is still broken, and now it's harder to notice." },
+          { title: "Allowing every site with *", text: "It's fine for a public API with nothing private. For an API with user data, list your own addresses." },
+          { title: "A browser extension that turns CORS off", text: "It only changes your browser. Your users still get the error." },
+        ],
+      },
+      {
+        heading: "Confirm it works",
+        paragraphs: [
+          "Reload the live site in a private window and repeat the action. In the Network tab, both the OPTIONS request and the real one should succeed. Test each address people use: with www, without www and your custom domain.",
+          "The free Pearcrow Check opens your public pages in a real browser and lists the requests that failed, so you can see if another page has the same problem.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Why did it work on localhost?",
+        a: "Either the API had localhost on its list of allowed origins, or your development server was passing the calls along. The live site has a different address, so the API has to allow that one too.",
+      },
+      {
+        q: "Does CORS protect my API?",
+        a: "No. It only controls which websites can read the answer in a browser. Anyone can still call your API from a script, so you need login checks and permissions as well.",
+      },
+      {
+        q: "Why does it work in Postman?",
+        a: "Postman isn't a browser and doesn't apply CORS. It shows that the API answers, but not that your site is allowed to read the answer.",
+      },
+    ],
+    source: "guide_cors_deploy",
+    updated: "2026-12-23",
+  },
+  {
+    slug: "exposed-api-keys-vibe-coded-app",
+    title: "Exposed API keys in a vibe-coded app: how to check and fix",
+    description:
+      "Anyone can read the JavaScript your app sends to the browser. How to find out if a secret key is in there or in your Git history, which keys are safe to show, and what to do first if one leaked.",
+    answer:
+      "Everything your app sends to the browser can be read by anyone, so a secret key in there is public. Open your live site, press F12, search all the loaded files for sk_live_, sb_secret_, sk-proj- and service_role, and check your Git history too. If you find a secret key, replace it at the provider first, because deleting it from the code doesn't stop someone who already copied it. Then move the call that uses it to your server.",
+    sections: [
+      {
+        heading: "Which keys are a problem",
+        paragraphs: [
+          "Some keys are made to be in the browser. Check the type before you panic.",
+        ],
+        steps: [
+          { title: "Safe to show", text: "Stripe publishable keys (pk_live_) and Supabase publishable keys (sb_publishable_) or the older anon key. The Supabase ones depend on Row Level Security: without it, that public key can open your tables." },
+          { title: "Never in the browser", text: "Stripe secret and restricted keys (sk_live_, rk_live_), webhook secrets (whsec_), Supabase secret keys (sb_secret_) or the older service_role key, OpenAI and Anthropic keys (sk-proj-, sk-ant-), and database addresses with a password inside." },
+          {
+            title: "Not sure which Supabase key you have",
+            text: "The older anon and service_role keys look alike: both start with eyJ. Open the browser console on a blank tab and read the role inside the key. Don't paste a secret key into a website that decodes it for you.",
+            code: `JSON.parse(atob("PASTE_THE_KEY_HERE".split(".")[1])).role
+// "anon" is meant to be public
+// "service_role" must never be in the browser`,
+          },
+        ],
+      },
+      {
+        heading: "Check your app",
+        steps: [
+          { title: "Search the live site", text: "Open it, press F12, then press Ctrl+Shift+F (Cmd+Option+F on a Mac) to search inside every file the page loaded. Try sk_live_, sb_secret_, sk-proj-, sk-ant- and whsec_. Repeat on the main pages, because each one can load different files." },
+          {
+            title: "Search the build on your computer",
+            text: "Build the app, then search the files that go to the browser: dist for Vite, .next/static for Next.js. No output means none of these were found.",
+            code: `grep -rlE "sk_live_|rk_live_|sb_secret_|sk-proj-|sk-ant-|whsec_" dist
+grep -rlE "sk_live_|rk_live_|sb_secret_|sk-proj-|sk-ant-|whsec_" .next/static`,
+          },
+          { title: "Look at the names of your variables", text: "Anything that starts with VITE_ or NEXT_PUBLIC_ can be copied into the browser code. A name like VITE_OPENAI_API_KEY is a leak, even if the key was never written in a file." },
+          {
+            title: "Search the Git history",
+            text: "A key you deleted is still in the older commits. The first command shows whether a .env file was ever committed, and the second finds commits that added or removed a key.",
+            code: `git log --all --oneline -- .env .env.local
+git log --all --oneline -S "sk_live_"`,
+          },
+        ],
+      },
+      {
+        heading: "Fix a leaked key, in this order",
+        steps: [
+          { title: "Replace the key at the provider", text: "Create a new key, put it on your server, and revoke the old one. Providers such as Stripe and OpenAI tell you to do this promptly even if you aren't sure anyone saw it. If the key was public, don't leave the old one working for days." },
+          { title: "Check for use that isn't yours", text: "Look at the usage, logs or recent activity at that provider, and set a spending limit where there is one." },
+          {
+            title: "Move the call to your server",
+            text: "The page asks your server, and your server uses the key. Rename the variable so it has no public prefix. Check who is calling as well: an open route lets strangers spend your credits without ever seeing the key.",
+            code: `// app/api/summary/route.ts (runs on the server)
+export async function POST(request: Request) {
+  // 1. check that the user is signed in
+  // 2. limit how many requests each user can make
+  const key = process.env.OPENAI_API_KEY; // no NEXT_PUBLIC_
+  // 3. call the provider here and return only the result
+}`,
+          },
+          { title: "Redeploy and search again", text: "The old build still has the old key inside. Deploy, then repeat the search on the live site." },
+          { title: "Then deal with Git", text: "Add .env files to .gitignore. GitHub's own guidance is to revoke the key first, and once it no longer works, you usually don't need to rewrite the history." },
+        ],
+      },
+      {
+        heading: "Keep it from happening again",
+        paragraphs: [
+          "Tell your coding agent the rule in its instructions file: secret keys are only read on the server and never in a variable with a public prefix. Then check anyway, because an agent fixing an \"undefined\" key may simply add the prefix to make the error go away.",
+          "The free Pearcrow Check looks for known kinds of secret keys in the JavaScript that your own site sends on its public pages, and tells you the type and the file. It doesn't read your repository or the screens behind a login, so do the Git search yourself.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Is it bad that people can see my Supabase anon or publishable key?",
+        a: "No, it's designed to be public. What protects your data is Row Level Security on each table. If it's off, anyone with that key can reach the table, so check your policies.",
+      },
+      {
+        q: "I put the key in a .env file. Isn't that safe?",
+        a: "Only if the code that reads it runs on the server. If browser code reads it, the build copies the value into the JavaScript that every visitor downloads.",
+      },
+      {
+        q: "Can I hide the key by encoding or splitting it?",
+        a: "No. The browser needs the real key to make the call, so it shows up in the Network tab. The only fix is making the call from your server.",
+      },
+    ],
+    source: "guide_exposed_keys",
+    updated: "2026-12-23",
+  },
+  {
+    slug: "cursor-broke-my-app-how-to-roll-back",
+    title: "Cursor broke my app: how to find what changed and roll back",
+    description:
+      "Your app worked before the last prompt. How to undo it safely with Cursor checkpoints or Git, find the exact change that broke it, and what to do if you never committed.",
+    answer:
+      "Stop prompting and save a copy of the current state first. If the break came from the last message, use Restore Checkpoint in the Cursor chat. If you use Git, run git status and git diff to see what changed, then go back to the last commit that worked. Before you undo anything, commit or stash your current files, because a restore can also take away edits you want to keep.",
+    sections: [
+      {
+        heading: "First: don't make it worse",
+        steps: [
+          { title: "Stop asking for fixes", text: "Each new attempt adds changes on top of the broken ones, and the original cause gets harder to find." },
+          {
+            title: "Save what you have now",
+            text: "Even broken code is worth keeping for an hour. This puts it on its own branch. Check that your .env files are in .gitignore first, so no key goes into the commit.",
+            code: `git switch -c broken-state
+git add -A
+git commit -m "broken state, before rolling back"`,
+          },
+          { title: "Check whether the live site is broken too", text: "If users are affected, put the last good version back first and look for the cause later. On Vercel you can roll production back to an earlier deployment. A rollback doesn't undo database changes, and the old version keeps the environment variables it was built with." },
+        ],
+      },
+      {
+        heading: "Roll back",
+        steps: [
+          { title: "The last prompt broke it: use a checkpoint", text: "In the Cursor chat, find the message before the change and choose Restore Checkpoint. Checkpoints are kept on your computer and are meant for undoing the agent's changes. They don't replace Git, so save your own edits before restoring." },
+          {
+            title: "You committed before the change: go back to that commit",
+            text: "Find the last commit that worked and open it on a new branch. Nothing is deleted.",
+            code: `git log --oneline
+git switch -c back-to-working abc1234`,
+          },
+          {
+            title: "Only one file is the problem",
+            text: "Bring back that file from the good commit and keep the rest of the work.",
+            code: `git restore --source=abc1234 src/components/Checkout.tsx`,
+          },
+          {
+            title: "You already pushed the bad commit",
+            text: "Undo it with a new commit. The history stays intact, which matters if someone else uses the repository.",
+            code: `git revert abc1234`,
+          },
+          { title: "You never used Git", text: "Right-click the file in Cursor and choose Open Timeline to see its earlier versions on your computer. Your last deployment can also show you a version that worked. Then create a repository today, before the next prompt." },
+        ],
+      },
+      {
+        heading: "Find what broke it",
+        steps: [
+          {
+            title: "Read the list of files first",
+            text: "Compare the good commit with the broken one. Files you never asked about are the first suspects.",
+            code: `git diff --stat abc1234 broken-state
+git diff abc1234 broken-state -- src/lib`,
+          },
+          { title: "Look for the usual suspects", text: "A renamed field or route, a package that was added or updated, a changed environment variable name, a deleted \"unused\" file, or edited login and database rules." },
+          {
+            title: "Many commits and no idea which one: git bisect",
+            text: "Git picks a commit in the middle, you test it and answer good or bad, and it narrows down to the first bad one. Commit or stash your work before starting.",
+            code: `git bisect start
+git bisect bad              # the current version is broken
+git bisect good abc1234     # this one worked
+# test the app, then answer: git bisect good  or  git bisect bad
+git bisect reset            # when you're done`,
+          },
+          { title: "If the code is the same and it's still broken", text: "The change may be outside the code: a database migration, an environment variable, installed packages or an outside service. Rolling back files doesn't undo those. Reinstall the packages, then check each of the others." },
+        ],
+      },
+      {
+        heading: "Ask again, with a smaller request",
+        paragraphs: [
+          "From the working version, ask for one thing at a time. Say what must not change, name the files it can touch, and paste the exact error instead of describing it. Commit as soon as it works.",
+          "Then check the pages you didn't ask about. The free Pearcrow Check opens the public pages of your live app in a real browser and lists what is failing, and running it before and after a change shows you what is new.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Will Restore Checkpoint delete my own edits?",
+        a: "It can: people have reported losing manual edits after restoring. Checkpoints are meant for the agent's changes, so commit or stash your work before you use one.",
+      },
+      {
+        q: "Does this work for Claude Code, Codex or Windsurf?",
+        a: "The Git steps work with any tool, because they only depend on your repository. The checkpoint button is Cursor's; other tools have their own way to undo.",
+      },
+      {
+        q: "How often should I commit?",
+        a: "Before every prompt that changes more than one file, and again when the result works. A commit takes a few seconds, and it gives you a version to go back to.",
+      },
+    ],
+    source: "guide_cursor_rollback",
+    updated: "2026-12-23",
+  },
 ];
 
 export function guideBySlug(slug: string): Guide | undefined {
