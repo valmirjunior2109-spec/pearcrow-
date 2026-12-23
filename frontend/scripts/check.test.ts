@@ -220,3 +220,19 @@ test("reteste: um 404 que agora respondeu 429 não conta como corrigido", () => 
   const now = built([visit("/", "start", 200)], [["/a", 429], ["/b", 200]]);
   assert.deepEqual(retested(buildIssues(before, "en"), before, now).map((i) => i.route), ["/b"]);
 });
+
+const failedRequests = (...items: string[]): CheckResult => ({ ...result, checks: [{ id: "network", label: "", verdict: "warn", detail: "", items }] });
+
+test("serviço externo que falha é aviso: não conta como problema nem tranca o relatório", () => {
+  const external = failedRequests("net::ERR_CONNECTION_CLOSED · cdn.example.net/a.png", "HTTP 404 · widget.example.org/w.js", "HTTP 400 · notsupabase.co/x");
+  const issues = buildIssues(external, "en");
+  assert.deepEqual(issues.map((i) => [i.kind, i.severity]), [["other", "warn"], ["other", "warn"], ["other", "warn"]]);
+  assert.equal(problemCount(countIssues(issues)), 0);
+  assert.equal(lockReport(report(external), "en").locked, undefined);
+});
+
+test("backend do app em outro domínio continua contando como problema", () => {
+  const backend = failedRequests("HTTP 400 · abc.supabase.co/rest/v1/notes?select=x", "HTTP 404 · api.example.com/v1", "net::ERR_FAILED · firestore.googleapis.com/x", "HTTP 503 · other.example.net/api");
+  assert.equal(problemCount(countIssues(buildIssues(backend, "en"))), 4);
+  assert.equal(lockReport(report(backend), "en").locked, true);
+});
