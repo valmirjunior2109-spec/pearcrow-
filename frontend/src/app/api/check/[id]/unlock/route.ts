@@ -7,7 +7,7 @@ import { cleanUtm, crossSite, readJson } from "@/lib/server/waitlist";
 export const runtime = "nodejs";
 
 /**
- * POST { locale?, utm? } → { url } (o Stripe Checkout do relatório completo, US$ 29, pagamento único)
+ * POST { locale?, utm? } → { url } (o Stripe Checkout do relatório completo, pagamento único)
  *   → { status: "unlocked" } quando o relatório já está liberado.
  * Qualquer pessoa com o link pode pagar (o link do relatório já é o que dá acesso a ele).
  */

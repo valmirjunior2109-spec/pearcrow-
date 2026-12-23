@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 /**
  * GET ?days=30 → o funil da validação por canal: visitantes → testes → relatórios com problema → viram a oferta
- * de US$ 29 → pagaram. O canal é "utm_source / utm_campaign" (ou o domínio de origem, ou "direct").
+ * → pagaram. O canal é "utm_source / utm_campaign" (ou o domínio de origem, ou "direct").
  * Os testes do Monitor e os retestes de relatório pago ficam de fora: não são aquisição.
  * Visitantes: IPs (em hash) distintos com page_view; o canal de um evento é o da visita em que ele aconteceu.
  * Também: quem abriu o checkout do relatório (cta_click "check_unlock_checkout") e não pagou, os motivos de um teste

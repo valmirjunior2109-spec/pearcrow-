@@ -92,7 +92,7 @@ export const FOUNDING_PRICE_WHY = [
   "Under US$ 6.50 per app: one subscription covers up to 3 apps.",
   "It replaces opening every page on desktop and phone after each deploy, every day, and comparing with yesterday.",
   `Founding price: on ${FOUNDING_PRICE_ENDS.en} it goes up to ${FOUNDING_NEXT_PRICE}/month for new subscribers. Yours stays US$ 19 while you stay subscribed, including login flows and more frequent checks when they launch.`,
-  "Bought the US$ 29 report? Subscribe within 14 days and it counts as credit: your first month is free.",
+  "Bought the full report? Subscribe within 14 days and it counts as credit: your first month is free.",
   `Low risk: your first payment is refundable on request within ${FOUNDING_TERMS.refundDays} days, and you cancel yourself anytime.`,
 ] as const;
 
@@ -129,8 +129,10 @@ export const MONITOR_ON_SALE = false;
  * O Plano Fundador (o mesmo preço de US$ 19/mês do Monitor), à venda para quem quer pagar antes de testar: hoje dá o
  * Monitor diário; os itens do roadmap em desenvolvimento entram no mesmo preço. Aparece no card de preços, no roadmap
  * e no convite final da home, e a oferta do Monitor volta ao relatório (é por ela que o assinante liga o monitor).
+ * Fora de venda desde 2026-12-23: uma oferta só, o relatório completo em pagamento único, até a ideia validar. Com false,
+ * /founding e /founding/checkout levam para os preços da home; /billing, /monitor e o webhook seguem funcionando.
  */
-export const FOUNDING_PLAN_ON_SALE = true;
+export const FOUNDING_PLAN_ON_SALE = false;
 
 export const PAYMENT_SUCCESS_PATH = "/payment/success";
 export const PRICING_ANCHOR = "pricing";

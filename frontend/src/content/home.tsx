@@ -1,3 +1,4 @@
+import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import Link from "next/link";
 import type { FaqItem } from "@/components/FaqList";
 import { CHECK_LIMIT_PER_HOUR } from "@/lib/check/types";
@@ -23,7 +24,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
  * aqui só o que se lê.
  *
  * Posicionamento (2026-12-17, docs/marca/posicionamento.md): o stillworks vem na frente, como o loop de verificação open
- * source para agentes de IA (Node.js/TypeScript). O Pearcrow Cloud (teste grátis, relatório de US$ 29 e Monitor de
+ * source para agentes de IA (Node.js/TypeScript). O Pearcrow Cloud (teste grátis, relatório pago e Monitor de
  * US$ 19/mês, automáticos) é a versão sem terminal para o app publicado; o Pearcrow Agent é planejado.
  *
  * Regra de honestidade: "disponível" só o que roda hoje neste repositório:
@@ -230,7 +231,7 @@ const en = {
       {
         name: "Pearcrow Cloud",
         status: "Available for public pages",
-        text: "The same engine on your deployed app, with no terminal: a free summary in two minutes, the full report for US$ 29, and the Monitor, which checks every day and emails you when something new breaks (US$ 19/month).",
+        text: "The same engine on your deployed app, with no terminal: a free summary in two minutes, the full report as a one-time purchase, and the Monitor, which checks every day and emails you when something new breaks (US$ 19/month).",
         cta: "Check my app free",
       },
     ],
@@ -250,11 +251,11 @@ const en = {
       },
       {
         title: "You see the result right away",
-        text: "Free: how many problems, what kind, and the most serious one in full. For US$ 29, the full report: every problem with the failing request, the error and steps to reproduce, ready to paste into Claude Code or Cursor, plus re-checks.",
+        text: `Free: how many problems, what kind, and the most serious one in full. For ${REPORT_UNLOCK_PRICES.en.label}, once, the full report: every problem with the failing request, the error and steps to reproduce, ready to paste into Claude Code or Cursor, plus re-checks.`,
       },
       {
         title: "Fix it, then check again",
-        text: "Paste the prompt from the report into Claude Code, Cursor or Lovable, then run the check again to confirm. On the US$ 19/month plan, Pearcrow repeats the check every day and, after your first 30 days, can fix the code on GitHub for you.",
+        text: "Paste the prompt from the report into Claude Code, Cursor or Lovable, then run the check again to confirm.",
       },
     ],
     today: "Covers the public part of your app and, with a test account, the area behind the login. It never sends or changes data, so it stops before finishing a purchase.",
@@ -301,8 +302,8 @@ const en = {
       },
       {
         name: "Pearcrow Monitor",
-        status: "In the founding plan",
-        text: "The same check every day on your live app, with an email only when something new breaks. Available today for founding plan subscribers.",
+        status: "Next",
+        text: "The same check every day on your live app, with an email only when something new breaks. Not on sale yet.",
       },
       {
         name: "Pearcrow Cloud",
@@ -329,10 +330,10 @@ const en = {
   plans: {
     eyebrow: "Pricing",
     title: "See what's broken for free. Pay only if you want the rest.",
-    sub: "Fully automatic, paid through Stripe. The free check shows what's wrong; the full report shows how to fix it; the founding plan watches your app every day and locks your price for what's next.",
+    sub: "The free check tells you how many problems there are and shows one of them in full. The full report shows all of them, with what your coding agent needs to fix each one. You pay once, for that report.",
     free: {
       name: "Free",
-      price: "$0",
+      price: "US$ 0",
       tagline: "A check of your public pages, when you ask",
       items: [
         "Real-browser check of your public pages, on desktop and phone",
@@ -343,8 +344,21 @@ const en = {
       ],
       note: "No sign-up needed to run a check.",
       cta: "Run a free check",
-      paidTitle: "Full report · US$ 29, one-time",
-      paidText: "Every problem with evidence and steps to reproduce, the prompt for your coding agent, every page we opened, and re-checks to confirm your fixes. Unlocked right on the report, refundable on request within 14 days.",
+    },
+    report: {
+      name: "Full report",
+      price: REPORT_UNLOCK_PRICES.en.label as string,
+      cadence: "once, per report",
+      tagline: "One payment for one app. No subscription, nothing renews",
+      items: [
+        "Every problem, with the evidence and the steps to reproduce it",
+        "The prompt for Claude Code, Cursor or Lovable, with all of them",
+        "Every page we opened, with its status and errors",
+        "A GIF replay of the visit, showing where it broke",
+        "Re-checks after your fixes, to confirm them",
+      ],
+      cta: "See an example report",
+      note: `You run the free check first and unlock the report on the result page, only if you want it. If the check finds one problem or none, the whole report is free. Paid through Stripe, refundable on request within ${R} days.`,
     },
     founding: {
       name: "Founding plan",
@@ -373,7 +387,7 @@ const en = {
     },
     {
       q: "Does Pearcrow need access to my code or repository?",
-      a: "Not for the check. Pearcrow tests the deployed app through its URL, the way a visitor would, and never reads your source code for that. Only if you subscribe to the US$ 19/month plan and ask for a fix, you install the Pearcrow GitHub App on the repositories you choose. Nothing in your code changes before you pay, every change arrives as a pull request, and it's merged only when your repository's checks pass (security fixes always wait for you to merge). You can remove the app from GitHub anytime.",
+      a: "No. Pearcrow tests the deployed app through its URL, the way a visitor would. It never asks for your repository, your source code or your keys, and nothing in your code changes.",
     },
     {
       q: "What happens to my data?",
@@ -394,11 +408,11 @@ const en = {
     },
     {
       q: "Does Pearcrow fix bugs for me?",
-      a: "Yes, on the US$ 19/month plan, after your first 30 days: connect GitHub and Pearcrow fixes the code and opens a pull request. It merges when your checks pass, except security fixes, which wait for you. Without the plan, the full report is written so your own coding agent can fix it.",
+      a: "Not directly. The full report is written so your own coding agent can fix them: each problem comes with the evidence, the steps to reproduce and a prompt you paste into Claude Code, Cursor or Lovable. Then you run the check again from the report to confirm. Having Pearcrow open the pull request is on the roadmap.",
     },
     {
       q: "Does Pearcrow check security?",
-      a: "It looks for common mistakes in AI-built apps: secret keys exposed in the browser, .env and .git left public, an API that trusts any website, session cookies without protection, missing security headers and published source code. The free check points them out; on the plan, Pearcrow can fix them after your first 30 days. It doesn't test whether one user can open another's data yet, and it isn't a full security audit.",
+      a: "It looks for common mistakes in AI-built apps: secret keys exposed in the browser, .env and .git left public, an API that trusts any website, session cookies without protection, missing security headers and published source code. The free check points them out. It doesn't test whether one user can open another's data yet, and it isn't a full security audit.",
     },
     {
       q: "I build apps for clients. Does Pearcrow work for agencies and freelancers?",
@@ -406,7 +420,7 @@ const en = {
     },
     {
       q: "What does it cost?",
-      a: `The agent is free. If it finds one problem, the report is free in full. If it finds two or more, you see how many, what kind, and the most serious one in full. The full report, with every problem, the evidence, the agent prompt and re-checks, is US$ 29, one-time. The founding plan is US$ 19/month: daily monitoring of your public pages today, and Cloud journeys at the same price when they launch; you can subscribe without testing first and cancel yourself anytime at /billing. Payments are refundable on request within ${R} days.`,
+      a: `The agent is free. If it finds one problem, the report is free in full. If it finds two or more, you see how many, what kind, and the most serious one in full. The full report, with every problem, the evidence, the agent prompt and re-checks, is ${REPORT_UNLOCK_PRICES.en.label}, one-time, for that report. There's no subscription and nothing renews. You pay through Stripe, and it's refundable on request within ${R} days.`,
     },
   ] as FaqItem[],
   final: {
@@ -610,7 +624,7 @@ const pt: HomeCopy = {
       {
         name: "Pearcrow Cloud",
         status: "Disponível para páginas públicas",
-        text: "O mesmo motor no seu app publicado, sem terminal: resumo grátis em dois minutos, relatório completo por R$ 149 e o Monitor, que verifica todo dia e te avisa por e-mail quando algo novo quebra (US$ 19/mês).",
+        text: "O mesmo motor no seu app publicado, sem terminal: resumo grátis em dois minutos, relatório completo em pagamento único e o Monitor, que verifica todo dia e te avisa por e-mail quando algo novo quebra (US$ 19/mês).",
         cta: "Testar meu app grátis",
       },
     ],
@@ -630,11 +644,11 @@ const pt: HomeCopy = {
       },
       {
         title: "Você vê o resultado na hora",
-        text: "Grátis: quantos problemas, de que tipo e o mais grave inteiro. Por R$ 149, o relatório completo: todos os problemas com a requisição que falhou, o erro e os passos para reproduzir, prontos para colar no Claude Code ou no Cursor, e o reteste.",
+        text: `Grátis: quantos problemas, de que tipo e o mais grave inteiro. Por ${REPORT_UNLOCK_PRICES.pt.label}, uma vez só, o relatório completo: todos os problemas com a requisição que falhou, o erro e os passos para reproduzir, prontos para colar no Claude Code ou no Cursor, e o reteste.`,
       },
       {
         title: "Corrija e teste de novo",
-        text: "Cole o prompt do relatório no Claude Code, no Cursor ou no Lovable e rode o teste de novo para confirmar. No plano de US$ 19/mês, a Pearcrow repete o teste todo dia e, depois dos primeiros 30 dias, pode corrigir o código no GitHub por você.",
+        text: "Cole o prompt do relatório no Claude Code, no Cursor ou no Lovable e rode o teste de novo para confirmar.",
       },
     ],
     today: "Cobre a parte pública do seu app e, com uma conta de teste, a área com login. Nunca envia nem muda dados, então para antes de concluir uma compra.",
@@ -681,8 +695,8 @@ const pt: HomeCopy = {
       },
       {
         name: "Pearcrow Monitor",
-        status: "No Plano Fundador",
-        text: "O mesmo teste todo dia no seu app no ar, com e-mail só quando algo novo quebra. Disponível hoje para quem assina o Plano Fundador.",
+        status: "Próximo",
+        text: "O mesmo teste todo dia no seu app no ar, com e-mail só quando algo novo quebra. Ainda não está à venda.",
       },
       {
         name: "Pearcrow Cloud",
@@ -709,7 +723,7 @@ const pt: HomeCopy = {
   plans: {
     eyebrow: "Preços",
     title: "Veja o que quebrou de graça. Pague só se quiser o resto.",
-    sub: "Tudo automático, pago pelo Stripe. O teste grátis mostra o que está errado; o relatório completo mostra como corrigir; o Plano Fundador vigia seu app todo dia e trava seu preço para o que vem.",
+    sub: "O teste grátis diz quantos problemas existem e mostra um deles inteiro. O relatório completo mostra todos, com o que o seu agente de IA precisa para corrigir cada um. Você paga uma vez, por aquele relatório.",
     free: {
       name: "Grátis",
       price: "US$ 0",
@@ -723,8 +737,21 @@ const pt: HomeCopy = {
       ],
       note: "Não precisa de cadastro para testar.",
       cta: "Fazer um teste grátis",
-      paidTitle: "Relatório completo · R$ 149, pagamento único",
-      paidText: "Todos os problemas com evidência e passos para reproduzir, o prompt para o seu agente de IA, todas as páginas que abrimos e o reteste para confirmar as correções. Desbloqueia no próprio relatório, reembolsável a pedido em até 14 dias.",
+    },
+    report: {
+      name: "Relatório completo",
+      price: REPORT_UNLOCK_PRICES.pt.label,
+      cadence: "uma vez, por relatório",
+      tagline: "Um pagamento por um app. Sem assinatura, nada renova",
+      items: [
+        "Todos os problemas, com a evidência e os passos para reproduzir",
+        "O prompt para o Claude Code, o Cursor ou o Lovable, com todos eles",
+        "Todas as páginas que abrimos, com status e erros",
+        "Um replay em GIF da visita, mostrando onde quebrou",
+        "Reteste depois das correções, para confirmar",
+      ],
+      cta: "Ver um relatório de exemplo",
+      note: `Você faz o teste grátis primeiro e desbloqueia o relatório na página do resultado, só se quiser. Se o teste achar um problema ou nenhum, o relatório inteiro é grátis. Pagamento pelo Stripe, reembolsável a pedido em até ${R} dias.`,
     },
     founding: {
       name: "Plano Fundador",
@@ -753,7 +780,7 @@ const pt: HomeCopy = {
     },
     {
       q: "A Pearcrow precisa de acesso ao meu código ou repositório?",
-      a: "Não para o teste. A Pearcrow testa o app publicado pela URL, como um visitante faria, e não lê seu código-fonte para isso. Só se você assinar o plano de US$ 19/mês e pedir uma correção, você instala o GitHub App da Pearcrow nos repositórios que escolher. Nada muda no seu código antes do pagamento, toda mudança chega como pull request, e o merge só acontece quando os checks do repositório passam (nas correções de segurança, o merge é sempre seu). Dá para remover o app do GitHub quando quiser.",
+      a: "Não. A Pearcrow testa o app publicado pela URL, como um visitante faria. Ela nunca pede seu repositório, seu código-fonte nem suas chaves, e nada muda no seu código.",
     },
     {
       q: "O que acontece com os meus dados?",
@@ -774,11 +801,11 @@ const pt: HomeCopy = {
     },
     {
       q: "A Pearcrow corrige os bugs para mim?",
-      a: "Sim, no plano de US$ 19/mês, depois dos primeiros 30 dias: conecte o GitHub e a Pearcrow corrige o código e abre um pull request. O merge acontece quando os seus checks passam, menos nas correções de segurança, que esperam você. Sem o plano, o relatório completo é escrito para o seu próprio agente corrigir.",
+      a: "Não diretamente. O relatório completo é escrito para o seu próprio agente corrigir: cada problema vem com a evidência, os passos para reproduzir e um prompt para colar no Claude Code, no Cursor ou no Lovable. Depois você roda o teste de novo pelo relatório para confirmar. A Pearcrow abrir o pull request sozinha está no roadmap.",
     },
     {
       q: "A Pearcrow verifica segurança?",
-      a: "Ela procura erros comuns em apps feitos com IA: chaves secretas expostas no navegador, .env e .git públicos, API que confia em qualquer site, cookies de sessão sem proteção, headers de segurança ausentes e código-fonte publicado. O teste grátis aponta; no plano, a Pearcrow pode corrigir depois dos primeiros 30 dias. Ela ainda não testa se um usuário abre os dados de outro, e não é uma auditoria completa de segurança.",
+      a: "Ela procura erros comuns em apps feitos com IA: chaves secretas expostas no navegador, .env e .git públicos, API que confia em qualquer site, cookies de sessão sem proteção, headers de segurança ausentes e código-fonte publicado. O teste grátis aponta. Ela ainda não testa se um usuário abre os dados de outro, e não é uma auditoria completa de segurança.",
     },
     {
       q: "Eu faço apps para clientes. A Pearcrow serve para agências e freelancers?",
@@ -786,7 +813,7 @@ const pt: HomeCopy = {
     },
     {
       q: "Quanto custa?",
-      a: `O agente é grátis. Se ele achar um problema só, o relatório sai inteiro de graça. Se achar dois ou mais, você vê quantos são, de que tipo e o mais grave inteiro. O relatório completo, com todos os problemas, a evidência, o prompt para o agente e o reteste, custa R$ 149, pagamento único. O Plano Fundador custa US$ 19/mês: monitoramento diário das páginas públicas hoje, e as jornadas do Cloud no mesmo preço quando lançarem; dá para assinar sem testar antes e cancelar sozinho quando quiser em /pt/billing. Os pagamentos são reembolsáveis a pedido em até ${R} dias.`,
+      a: `O agente é grátis. Se ele achar um problema só, o relatório sai inteiro de graça. Se achar dois ou mais, você vê quantos são, de que tipo e o mais grave inteiro. O relatório completo, com todos os problemas, a evidência, o prompt para o agente e o reteste, custa ${REPORT_UNLOCK_PRICES.pt.label}, pagamento único, por aquele relatório. Não tem assinatura e nada renova. O pagamento é pelo Stripe e é reembolsável a pedido em até ${R} dias.`,
     },
   ] as FaqItem[],
   final: {

@@ -1,4 +1,4 @@
-import { FOUNDING_PATH } from "@/lib/founding";
+import { FOUNDING_PATH, FOUNDING_PLAN_ON_SALE, PRICING_ANCHOR } from "@/lib/founding";
 import { ConfigError } from "@/lib/server/db";
 import { createSubscriptionCheckout } from "@/lib/server/subscription";
 import { cleanUtm } from "@/lib/server/waitlist";
@@ -16,6 +16,9 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const locale = params.get("l") === "pt" ? "pt" : "en";
   const foundingUrl = `${SITE_URL}${locale === "pt" ? "/pt" : ""}${FOUNDING_PATH}`;
+
+  // fora de venda: um link antigo não pode abrir uma cobrança mensal
+  if (!FOUNDING_PLAN_ON_SALE) return Response.redirect(`${SITE_URL}${locale === "pt" ? "/pt" : ""}/#${PRICING_ANCHOR}`, 303);
 
   try {
     const url = await createSubscriptionCheckout({ locale, utm: cleanUtm(Object.fromEntries(params)), cancelUrl: foundingUrl });

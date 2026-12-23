@@ -15,7 +15,7 @@ const COPY = {
     badge: "Pearcrow Pro · US$ 19/month",
     title: (n: number) => `Let Pearcrow fix ${n === 1 ? "it" : `these ${n} items`} on GitHub`,
     lead: "Connect GitHub and pick the repository. An AI engineer fixes the code, runs your build and opens a pull request. Pearcrow merges it when your checks pass, except security fixes, which wait for you. Fixes unlock after your first 30 days and second payment; to fix it today, use the prompt in the report.",
-    points: ["Nothing changes in your code before you pay", "You choose which repositories Pearcrow can access", "Merged only when your repository's checks pass; security fixes always wait for you", "Daily monitoring starts right away", "Bought the US$ 29 report? Subscribe within 14 days and it counts as credit"],
+    points: ["Nothing changes in your code before you pay", "You choose which repositories Pearcrow can access", "Merged only when your repository's checks pass; security fixes always wait for you", "Daily monitoring starts right away", "Bought the full report? Subscribe within 14 days and it counts as credit"],
     cta: "Subscribe · US$ 19/mo",
     sending: "Opening checkout…",
     subscribed: "Already subscribed?",
