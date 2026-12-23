@@ -237,6 +237,17 @@ function sameHost(target: string | null, appHost: string | null): boolean {
   return host === appHost.toLowerCase();
 }
 
+/** Serviços que costumam ser o backend do app, mesmo em outro domínio: sem eles, o app não tem dados nem login. */
+const BACKEND_HOST = /(?:^|\.)(?:supabase\.(?:co|in)|firebaseio\.com|firebasedatabase\.app|cloudfunctions\.net|run\.app|convex\.(?:cloud|site)|appwrite\.io|nhost\.run|hasura\.app|workers\.dev|railway\.app|onrender\.com|fly\.dev|herokuapp\.com|execute-api\.[a-z0-9-]+\.amazonaws\.com|lambda-url\.[a-z0-9-]+\.on\.aws)$|^(?:firestore|identitytoolkit|securetoken|firebasestorage)\.googleapis\.com$/;
+
+/** O pedido é para o backend do app em outro endereço: um serviço conhecido ou um subdomínio do próprio app (api.meuapp.com). */
+function isBackend(target: string | null, appHost: string | null): boolean {
+  const host = target?.split(/[/:?]/)[0]?.toLowerCase();
+  if (!host) return false;
+  const root = appHost?.toLowerCase().replace(/:\d+$/, "").replace(/^(?:www|app)\./, "");
+  return BACKEND_HOST.test(host) || Boolean(root && (host === root || host.endsWith(`.${root}`)));
+}
+
 /** Lista os problemas do relatório, os graves primeiro e na ordem: crashes, requisições, páginas, outros. */
 export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
   const T = ISSUE_TEXT[locale];
@@ -334,7 +345,8 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
       const severity: IssueSeverity = network.verdict === "fail" && own ? "fail" : "warn";
       issues.push({
         key: `net-${i}`,
-        kind: "request",
+        // um serviço externo (analytics, imagem, widget) que falhou é só um aviso: não conta como problema nem tranca o relatório
+        kind: own || isBackend(target, appHost) ? "request" : "other",
         severity,
         source: "network",
         title: own ? T.request(redact(reason)) : T.thirdParty(redact(reason)),
