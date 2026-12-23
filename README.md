@@ -146,7 +146,7 @@ All variables are documented in [`frontend/.env.example`](frontend/.env.example)
 | `SCAN_HASH_SECRET` | no | Salt for the IP hash used by the waitlist rate limit (defaults to the service role key). The name is historical; keep the production value |
 | `ADMIN_EMAIL` | yes | Email (or comma-separated emails) allowed into `/admin` |
 | `STRIPE_SECRET_KEY` | yes | Stripe server key (Checkout Sessions write, Prices read) |
-| `STRIPE_FOUNDING_WEBHOOK_SECRET` | yes | Signing secret of `https://getpublishub.com/api/stripe/webhook` |
+| `STRIPE_FOUNDING_WEBHOOK_SECRET` | yes | Signing secret of `https://pearcrow.com/api/stripe/webhook` |
 | `STRIPE_FOUNDING_CUSTOMERS_PRICE_ID` | no | Overrides the production recurring price (e.g. a test-mode price) |
 | `STRIPE_API_BASE` | no | Local tests with `stripe-mock` only. Never set in production |
 | `CHECK_DEADLINE_MS` | no | Free check time budget (default 45000; the Vercel function allows 60 s) |
@@ -179,7 +179,7 @@ The legacy Python backend has its own suite (`cd backend && pip install -r requi
 1. **Database first.** Apply new migrations in `supabase/migrations/` (Supabase SQL Editor or `supabase db push`) **before** deploying code that depends on them. Never edit a migration that has already been applied; add a new one.
 2. **Vercel.** The project's root directory is `frontend/`. Set the environment variables above for Production (and Preview, with test-mode Stripe keys).
 3. **Supabase Auth.** Add `https://getpublishub.com/admin` to Authentication → URL Configuration → Redirect URLs (for the admin sign-in link). The admin account must already exist.
-4. **Stripe webhook.** Endpoint `https://getpublishub.com/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Keep `checkout.session.expired` and `charge.refunded` while legacy $49 reservations are still being refunded.
+4. **Stripe webhook.** Endpoint `https://pearcrow.com/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Keep `checkout.session.expired` and `charge.refunded` while legacy $49 reservations are still being refunded.
 5. **Cron.** `vercel.json` schedules `/api/cron/monitors` daily at 10:23 UTC (Hobby plans allow one run a day). Set `CRON_SECRET` in Vercel, then redeploy.
 6. After deploying, open `/api/health` to confirm every required variable reached the server.
 
