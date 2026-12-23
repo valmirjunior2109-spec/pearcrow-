@@ -15,9 +15,9 @@ problema agora (alta intenção), depois perguntas de comparação de ferramenta
 - [x] My login works locally but not in production (Supabase, Google, GitHub login) (supabase-signup-works-locally-fails-in-production, google-login-redirect-uri-mismatch-supabase)
 - [x] 404 when refreshing a page on Vercel or Netlify (single-page apps) (404-when-refreshing-page-vercel-netlify)
 - [x] How to test a Replit app before sharing it with users (how-to-test-a-replit-app-before-sharing)
-- [ ] How to test a v0 app before launch
-- [ ] CORS error after deploying: what it means and how to fix it
-- [ ] Exposed API keys in a vibe-coded app: how to check and fix
-- [ ] Cursor broke my app: how to find what changed and roll back
+- [x] How to test a v0 app before launch (how-to-test-a-v0-app-before-launch)
+- [x] CORS error after deploying: what it means and how to fix it (cors-error-after-deploying-how-to-fix)
+- [x] Exposed API keys in a vibe-coded app: how to check and fix (exposed-api-keys-vibe-coded-app)
+- [x] Cursor broke my app: how to find what changed and roll back (cursor-broke-my-app-how-to-roll-back)
 - [ ] Is my app ready to launch? A pre-launch checklist for AI-built apps
 - [ ] Best free tools to monitor a small web app
