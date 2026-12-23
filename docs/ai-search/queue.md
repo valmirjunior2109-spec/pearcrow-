@@ -2,7 +2,9 @@
 
 Uma por semana, de cima para baixo. O agente marca `[x]` com o slug quando escreve. Adicione perguntas novas
 quando o relatório mostrar um assunto que traz visitas. Prioridade: perguntas de quem tem um app no ar e um
-problema agora (alta intenção), depois perguntas de comparação de ferramentas.
+problema agora (alta intenção).
+
+Não entram listas nem guias de ferramentas grátis de terceiros: dividem a atenção de quem poderia usar o Pearcrow.
 
 - [x] My app works on localhost but breaks after deploying to Vercel or Netlify. Why? (works-on-localhost-not-in-production)
 - [x] Blank white screen after deploy: how to fix it (React, Vite, Next.js) (blank-white-screen-after-deploy)
@@ -20,4 +22,3 @@ problema agora (alta intenção), depois perguntas de comparação de ferramenta
 - [x] Exposed API keys in a vibe-coded app: how to check and fix (exposed-api-keys-vibe-coded-app)
 - [x] Cursor broke my app: how to find what changed and roll back (cursor-broke-my-app-how-to-roll-back)
 - [ ] Is my app ready to launch? A pre-launch checklist for AI-built apps
-- [ ] Best free tools to monitor a small web app
