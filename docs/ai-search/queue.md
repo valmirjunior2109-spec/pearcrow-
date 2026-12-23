@@ -21,4 +21,4 @@ Não entram listas nem guias de ferramentas grátis de terceiros: dividem a aten
 - [x] CORS error after deploying: what it means and how to fix it (cors-error-after-deploying-how-to-fix)
 - [x] Exposed API keys in a vibe-coded app: how to check and fix (exposed-api-keys-vibe-coded-app)
 - [x] Cursor broke my app: how to find what changed and roll back (cursor-broke-my-app-how-to-roll-back)
-- [ ] Is my app ready to launch? A pre-launch checklist for AI-built apps
+- [x] Is my app ready to launch? A pre-launch checklist for AI-built apps (is-my-app-ready-to-launch-checklist)

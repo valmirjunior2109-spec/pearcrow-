@@ -1587,6 +1587,81 @@ git bisect reset            # when you're done`,
     source: "guide_cursor_rollback",
     updated: "2026-12-23",
   },
+  {
+    slug: "is-my-app-ready-to-launch-checklist",
+    title: "Is my app ready to launch? A pre-launch checklist for AI-built apps",
+    description:
+      "What has to work before you launch an app built with AI, what can wait, and what to prepare for the first day: sign-up, saved data, privacy, payments, emails, backups and a way to hear about problems.",
+    answer:
+      "Your app is ready when a stranger can sign up on the live address, finish the main task, come back later and find their data there, and nobody else can see it. If you charge, one real payment also has to go through and give access to what was bought. Those are the reasons to delay a launch. A missing feature, a plain design or an unusual browser aren't. Before you announce it, also set up a backup, a contact address and a way to know when something breaks.",
+    sections: [
+      {
+        heading: "Don't launch until these pass",
+        paragraphs: [
+          "Do all of them on the live address, in a private window. Each one is a yes or a no. If the answer is no, fix it first.",
+        ],
+        steps: [
+          { title: "A new person can sign up", text: "Use an email that has never been in your app and isn't on your team. The confirmation email has to arrive, and its link has to open the live site, not localhost." },
+          { title: "The main task works from start to finish", text: "Do the one thing people come for. Reload the page, sign out and sign in again: the result should still be there." },
+          { title: "One user can't see another's data", text: "Create two accounts. Signed in as the second, open the address of a page that belongs to the first. Then open the same address signed out. Both should be refused." },
+          { title: "No secret key reaches the browser", text: "Search the files your live site loads for secret keys. Publishable keys are fine there. Payment secret keys, AI provider keys and database passwords aren't." },
+          { title: "A real payment works, if you charge", text: "Test mode and live mode have separate keys, prices and webhooks. Buy it yourself with a real card, check that access is granted, and then refund it." },
+          { title: "It works on a phone", text: "Do the sign-up and the main task on a real phone, using mobile data." },
+          { title: "The main pages have no errors", text: "Open each one with the browser console open (F12). Red errors and failed requests are worth fixing even if the page looks fine." },
+        ],
+      },
+      {
+        heading: "Set up these before you announce it",
+        steps: [
+          { title: "Emails that reach everyone", text: "If you use Supabase, its built-in email service only delivers to members of your own team and has a very low hourly limit. Connect your own email provider (custom SMTP) before strangers sign up, and check the limit for the number of people you expect." },
+          { title: "A backup you made yourself", text: "Check what your database plan includes. Supabase, for example, doesn't back up Free Plan projects automatically and recommends exporting the data with its command-line tool. Keep the file private, because it has your users' data in it." },
+          { title: "A spending limit", text: "If your app calls a paid API, such as an AI provider, set a limit there and limit how many requests each user can make. A launch, or one abusive visitor, can use it up quickly." },
+          { title: "A version you can go back to", text: "Commit the code that passed this list and note which deployment it is. If a quick fix breaks the app on launch day, you go back instead of guessing." },
+          { title: "A contact address and the legal pages", text: "Put an email people can write to where they can find it. If you collect personal data, you generally need a privacy policy that says what you collect and why. The rules depend on your country and your users, so check the ones that apply to you." },
+          { title: "The link preview", text: "Send the address to yourself in a chat app. The title, description and image are what people see before deciding to click, and many generated apps still carry the default ones." },
+        ],
+      },
+      {
+        heading: "What can wait",
+        paragraphs: [
+          "Extra settings, a dark theme, perfect animations, a second language, an admin panel and features nobody has asked for yet. You can also wait to handle a large number of users: start by showing the app to a few people and watch what they do.",
+          "If you keep adding to the list, use one question: would this stop someone from finishing the main task, lose their data or show it to someone else? If not, launch and do it later.",
+        ],
+      },
+      {
+        heading: "On launch day and after",
+        steps: [
+          { title: "Start with five to ten people", text: "Ask them to do the main task without help. Where they stop is your next fix. Announce it widely after that." },
+          { title: "Freeze big changes", text: "Don't ask the AI to restructure anything on launch day. Make small fixes only, and check the live site after each one." },
+          { title: "Repeat the first list after changes", text: "Run the yes or no list again whenever login, payments or the database change." },
+          { title: "Check it every day", text: "An app can stop working without you touching it, because of an expired key or an outside service. Don't leave it to users to tell you." },
+        ],
+      },
+      {
+        heading: "Check part of this list now",
+        paragraphs: [
+          "The free Pearcrow Check covers the parts a browser can see. Paste the live address and it looks for crashes, failed requests, broken links, phone layout problems, a missing link preview and known kinds of secret keys, in one to two minutes. It never really sends a form or pays for anything, so sign-up, saved data and payments are still yours to test.",
+          "After launch, Pearcrow Monitor (paid) repeats the check on your public pages every day and emails you when something new breaks.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "How long does this checklist take?",
+        a: "It depends on the app, but the first list is short on purpose: seven things you can answer with yes or no. Fixing what fails usually takes longer than checking.",
+      },
+      {
+        q: "Should I launch with known bugs?",
+        a: "Yes, if they're small and don't block the main task, lose data, expose data or charge the wrong amount. Write them down and fix them after you see people use the app.",
+      },
+      {
+        q: "Do I need a professional security review?",
+        a: "For a small app without sensitive data, the two-account test, the key search and your database rules cover the most common mistakes. If you handle health, financial or children's data, or a lot of personal data, have a specialist look at it before launch.",
+      },
+    ],
+    source: "guide_launch_checklist",
+    updated: "2026-12-23",
+  },
 ];
 
 export function guideBySlug(slug: string): Guide | undefined {
