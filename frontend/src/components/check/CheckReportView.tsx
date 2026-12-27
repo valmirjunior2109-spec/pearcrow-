@@ -21,6 +21,7 @@ import { CheckIssues } from "./CheckIssues";
 import { FixOffer } from "./FixOffer";
 import { MonitorOffer } from "./MonitorOffer";
 import { CopyButton } from "./CopyButton";
+import { PaymentNotice } from "./PaymentNotice";
 import { ShareReport } from "./ShareReport";
 import { UnlockOffer } from "./UnlockOffer";
 
@@ -34,6 +35,9 @@ import { UnlockOffer } from "./UnlockOffer";
  */
 
 const POLL_MS = 2500;
+/** Na volta do Checkout: quantas conferências rápidas antes de avisar que está demorando, e o intervalo depois disso. */
+const PAYMENT_FAST_TRIES = 12;
+const PAYMENT_SLOW_MS = 15000;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** O link do stillworks (GitHub) a partir do relatório, com a origem marcada. */
@@ -586,10 +590,12 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
   const [deleted, setDeleted] = useState(false);
   const viewed = useRef(false);
   const unlockTracked = useRef(false);
+  const [slowPayment, setSlowPayment] = useState(false);
 
   useEffect(() => {
     let stop = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let paymentTries = 0;
     async function load() {
       try {
         // ?unlock=: a volta do Stripe Checkout do relatório completo; o servidor confere o pagamento e libera
@@ -613,6 +619,13 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
           window.history.replaceState(null, "", clean);
         }
         if (data.status === "queued" || data.status === "running") timer = setTimeout(load, POLL_MS);
+        else if (data.payment === "checking" || data.payment === "processing") {
+          // o pagamento ainda não foi confirmado: confere de novo até o relatório abrir
+          paymentTries += 1;
+          const slow = paymentTries >= PAYMENT_FAST_TRIES;
+          setSlowPayment(slow);
+          timer = setTimeout(load, slow || data.payment === "processing" ? PAYMENT_SLOW_MS : POLL_MS);
+        }
       } catch (err) {
         if (stop) return;
         setError(err instanceof Error ? err.message : COPY[locale].loadError);
@@ -703,7 +716,9 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
     );
   }
 
-  const { result, screenshots } = report;
+  const { result, screenshots, payment } = report;
+  // quem já pagou não vê o convite para pagar enquanto a confirmação não chega
+  const waiting = payment === "checking" || payment === "processing";
   const counts = preview?.counts ?? countIssues(issues);
   const problems = problemCount(counts);
   const summary = publicSummary(counts);
@@ -715,6 +730,7 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
 
   return (
     <div className="space-y-12">
+      {payment && <PaymentNotice state={payment} slow={slowPayment} locale={locale} />}
       <section aria-labelledby="summary-heading" className="rounded-md border border-line-strong bg-card p-5 shadow-[5px_5px_0_0_var(--line)] sm:p-8">
         <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
           <dt className="text-muted">{t.testedUrl}</dt>
@@ -756,7 +772,7 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
         {result.actions?.login && <p className="mt-4 font-semibold">{t.login[result.actions.login]}</p>}
         <p className="mt-4 text-sm text-muted">{t.scope((result.meta.durationMs / 1000).toFixed(0))}</p>
 
-        {preview ? (
+        {preview && waiting ? null : preview ? (
           <div className="mt-5">
             <a href="#unlock" data-cta="check_unlock_summary" className={buttonClasses("primary", "lg", "w-full !whitespace-normal py-2 text-center sm:w-auto")}>
               <Lock aria-hidden="true" className="h-5 w-5" />
@@ -813,7 +829,7 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
             <span>{t.honest}</span>
           </p>
         )}
-        {preview && (
+        {preview && !waiting && (
           <div id="unlock" className="mt-8 scroll-mt-24">
             <UnlockOffer checkId={report.id} hidden={preview.hidden} locale={locale} />
           </div>

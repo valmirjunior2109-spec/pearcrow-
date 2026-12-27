@@ -101,7 +101,15 @@ export interface CheckReport {
   /** Relatório trancado: o resultado veio sem detalhes e o resumo está em preview (lib/check/unlock.ts). */
   locked?: boolean;
   preview?: LockedPreview;
+  /** Só na volta do Checkout: em que pé está o pagamento. Com "processing" ou "checking", o relatório não pede para pagar de novo. */
+  payment?: PaymentState;
 }
+
+/**
+ * paid: confirmado, o relatório está aberto. processing: a compra foi feita e o dinheiro ainda não caiu (boleto).
+ * checking: não deu para conferir agora (o Stripe ou o banco não respondeu); o navegador tenta de novo.
+ */
+export type PaymentState = "paid" | "processing" | "checking";
 
 export const CHECK_LIMIT_PER_HOUR = 5;
 
