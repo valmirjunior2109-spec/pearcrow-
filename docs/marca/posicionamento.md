@@ -2,7 +2,7 @@
 
 O documento de referência da marca: o que a Publishub é, para quem, como os nomes se organizam e como ela fala. Vale para o site, o produto, os e-mails, o README do stillworks e as redes.
 
-*Atualizado em 2026-12-23 (noite): **uma oferta só até a ideia validar.** O teste é grátis e o relatório completo custa US$ 19 (R$ 99 no site em português), em pagamento único. O plano mensal saiu de venda (`FOUNDING_PLAN_ON_SALE = false` em `frontend/src/lib/founding.ts`); os preços ficam em `frontend/src/lib/check/price.ts`. Isto substitui os preços e o monitor citados abaixo.*
+*Atualizado em 2026-12-23 (noite): **uma oferta só até a ideia validar.** O teste é grátis e o relatório completo custa US$ 10 (R$ 50 no site; até 2026-12-27, US$ 19 e R$ 99 em português), em pagamento único. O plano mensal saiu de venda (`FOUNDING_PLAN_ON_SALE = false` em `frontend/src/lib/founding.ts`); os preços ficam em `frontend/src/lib/check/price.ts`. Isto substitui os preços e o monitor citados abaixo.*
 
 *Atualizado em 2026-12-23 (a marca já é **Pearcrow**; os nomes "Publishub" abaixo são históricos): a promessa da home é **"A IA fez o seu app. Veja o que ela quebrou."** (em inglês: *"Your AI built the app. See what it broke."*). O topo tem uma ação só, o teste grátis, e um link para o relatório de exemplo (`/check/example`), que mostra pelo que se paga. No relatório trancado, a decisão é desbloquear ou ligar o monitor; a correção no GitHub aparece só com o relatório aberto e sempre com a regra de liberação (30 dias e segunda mensalidade) no texto principal. Preços: relatório completo US$ 29 (R$ 149), Plano Fundador US$ 19/mês.*
 
