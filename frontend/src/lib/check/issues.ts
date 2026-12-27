@@ -65,6 +65,7 @@ const TEXT = {
     pageDesc: "We opened this page from a link on your app, like a visitor would, and it didn't work as expected.",
     linkBroken: (reason: string) => `A link points to a page that doesn't work (${reason})`,
     linkDesc: "A link on your page leads to a page that doesn't work. Visitors who click it hit a dead end.",
+    sameCause: "The links to this address and the requests for it fail for the same reason, so it counts as one problem.",
     blocked: (status: number) => `A page blocks automated browsers or needs a login (HTTP ${status})`,
     blockedDesc: "This page answered our browser with an access error. That's normal for pages behind a login or protected against bots, so it isn't counted as a broken page.",
     startLimited: "Your site limited our test (HTTP 429)",
@@ -147,6 +148,7 @@ const TEXT = {
     pageDesc: "Abrimos esta página a partir de um link do seu app, como um visitante faria, e ela não funcionou como deveria.",
     linkBroken: (reason: string) => `Um link leva a uma página que não funciona (${reason})`,
     linkDesc: "Um link da sua página leva a uma página que não funciona. Quem clica cai num beco sem saída.",
+    sameCause: "Os links e as requisições para este endereço falham pelo mesmo motivo, então conta como um problema só.",
     blocked: (status: number) => `Uma página bloqueia navegadores automáticos ou exige login (HTTP ${status})`,
     blockedDesc: "Esta página respondeu ao nosso navegador com um erro de acesso. Isso é normal em páginas que exigem login ou têm proteção contra robôs, então não conta como página quebrada.",
     startLimited: "Seu site limitou o nosso teste (HTTP 429)",
@@ -248,12 +250,41 @@ function isBackend(target: string | null, appHost: string | null): boolean {
   return BACKEND_HOST.test(host) || Boolean(root && (host === root || host.endsWith(`.${root}`)));
 }
 
+/** O endereço de um item, para saber se dois itens falam da mesma página: sem o _rsc que o Next.js põe nas pré-cargas nem a barra final. */
+function addressOf(target: string): string {
+  const [path, query = ""] = target.split("?");
+  const kept = query.split("&").filter((part) => part && !part.startsWith("_rsc=")).join("&");
+  return `${path.replace(/\/+$/, "")}${kept ? `?${kept}` : ""}`;
+}
+
+/**
+ * Uma página quebrada aparece como página, como link e como requisição (a pré-carga do link). É uma causa só: vira um
+ * problema só, com as evidências juntas. Sem isto, uma única página já trancaria o relatório e cobraria por ele.
+ */
+function mergeSamePage(issues: CheckIssue[], addresses: Map<CheckIssue, string>, sameCause: string): CheckIssue[] {
+  const sources: CheckId[] = ["pages", "links", "network"];
+  const groups = new Map<string, CheckIssue[]>();
+  for (const [issue, address] of addresses) groups.set(address, [...(groups.get(address) ?? []), issue]);
+  const merged = new Map<CheckIssue, CheckIssue | null>();
+  for (const group of groups.values()) {
+    // só requisições: são chamadas à API, cada uma com a sua falha
+    if (group.length < 2 || group.every((issue) => issue.source === "network")) continue;
+    const [main, ...rest] = [...group].sort((a, b) => Number(isProblem(b)) - Number(isProblem(a)) || sources.indexOf(a.source) - sources.indexOf(b.source));
+    merged.set(main, { ...main, description: `${main.description} ${sameCause}`, evidence: [...new Set(group.flatMap((issue) => issue.evidence))] });
+    for (const issue of rest) merged.set(issue, null);
+  }
+  return issues.flatMap((issue) => {
+    const now = merged.get(issue);
+    return now === null ? [] : [now ?? issue];
+  });
+}
+
 /** Lista os problemas do relatório, os graves primeiro e na ordem: crashes, requisições, páginas, outros. */
 export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
   const T = ISSUE_TEXT[locale];
   const S = T.steps;
   const appHost = hostOf(result.finalUrl);
-  const issues: CheckIssue[] = [];
+  let issues: CheckIssue[] = [];
   const byId = new Map<CheckId, CheckItem>(result.checks.map((c) => [c.id, c]));
   const pagesWithErrors = result.pages.filter((p) => p.jsErrors > 0).map((p) => routeOf(p.url));
   const errorPages = [...new Set(pagesWithErrors)].join(", ");
@@ -409,6 +440,15 @@ export function buildIssues(result: CheckResult, locale: Locale): CheckIssue[] {
       });
     });
   }
+
+  // cada item destas verificações vira no máximo um problema, na chave net-/page-/link- com a posição do item
+  const addresses = new Map<CheckIssue, string>();
+  for (const issue of issues) {
+    if (issue.source !== "network" && issue.source !== "pages" && issue.source !== "links") continue;
+    const target = splitItem(byId.get(issue.source)?.items?.[Number(issue.key.split("-")[1])] ?? "").target;
+    if (target && sameHost(target, appHost)) addresses.set(issue, addressOf(target));
+  }
+  issues = mergeSamePage(issues, addresses, T.sameCause);
 
   // o agente: o que quebra ao usar, sem repetir o que as verificações acima já mostram
   const shown = new Set(issues.flatMap((issue) => issue.evidence));

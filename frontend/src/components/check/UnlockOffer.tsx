@@ -25,6 +25,12 @@ const COPY = {
     title: (n: number, notes: number) => `${n} more ${n === 1 ? "problem" : "problems"}${notes ? ` and ${notes} ${notes === 1 ? "note" : "notes"}` : ""} in the full report`,
     lead: "You've seen one problem in full. The full report shows every one of them the same way: the page, the error, the evidence, the steps to reproduce and the prompt ready for Claude Code or Cursor.",
     severity: { fail: "Serious", warn: "Worth a look" },
+    impact: {
+      security: "Someone could reach something that should be private.",
+      crash: "Something on a page may stop responding for your visitors.",
+      request: "Data, an image or an action may be missing for your visitors.",
+      page: "Visitors who open this page can't use it.",
+    },
     hiddenLabel: "Hidden until you unlock",
     includes: [
       "Every problem with evidence and steps to reproduce",
@@ -47,6 +53,12 @@ const COPY = {
     title: (n: number, notes: number) => `Mais ${n} ${n === 1 ? "problema" : "problemas"}${notes ? ` e ${notes} ${notes === 1 ? "aviso" : "avisos"}` : ""} no relatório completo`,
     lead: "Você viu um problema inteiro. O relatório completo mostra todos do mesmo jeito: a página, o erro, a evidência, os passos para reproduzir e o prompt pronto para o Claude Code ou o Cursor.",
     severity: { fail: "Grave", warn: "Vale olhar" },
+    impact: {
+      security: "Alguém pode chegar a algo que deveria ser privado.",
+      crash: "Algo numa página pode parar de responder para os visitantes.",
+      request: "Um dado, uma imagem ou uma ação pode faltar para os visitantes.",
+      page: "Quem abre esta página não consegue usar.",
+    },
     hiddenLabel: "Escondido até desbloquear",
     includes: [
       "Todos os problemas com evidência e passos para reproduzir",
@@ -119,10 +131,13 @@ export function UnlockOffer({ checkId, hidden, locale }: { checkId: string; hidd
         {hidden.map((issue, index) => (
           <li key={index} className="flex items-center gap-3 rounded-md border border-line bg-surface px-3 py-2.5">
             <LockKeyhole aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
-            <span className={issue.severity === "fail" ? "font-semibold text-critical" : "font-semibold text-warning"}>{t.severity[issue.severity]}</span>
-            <span aria-hidden="true" className="text-muted">·</span>
-            <span className="min-w-0 break-words">{issue.title ? `${tags[issue.kind]}: ${issue.title}` : tags[issue.kind]}</span>
-            <span aria-hidden="true" className="ml-auto h-3 w-24 max-w-[30%] shrink-0 rounded bg-line" />
+            <div className="min-w-0 break-words">
+              <span className={issue.severity === "fail" ? "font-semibold text-critical" : "font-semibold text-warning"}>{t.severity[issue.severity]}</span>
+              <span aria-hidden="true" className="text-muted"> · </span>
+              {issue.title ? `${tags[issue.kind]}: ${issue.title}` : tags[issue.kind]}
+              {isProblem(issue) && issue.kind !== "other" && <p className="text-sm text-muted">{t.impact[issue.kind]}</p>}
+            </div>
+            <span aria-hidden="true" className="ml-auto hidden h-3 w-24 max-w-[30%] shrink-0 rounded bg-line sm:block" />
           </li>
         ))}
       </ul>

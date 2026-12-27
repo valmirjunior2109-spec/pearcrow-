@@ -5,7 +5,7 @@ import test from "node:test";
 import { buildIssues, countIssues, isFixable, isNewBreak, problemCount, publicSummary, retested } from "../src/lib/check/issues";
 import { exampleResult } from "../src/lib/check/example";
 import { defaultOrder } from "../src/lib/check/explore";
-import { buildResult, newPace, probeAll } from "../src/lib/check/run";
+import { buildResult, isDownload, newPace, probeAll } from "../src/lib/check/run";
 import { findSecrets, isEnvFile, missingSecurityHeaders, weakCookies } from "../src/lib/check/security";
 import type { CheckReport, CheckResult } from "../src/lib/check/types";
 import { lockReport } from "../src/lib/check/unlock";
@@ -137,7 +137,7 @@ test("reteste: só conta como corrigido o que foi testado de novo", () => {
 test("o relatório de exemplo mostra os mesmos problemas nos dois idiomas", () => {
   for (const locale of ["en", "pt"] as const) {
     const counts = countIssues(buildIssues(exampleResult(locale), locale));
-    assert.deepEqual(counts, { security: 0, crash: 1, request: 1, page: 2, other: 1 });
+    assert.deepEqual(counts, { security: 0, crash: 1, request: 0, page: 1, other: 1 });
   }
 });
 
@@ -235,4 +235,35 @@ test("backend do app em outro domínio continua contando como problema", () => {
   const backend = failedRequests("HTTP 400 · abc.supabase.co/rest/v1/notes?select=x", "HTTP 404 · api.example.com/v1", "net::ERR_FAILED · firestore.googleapis.com/x", "HTTP 503 · other.example.net/api");
   assert.equal(problemCount(countIssues(buildIssues(backend, "en"))), 4);
   assert.equal(lockReport(report(backend), "en").locked, true);
+});
+
+const checked = (items: Partial<Record<"network" | "links" | "pages", string[]>>): CheckResult => ({
+  ...result,
+  checks: (Object.keys(items) as ("network" | "links" | "pages")[]).map((id) => ({ id, label: "", verdict: "fail" as const, detail: "", items: items[id] })),
+});
+
+test("uma página quebrada é um problema só, mesmo vista como link, página e requisição, e não tranca o relatório", () => {
+  const one = checked({
+    network: ["HTTP 404 · app.example.com/pricing?_rsc=B8Snt"],
+    links: ["HTTP 404 · app.example.com/pricing"],
+    pages: ['Shows "not found" · app.example.com/pricing/'],
+  });
+  const issues = buildIssues(one, "en");
+  assert.deepEqual(issues.map((i) => [i.source, i.kind, i.route, i.evidence.length]), [["pages", "page", "/pricing/", 3]]);
+  assert.match(issues[0].description, /counts as one problem/);
+  assert.equal(lockReport(report(one), "en").locked, undefined);
+});
+
+test("páginas diferentes, ou a mesma com outra query, continuam separadas", () => {
+  const two = checked({ links: ["HTTP 404 · app.example.com/p?id=1", "HTTP 404 · app.example.com/p?id=2"], pages: ["HTTP 500 · app.example.com/q"], network: ["HTTP 500 · app.example.com/api/a", "HTTP 404 · api.example.com/q"] });
+  assert.equal(lockReport(report(two), "en").locked, true);
+  assert.deepEqual(buildIssues(two, "en").map((i) => i.source), ["network", "network", "pages", "links"]);
+});
+
+test("um link de download não é uma página quebrada", () => {
+  assert.equal(isDownload(200, { "content-disposition": 'attachment; filename="app.exe"' }), true);
+  assert.equal(isDownload(200, { "content-type": "application/octet-stream" }), true);
+  assert.equal(isDownload(200, { "content-type": "text/html; charset=utf-8" }), false);
+  assert.equal(isDownload(200, { "content-type": "application/xhtml+xml" }), false);
+  assert.equal(isDownload(404, { "content-type": "application/octet-stream" }), false);
 });
