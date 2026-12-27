@@ -25,15 +25,14 @@ const COPY = {
     tags: ["Free", `Free summary · full report ${REPORT_UNLOCK_PRICES.en.label}`, "US$ 19/month · after 30 days"],
     check: {
       steps: ["Opening the app in Chromium", "Desktop and phone-sized screens", "Visiting key pages, following internal links", "Recording crashes and failed requests"],
-      found: "4 problems found in 41 s",
+      found: "2 problems found in 41 s",
     },
     report: {
-      title: "4 problems on pearcrow.com/demo/bugs",
+      title: "2 problems and 1 note on pearcrow.com/demo/bugs",
       items: [
         { tag: "Crash", text: "TypeError: Cannot read properties of undefined (reading 'plan')", where: "/dashboard" },
-        { tag: "Failed request", text: "GET /api/demo/notes → 401", where: "/" },
         { tag: "Broken page", text: "Link to a page that answers 404", where: "/pricing" },
-        { tag: "Broken page", text: "Dashboard fails to render after the crash", where: "/dashboard" },
+        { tag: "Note", text: "GET /api/demo/notes → 401 (needs a login)", where: "/" },
       ],
       note: "Each problem comes with the evidence, steps to reproduce and a prompt for your coding agent.",
     },
@@ -55,15 +54,14 @@ const COPY = {
     tags: ["Grátis", `Resumo grátis · completo ${REPORT_UNLOCK_PRICES.pt.label}`, "US$ 19/mês · após 30 dias"],
     check: {
       steps: ["Abrindo o app no Chromium", "Tela de computador e de celular", "Visitando as páginas principais e os links internos", "Registrando erros e requisições com falha"],
-      found: "4 problemas encontrados em 41 s",
+      found: "2 problemas encontrados em 41 s",
     },
     report: {
-      title: "4 problemas em pearcrow.com/demo/bugs",
+      title: "2 problemas e 1 aviso em pearcrow.com/demo/bugs",
       items: [
         { tag: "Erro", text: "TypeError: Cannot read properties of undefined (reading 'plan')", where: "/dashboard" },
-        { tag: "Requisição com falha", text: "GET /api/demo/notes → 401", where: "/" },
         { tag: "Página quebrada", text: "Link para uma página que responde 404", where: "/pricing" },
-        { tag: "Página quebrada", text: "O dashboard não renderiza depois do erro", where: "/dashboard" },
+        { tag: "Aviso", text: "GET /api/demo/notes → 401 (pede login)", where: "/" },
       ],
       note: "Cada problema vem com a evidência, os passos para reproduzir e um prompt para o seu agente de IA.",
     },

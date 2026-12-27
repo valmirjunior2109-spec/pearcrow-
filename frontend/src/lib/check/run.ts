@@ -87,6 +87,8 @@ export interface PageLog {
   limited: number;
   /** O Retry-After da última delas. */
   retryAfter?: string;
+  /** A navegação virou um download (instalador, PDF): não é uma página. */
+  download?: boolean;
 }
 
 /** O ritmo do teste, dividido entre tudo o que faz pedidos ao app. */
@@ -170,7 +172,7 @@ function isRead(request: HTTPRequest): boolean {
  */
 export async function preparePage(browser: Browser, origin: string, { mobile = false, light = false, security, guard: guarded = false }: { mobile?: boolean; light?: boolean; security?: SecurityCollector; guard?: boolean } = {}): Promise<Tab> {
   const page = await browser.newPage();
-  const log: PageLog = { jsErrors: [], consoleErrors: [], failed: [], insecure: [], reloading: false, requests: 0, blockedWrites: 0, dialogs: 0, limited: 0 };
+  const log: PageLog = { jsErrors: [], consoleErrors: [], failed: [], insecure: [], reloading: false, requests: 0, blockedWrites: 0, dialogs: 0, limited: 0, download: false };
   const guard = { active: false };
   const blocked = new WeakSet<HTTPRequest>();
   const opened = new Map<string, number>();
@@ -270,6 +272,8 @@ export async function preparePage(browser: Browser, origin: string, { mobile = f
     security?.watch(response);
     const status = response.status();
     const url = response.url();
+    const request = response.request();
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame() && isDownload(status, response.headers())) log.download = true;
     if (status === 429 && sameOrigin(url, origin)) {
       log.limited += 1;
       log.retryAfter = response.headers()["retry-after"];
@@ -278,6 +282,14 @@ export async function preparePage(browser: Browser, origin: string, { mobile = f
     if (origin.startsWith("https:") && url.startsWith("http:")) log.insecure.push(url);
   });
   return { page, log, reloadLoop, guard };
+}
+
+/** O endereço entrega um arquivo (instalador, PDF, zip) em vez de uma página: o navegador baixa e a navegação "falha", mas nada quebrou. */
+export function isDownload(status: number, headers: Record<string, string>): boolean {
+  if (status < 200 || status >= 300) return false;
+  if (/^\s*attachment\b/i.test(headers["content-disposition"] ?? "")) return true;
+  const type = (headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
+  return /^application\//.test(type) && !/(?:^|[/+])(?:xhtml|xml|json|javascript)(?:\+|$)/.test(type);
 }
 
 /**
@@ -601,6 +613,11 @@ export async function runCheck(target: URL, options: CheckOptions): Promise<Chec
       if (opened.status === 429) {
         // o app limitou o ritmo do teste: a página fica como não conferida, sem print nem erros
         pages.push({ ...entry, status: 429 });
+        await visit.page.close().catch(() => undefined);
+        continue;
+      }
+      // um link de download (instalador, PDF) não é uma página: o link já é conferido por HTTP
+      if (opened.error && visit.log.download) {
         await visit.page.close().catch(() => undefined);
         continue;
       }
