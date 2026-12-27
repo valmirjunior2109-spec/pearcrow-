@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 /**
  * GET ?l=pt&unlock=<sessão> → o relatório do teste (o navegador consulta a cada poucos segundos até "done" ou "failed").
  * Sem o relatório completo pago, sai trancado: só o resumo, um problema inteiro e o tipo dos outros (lib/check/unlock.ts).
- * unlock: a volta do Stripe Checkout; o pagamento é conferido no Stripe antes de liberar.
+ * unlock: a volta do Stripe Checkout; o pagamento é conferido no Stripe antes de liberar, e "payment" diz em que pé está.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,7 +21,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     let report = await getCheck(id);
     if (!report) return errorJson("Check not found.", 404, "NOT_FOUND");
     const session = query.get(UNLOCK_PARAM);
-    if (session && !report.unlocked && (await confirmUnlockSession(id, session))) report = { ...report, unlocked: true };
+    if (session) {
+      const payment = report.unlocked ? "paid" : await confirmUnlockSession(id, session);
+      if (payment) report = { ...report, payment, ...(payment === "paid" && { unlocked: true }) };
+    }
     return json(report.unlocked ? report : lockReport(report, locale));
   } catch (error) {
     if (error instanceof ConfigError) return errorJson("Free checks aren't available right now.", 503, "NOT_CONFIGURED");

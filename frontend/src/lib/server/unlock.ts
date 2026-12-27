@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { REPORT_UNLOCK_PRODUCT, reportUnlockPrice, UNLOCK_PARAM } from "@/lib/check/unlock";
+import type { PaymentState } from "@/lib/check/types";
 import type { Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
 import type { Utm } from "@/lib/waitlist";
@@ -68,19 +69,42 @@ function paidFor(session: Stripe.Checkout.Session, checkId: string): boolean {
   return session.mode === "payment" && session.payment_status === "paid" && session.metadata?.product === REPORT_UNLOCK_PRODUCT && session.metadata?.check_id === checkId;
 }
 
-/** A volta do Checkout: confere a sessão no Stripe e libera o relatório. Devolve se ele ficou liberado. */
-export async function confirmUnlockSession(checkId: string, sessionId: string): Promise<boolean> {
-  if (!/^cs_[A-Za-z0-9_]{10,250}$/.test(sessionId)) return false;
+/** Um boleto que não foi pago nesse prazo já venceu: o relatório volta a oferecer o pagamento. */
+const PENDING_DAYS = 10;
+
+/** Em que pé está o pagamento desta sessão para este relatório. null: não é um pagamento dele, ou foi abandonado. */
+export function paymentState(session: Stripe.Checkout.Session, checkId: string, now = Date.now()): "paid" | "processing" | null {
+  if (paidFor(session, checkId)) return "paid";
+  const ours = session.mode === "payment" && session.metadata?.product === REPORT_UNLOCK_PRODUCT && session.metadata?.check_id === checkId;
+  const recent = now - session.created * 1000 < PENDING_DAYS * 86_400_000;
+  return ours && recent && session.status === "complete" && session.payment_status === "unpaid" ? "processing" : null;
+}
+
+/**
+ * A volta do Checkout: confere a sessão no Stripe e libera o relatório. Uma falha passageira (do Stripe ou do banco) volta
+ * como "checking", nunca como "não pagou": quem acabou de pagar não pode ver o botão de pagar de novo.
+ */
+export async function confirmUnlockSession(checkId: string, sessionId: string): Promise<PaymentState | null> {
+  if (!/^cs_[A-Za-z0-9_]{10,250}$/.test(sessionId)) return null;
   let session: Stripe.Checkout.Session;
   try {
     session = await stripe().checkout.sessions.retrieve(sessionId);
-  } catch {
-    return false;
+  } catch (error) {
+    // a sessão não existe: não há pagamento para esperar
+    if ((error as { statusCode?: number }).statusCode === 404) return null;
+    console.error("report unlock check failed", error instanceof Error ? error.message : error);
+    return "checking";
   }
-  if (!paidFor(session, checkId)) return false;
-  await unlockCheck(checkId, session.id);
+  const state = paymentState(session, checkId);
+  if (state !== "paid") return state;
+  try {
+    await unlockCheck(checkId, session.id);
+  } catch (error) {
+    console.error("report unlock save failed", error);
+    return "checking";
+  }
   await sendReportEmail(session, checkId);
-  return true;
+  return "paid";
 }
 
 /** O webhook: checkout.session.completed (e o pagamento assíncrono que concluir depois) do relatório completo. */
