@@ -101,19 +101,37 @@ const COLLECT = `(() => {
   return out;
 })()`;
 
-/** Conta mudanças na tela a partir de agora, para saber se um botão fez alguma coisa. */
+/**
+ * Conta mudanças na tela a partir de agora, para saber se um botão fez alguma coisa. Um player também conta: o teste não
+ * baixa vídeo nem áudio, então um "Play" que funciona não muda nada na página, mas chama play(), pause() ou muda o som.
+ */
 const WATCH = `(() => {
   if (window.__pearcrowWatch) window.__pearcrowWatch.disconnect();
   window.__pearcrowMoves = 0;
   const watch = new MutationObserver((list) => { window.__pearcrowMoves += list.length; });
   watch.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
   window.__pearcrowWatch = watch;
+  if (window.__pearcrowMedia) return;
+  window.__pearcrowMedia = true;
+  const media = HTMLMediaElement.prototype;
+  for (const name of ["play", "pause", "load"]) {
+    const original = media[name];
+    media[name] = function () { window.__pearcrowMoves += 1; return original.apply(this, arguments); };
+  }
+  for (const name of ["muted", "volume", "currentTime", "playbackRate"]) {
+    const original = Object.getOwnPropertyDescriptor(media, name);
+    if (!original || !original.set) continue;
+    Object.defineProperty(media, name, { ...original, set(value) { window.__pearcrowMoves += 1; original.set.call(this, value); } });
+  }
 })()`;
 
 const SCREEN = `(() => ({
   text: ((document.body && document.body.innerText) || "").trim().length,
   media: document.querySelectorAll("img,svg,canvas,video,iframe,input,button").length,
 }))()`;
+
+/** Um botão de player. O teste não baixa o vídeo, e num iframe (YouTube, Vimeo, Loom) não vê o que acontece: não dá para dizer que ele não funciona. */
+const PLAYER = /\b(?:play|pause|resume|replay|watch|listen|(?:un)?mute|captions?|subtitles?|full\s?screen|reproduzir|tocar|pausar|assistir|ouvir|legendas?|tela cheia)\b/i;
 
 const routeOfPage = (page: Page) => {
   const url = new URL(page.url());
@@ -224,7 +242,8 @@ async function perform(tab: Tab, el: ExploreElement): Promise<Observed> {
   if (screen && screen.text < 3 && screen.media === 0 && screenBefore.text > 30) return { problem: { kind: "blank", text: "" }, blocked, inert: false };
 
   const moves = (await page.evaluate("window.__pearcrowMoves || 0").catch(() => 1)) as number;
-  const inert = el.kind === "button" && !moved && moves === 0 && log.requests === before.requests && log.dialogs === before.dialogs;
+  const quiet = el.kind === "button" && !moved && moves === 0 && log.requests === before.requests && log.dialogs === before.dialogs;
+  const inert = quiet && !(PLAYER.test(el.label) && (await page.evaluate("Boolean(document.querySelector('iframe,video,audio'))").catch(() => true)));
   return { blocked, inert };
 }
 
