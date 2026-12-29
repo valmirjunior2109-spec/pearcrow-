@@ -34,7 +34,7 @@ const COPY = {
       { icon: Bot, title: "A prompt for your agent", text: "Paste it into Lovable, Cursor or Claude Code: every problem, the evidence and where to start." },
       { icon: Film, title: "A replay of the visit", text: "An animated GIF of every page we opened, with the one that broke marked in red." },
     ],
-    price: `The summary is free: how many problems, what kind, and the most serious one in full. The full report, with every problem, the agent prompt and the replay, is a one-time ${REPORT_UNLOCK_PRICES.en.label}.`,
+    price: `See the most serious problem in full, free: the page, the error and where to start. Pay ${REPORT_UNLOCK_PRICES.en.label}, once, only if you want the others, with the agent prompt and the replay.`,
   },
   pt: {
     genericTitle: "Seu app feito com IA está quebrado agora?",
@@ -51,7 +51,7 @@ const COPY = {
       { icon: Bot, title: "Um prompt para o seu agente", text: "Cole no Lovable, no Cursor ou no Claude Code: todos os problemas, a evidência e por onde começar." },
       { icon: Film, title: "Um replay da visita", text: "Um GIF animado de cada página que abrimos, com a que quebrou marcada em vermelho." },
     ],
-    price: `O resumo é grátis: quantos problemas, de que tipo, e o mais grave por inteiro. O relatório completo, com todos os problemas, o prompt para o agente e o replay, custa ${REPORT_UNLOCK_PRICES.pt.label}, pagamento único.`,
+    price: `Veja o problema mais grave inteiro, de graça: a página, o erro e por onde começar. Pague ${REPORT_UNLOCK_PRICES.pt.label}, uma vez só, se quiser os outros, com o prompt para o agente e o replay.`,
   },
 } satisfies Record<Locale, unknown>;
 
@@ -109,7 +109,7 @@ export function GoLanding({ slug, locale }: { slug: string; locale: Locale }) {
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-[15px] text-muted">{t.price}</p>
+        <p className="mt-8 max-w-2xl font-semibold">{t.price}</p>
       </section>
     </div>
   );

@@ -30,7 +30,7 @@ const COPY = {
     failed: "Couldn't copy automatically. Select the text below and copy it:",
     copyHint: "This is what you'd paste into Claude Code, Cursor or Lovable.",
     issues: "What the check found",
-    price: `On your app, the summary and the most serious problem are always free. With one problem, so is the full report. With two or more, opening the rest costs ${REPORT_UNLOCK_PRICES.en.label}, one-time.`,
+    price: `On your app, you see the most serious problem in full, free: the page, the error and where to start. Pay ${REPORT_UNLOCK_PRICES.en.label}, once, only if you want the others.`,
     ctaTitle: "Now check yours",
     cta: "Check my app free",
   },
@@ -47,7 +47,7 @@ const COPY = {
     failed: "Não deu para copiar automaticamente. Selecione o texto abaixo e copie:",
     copyHint: "É isto que você colaria no Claude Code, no Cursor ou no Lovable.",
     issues: "O que o teste encontrou",
-    price: `No seu app, o resumo e o problema mais grave são sempre grátis. Com um problema só, o relatório completo também. Com dois ou mais, abrir o resto custa ${REPORT_UNLOCK_PRICES.pt.label}, pagamento único.`,
+    price: `No seu app, você vê o problema mais grave inteiro, de graça: a página, o erro e por onde começar. Pague ${REPORT_UNLOCK_PRICES.pt.label}, uma vez só, se quiser os outros.`,
     ctaTitle: "Agora teste o seu",
     cta: "Testar meu app grátis",
   },
@@ -65,6 +65,7 @@ export function ExampleReport({ locale }: { locale: Locale }) {
         <p className="eyebrow">{t.eyebrow}</p>
         <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{t.title}</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted">{t.lead}</p>
+        <p className="mt-4 max-w-2xl font-semibold">{t.price}</p>
       </header>
 
       <section aria-labelledby="example-summary" className="rounded-md border border-line-strong bg-card p-5 sm:p-8">
@@ -99,7 +100,6 @@ export function ExampleReport({ locale }: { locale: Locale }) {
         <div className="mt-5">
           <CheckIssues issues={issues} locale={locale} />
         </div>
-        <p className="mt-6 max-w-2xl text-muted">{t.price}</p>
       </section>
 
       <section aria-labelledby="example-cta">

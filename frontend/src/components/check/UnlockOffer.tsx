@@ -23,7 +23,7 @@ const R = FOUNDING_TERMS.refundDays;
 const COPY = {
   en: {
     title: (n: number, notes: number) => `${n} more ${n === 1 ? "problem" : "problems"}${notes ? ` and ${notes} ${notes === 1 ? "note" : "notes"}` : ""} in the full report`,
-    lead: "You've seen one problem in full. The full report shows every one of them the same way: the page, the error, the evidence, the steps to reproduce and the prompt ready for Claude Code or Cursor.",
+    lead: "You've seen the most serious problem in full. The full report shows every one of them the same way: the page, the error, the evidence, the steps to reproduce and the prompt ready for Claude Code or Cursor.",
     severity: { fail: "Serious", warn: "Worth a look" },
     impact: {
       security: "Someone could reach something that should be private.",
@@ -51,7 +51,7 @@ const COPY = {
   },
   pt: {
     title: (n: number, notes: number) => `Mais ${n} ${n === 1 ? "problema" : "problemas"}${notes ? ` e ${notes} ${notes === 1 ? "aviso" : "avisos"}` : ""} no relatório completo`,
-    lead: "Você viu um problema inteiro. O relatório completo mostra todos do mesmo jeito: a página, o erro, a evidência, os passos para reproduzir e o prompt pronto para o Claude Code ou o Cursor.",
+    lead: "Você viu o problema mais grave inteiro. O relatório completo mostra todos do mesmo jeito: a página, o erro, a evidência, os passos para reproduzir e o prompt pronto para o Claude Code ou o Cursor.",
     severity: { fail: "Grave", warn: "Vale olhar" },
     impact: {
       security: "Alguém pode chegar a algo que deveria ser privado.",
