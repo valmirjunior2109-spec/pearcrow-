@@ -26,7 +26,7 @@ const COPY = {
     urlPlaceholder: "myapp.vercel.app",
     starting: "Starting…",
     submit: "Check my app free",
-    note: `The agent is free. 1 problem: free report. 2 or more: ${REPORT_UNLOCK_PRICES.en.label} for the full one. Nothing is sent or changed in your app.`,
+    note: `See the most serious problem in full, free. Pay ${REPORT_UNLOCK_PRICES.en.label} only if you want the others. Nothing is sent or changed in your app.`,
     example: "See an example report",
     allowed: "By running it, you confirm the app is yours or you're allowed to test it.",
     login: {
@@ -47,7 +47,7 @@ const COPY = {
     urlPlaceholder: "meuapp.vercel.app",
     starting: "Começando…",
     submit: "Testar meu app grátis",
-    note: `O agente é grátis. 1 problema: relatório grátis. 2 ou mais: ${REPORT_UNLOCK_PRICES.pt.label} pelo completo. Nada é enviado ou mudado no seu app.`,
+    note: `Veja o problema mais grave inteiro, de graça. Pague ${REPORT_UNLOCK_PRICES.pt.label} só se quiser os outros. Nada é enviado ou mudado no seu app.`,
     example: "Ver um relatório de exemplo",
     allowed: "Ao testar, você confirma que o app é seu ou que tem permissão para testá-lo.",
     login: {

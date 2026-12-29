@@ -330,7 +330,7 @@ const en = {
   plans: {
     eyebrow: "Pricing",
     title: "See what's broken for free. Pay only if you want the rest.",
-    sub: "The free check tells you how many problems there are and shows one of them in full. The full report shows all of them, with what your coding agent needs to fix each one. You pay once, for that report.",
+    sub: "The free check tells you how many problems there are and shows the most serious one in full: the page, the error and where to start. The full report shows all of them, with what your coding agent needs to fix each one. You pay once, for that report.",
     free: {
       name: "Free",
       price: "US$ 0",
@@ -723,7 +723,7 @@ const pt: HomeCopy = {
   plans: {
     eyebrow: "Preços",
     title: "Veja o que quebrou de graça. Pague só se quiser o resto.",
-    sub: "O teste grátis diz quantos problemas existem e mostra um deles inteiro. O relatório completo mostra todos, com o que o seu agente de IA precisa para corrigir cada um. Você paga uma vez, por aquele relatório.",
+    sub: "O teste grátis diz quantos problemas existem e mostra o mais grave inteiro: a página, o erro e por onde começar. O relatório completo mostra todos, com o que o seu agente de IA precisa para corrigir cada um. Você paga uma vez, por aquele relatório.",
     free: {
       name: "Grátis",
       price: "US$ 0",
