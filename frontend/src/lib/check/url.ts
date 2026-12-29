@@ -7,14 +7,37 @@ import { isIP } from "node:net";
  * no nosso servidor, então não pode ser apontado para dentro da nossa rede.
  */
 
-export class InvalidUrlError extends Error {}
+/** O código diz ao formulário (e ao funil) por que a URL não serve, para a mensagem apontar o conserto certo. */
+export type InvalidUrlCode = "INVALID_URL" | "URL_LOCAL" | "URL_NO_DOMAIN" | "URL_NOT_FOUND";
+
+export class InvalidUrlError extends Error {
+  constructor(
+    message: string,
+    readonly code: InvalidUrlCode = "INVALID_URL",
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Quem cola do chat ou do celular traz texto junto ("meu app: https://x.lovable.app!"): fica só o endereço.
+ * O resultado passa pelas mesmas validações de qualquer URL.
+ */
+function pickAddress(text: string): string {
+  if (/\s/.test(text)) {
+    const found = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?/i.exec(text);
+    // um e-mail no meio do texto não é o endereço do app
+    if (found && text[found.index - 1] !== "@" && text[found.index + found[0].length] !== "@") text = found[0];
+  }
+  return text.replace(/^[<("'`]+|[>)"'`,;!]+$/g, "");
+}
 
 const BLOCKED_SUFFIXES = [".localhost", ".local", ".internal", ".lan", ".home.arpa", ".intranet", ".corp"];
 
 /** Normaliza a URL (com caminho e query, sem #, sem usuário e senha) ou explica por que não dá. */
 export function normalizeAppUrl(raw: unknown): URL {
   if (typeof raw !== "string" || !raw.trim()) throw new InvalidUrlError("Enter your app's URL.");
-  let text = raw.trim();
+  let text = pickAddress(raw.trim());
   if (text.length > 2048) throw new InvalidUrlError("That URL is too long.");
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = `https://${text}`;
 
@@ -26,14 +49,14 @@ export function normalizeAppUrl(raw: unknown): URL {
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new InvalidUrlError("Only http and https URLs can be checked.");
   if (url.username || url.password) throw new InvalidUrlError("Remove the username or password from the URL.");
-  if (url.port && url.port !== "80" && url.port !== "443") throw new InvalidUrlError("Custom ports can't be checked. Use your public deployment URL.");
 
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
   if (!host || host === "localhost" || BLOCKED_SUFFIXES.some((suffix) => host.endsWith(suffix))) {
-    throw new InvalidUrlError("Local addresses can't be checked. Use your public deployment URL.");
+    throw new InvalidUrlError("That address only opens on your computer. Paste the published link, like myapp.vercel.app.", "URL_LOCAL");
   }
+  if (url.port && url.port !== "80" && url.port !== "443") throw new InvalidUrlError("Custom ports can't be checked. Use your public deployment URL.");
   if (isIP(host.replace(/^\[|\]$/g, ""))) throw new InvalidUrlError("Enter your app's domain name, not an IP address.");
-  if (!host.includes(".")) throw new InvalidUrlError("Enter the full domain, for example myapp.vercel.app.");
+  if (!host.includes(".")) throw new InvalidUrlError("That's missing the domain. Paste the full link, like myapp.vercel.app.", "URL_NO_DOMAIN");
 
   url.hash = "";
   url.hostname = host;
@@ -74,7 +97,7 @@ export async function assertPublicHost(url: URL): Promise<void> {
   try {
     addresses = await lookup(url.hostname, { all: true, verbatim: true });
   } catch {
-    throw new InvalidUrlError("We couldn't find that website. Check the address and try again.");
+    throw new InvalidUrlError("We couldn't find that website. Open it in another tab and copy the link from there.", "URL_NOT_FOUND");
   }
   if (!addresses.length || addresses.some((entry) => isPrivateAddress(entry.address))) {
     throw new InvalidUrlError("That address can't be checked.");

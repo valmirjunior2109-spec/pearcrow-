@@ -80,7 +80,7 @@ export async function POST(request: Request) {
     // o token fica só no navegador de quem criou o teste: é o que permite apagar o relatório
     return json({ id, url: url.href, deleteToken, waitlist: refCode && waitlist ? { ...waitlist, contextToken: contextToken(refCode) } : waitlist }, 201);
   } catch (error) {
-    if (error instanceof InvalidUrlError) return errorJson(error.message, 400, "INVALID_URL");
+    if (error instanceof InvalidUrlError) return errorJson(error.message, 400, error.code);
     if (error instanceof ConfigError) return errorJson("Free checks aren't available right now. Please try again later.", 503, "NOT_CONFIGURED");
     console.error("app check create failed", error);
     return errorJson("We couldn't start the check. Please try again.", 500, "CHECK_ERROR");
