@@ -18,10 +18,11 @@ import { apiError, localePath, type Locale } from "@/lib/i18n";
 
 const COPY = {
   en: {
-    needUrl: "Paste your app's URL first, like myapp.vercel.app.",
+    needUrl: "The field is still empty. Paste your published app's link, like myapp.vercel.app.",
     startError: "We couldn't start the check. Please try again.",
     form: "Check your app",
-    url: "Your app's URL",
+    url: "Your app's link",
+    eg: "e.g.",
     urlPlaceholder: "myapp.vercel.app",
     starting: "Starting…",
     submit: "Check my app free",
@@ -38,10 +39,11 @@ const COPY = {
     },
   },
   pt: {
-    needUrl: "Cole primeiro a URL do seu app, como meuapp.vercel.app.",
+    needUrl: "O campo ainda está vazio. Cole o link do seu app publicado, como meuapp.vercel.app.",
     startError: "Não conseguimos começar o teste. Tente de novo.",
     form: "Teste seu app",
-    url: "URL do seu app",
+    url: "Link do seu app",
+    eg: "ex.:",
     urlPlaceholder: "meuapp.vercel.app",
     starting: "Começando…",
     submit: "Testar meu app grátis",
@@ -135,7 +137,8 @@ export function CheckForm({ source, className, locale = "en", submitLabel, place
 
   return (
     <form onSubmit={submit} noValidate className={cn("text-left", className)} aria-label={t.form}>
-      <label htmlFor={ids.url} className="sr-only">
+      {/* rótulo à vista e "ex.:" no campo: sem eles, o exemplo parecia já preenchido e a pessoa clicava com o campo vazio */}
+      <label htmlFor={ids.url} className="mb-1.5 block text-[15px] font-semibold text-ink">
         {t.url}
       </label>
       <div
@@ -154,7 +157,7 @@ export function CheckForm({ source, className, locale = "en", submitLabel, place
           autoCapitalize="none"
           spellCheck={false}
           maxLength={2048}
-          placeholder={placeholder ?? t.urlPlaceholder}
+          placeholder={`${t.eg} ${placeholder ?? t.urlPlaceholder}`}
           value={url}
           onChange={(e) => {
             setUrl(e.target.value);
