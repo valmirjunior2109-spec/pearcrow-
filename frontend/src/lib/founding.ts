@@ -134,6 +134,17 @@ export const MONITOR_ON_SALE = false;
  */
 export const FOUNDING_PLAN_ON_SALE = false;
 
+/**
+ * Desde 2026-12-30 a Pearcrow é o monitoramento contínuo: o relatório do teste sai inteiro de graça e o monitor diário
+ * é grátis para FREE_MONITORS_PER_EMAIL app por e-mail. Com true, nada abre o Checkout do relatório nem do monitor.
+ */
+export const REPORT_FREE: boolean = true;
+export const MONITOR_FREE: boolean = true;
+export const FREE_MONITORS_PER_EMAIL = 1;
+
+/** O preço do Pro (de hora em hora, com login, histórico, Slack e webhook). Ainda não existe: aparece como "em breve". */
+export const PRO_PRICE = "US$ 19";
+
 export const PAYMENT_SUCCESS_PATH = "/payment/success";
 export const PRICING_ANCHOR = "pricing";
 

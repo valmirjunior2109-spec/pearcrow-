@@ -1,5 +1,6 @@
-import { buildIssues, compareIssues, isNewBreak, isProblem, type CheckIssue } from "@/lib/check/issues";
+import { agentPrompt, buildIssues, compareIssues, isNewBreak, isProblem, type CheckIssue } from "@/lib/check/issues";
 import type { CheckResult } from "@/lib/check/types";
+import { FREE_MONITORS_PER_EMAIL, MONITOR_FREE, REPORT_FREE } from "@/lib/founding";
 import type { Locale } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
 import { checkUrlForOwner, createCheck, getCheck, runQueuedCheck, unlockCheck } from "./checks";
@@ -15,8 +16,9 @@ import { emailPattern, hasActiveSubscription } from "./subscription";
  *
  * Os links de confirmar e parar levam uma assinatura HMAC do id: nada de token guardado no banco.
  *
- * Desde dezembro de 2026 o monitor é pago (Pearcrow Monitor, a assinatura de lib/server/subscription.ts):
- * sem assinatura, o monitor nasce 'pending' e a pessoa vai para o Stripe Checkout; o webhook liga o monitor quando o
+ * Com MONITOR_FREE (lib/founding.ts), cada e-mail tem FREE_MONITORS_PER_EMAIL app grátis, ligado pela confirmação
+ * por e-mail; a assinatura continua valendo até MAX_MONITORS_PER_EMAIL. Sem MONITOR_FREE, o monitor é pago
+ * (a assinatura de lib/server/subscription.ts): sem assinatura, o monitor nasce 'pending' e a pessoa vai para o Stripe Checkout; o webhook liga o monitor quando o
  * pagamento conclui (activatePaidMonitor) e para todos os monitores do e-mail quando a assinatura acaba
  * (stopMonitorsForEmail). Com a assinatura já ativa, o monitor novo segue a confirmação por e-mail de sempre.
  */
@@ -26,8 +28,12 @@ const LABEL = "monitor";
 const INTERVAL_MS = 23 * 3600_000;
 /** Monitores ligados (ou esperando confirmação) por e-mail. */
 export const MAX_MONITORS_PER_EMAIL = 3;
+/** A resposta quando o e-mail não tem mais vaga (em português: MONITOR_LIMIT em lib/i18n.ts). */
+export const MONITOR_LIMIT_MESSAGE = "This email already uses all of its monitors. Stop one, from the link in any alert or confirmation email, to watch another app.";
 /** Monitores criados por IP por dia. */
 const MAX_PER_IP_PER_DAY = 5;
+/** Um e-mail de confirmação por monitor nesse intervalo: ninguém enche a caixa de outra pessoa pedindo de novo. */
+const RESEND_MS = 3600_000;
 
 const FROM = () => process.env.MONITOR_FROM_EMAIL?.trim() || "Pearcrow Monitor <alerts@pearcrow.com>";
 
@@ -42,6 +48,7 @@ export interface MonitorRow {
   baseline_check_id: string | null;
   running_check_id: string | null;
   alerts_sent?: number;
+  created_at?: string;
 }
 
 export const monitorToken = (id: string) => sign(LABEL, id);
@@ -67,10 +74,12 @@ const MAIL = {
     confirmSubject: (host: string) => `Confirm the daily check of ${host}`,
     confirmIntro: (host: string) => `You asked Pearcrow to check the public pages of ${host} every day and email you only when something new breaks.`,
     confirmCta: "Confirm and turn on the monitor",
+    confirmStop: "Want to stop later? Keep this email and use this link:",
     confirmIgnore: "Didn't ask for this? Ignore this email and nothing happens.",
     alertSubject: (n: number, host: string) => `${n} new ${n === 1 ? "problem" : "problems"} on ${host}`,
     alertIntro: (n: number, host: string) => `Today's check of ${host} found ${n} ${n === 1 ? "problem that wasn't" : "problems that weren't"} there in the previous check:`,
-    alertCta: "Open the report (compared with the previous check)",
+    alertPrompt: "Paste this into Claude Code, Cursor or Lovable to fix it:",
+    alertCta: "Open the report with the screenshots",
     alertScope: "The agent used your public screens without sending or changing data. The area behind the login wasn't checked.",
     stop: "Stop this monitor",
     sign: "Valmir, Pearcrow",
@@ -79,10 +88,12 @@ const MAIL = {
     confirmSubject: (host: string) => `Confirme a verificação diária de ${host}`,
     confirmIntro: (host: string) => `Você pediu para a Pearcrow verificar as páginas públicas de ${host} todo dia e te avisar por e-mail só quando algo novo quebrar.`,
     confirmCta: "Confirmar e ligar o monitor",
+    confirmStop: "Quer parar depois? Guarde este e-mail e use este link:",
     confirmIgnore: "Não pediu isso? Ignore este e-mail e nada acontece.",
     alertSubject: (n: number, host: string) => `${n} ${n === 1 ? "problema novo" : "problemas novos"} em ${host}`,
     alertIntro: (n: number, host: string) => `O teste de hoje de ${host} encontrou ${n} ${n === 1 ? "problema que não estava" : "problemas que não estavam"} no teste anterior:`,
-    alertCta: "Abrir o relatório (comparado com o teste anterior)",
+    alertPrompt: "Cole isto no Claude Code, no Cursor ou no Lovable para corrigir:",
+    alertCta: "Abrir o relatório com as capturas de tela",
     alertScope: "O agente usou as suas telas públicas sem enviar nem mudar dados. A área com login não foi testada.",
     stop: "Parar este monitor",
     sign: "Valmir, Pearcrow",
@@ -103,30 +114,39 @@ async function sendConfirmation(monitor: Pick<MonitorRow, "id" | "url" | "email"
   const T = MAIL[monitor.locale];
   const host = hostOf(monitor.url);
   const href = monitorLink(monitor.id, "confirm", monitor.locale);
+  // quem nunca recebe um alerta (nada quebrou) também precisa de um jeito de parar
+  const stop = monitorLink(monitor.id, "stop", monitor.locale);
   return sendEmail({
     from: FROM(),
     to: monitor.email,
     replyTo: ownerEmail(),
     subject: T.confirmSubject(host),
-    text: `${T.confirmIntro(host)}\n\n${T.confirmCta}: ${href}\n\n${T.confirmIgnore}\n\n${T.sign}`,
-    html: layout([escapeHtml(T.confirmIntro(host))], { label: T.confirmCta, href }, [escapeHtml(T.confirmIgnore), escapeHtml(T.sign)]),
+    text: `${T.confirmIntro(host)}\n\n${T.confirmCta}: ${href}\n\n${T.confirmStop} ${stop}\n\n${T.confirmIgnore}\n\n${T.sign}`,
+    html: layout([escapeHtml(T.confirmIntro(host))], { label: T.confirmCta, href }, [`${escapeHtml(T.confirmStop)} <a href="${escapeHtml(stop)}">${escapeHtml(T.stop)}</a>`, escapeHtml(T.confirmIgnore), escapeHtml(T.sign)]),
   });
 }
 
-async function sendAlert(monitor: MonitorRow, added: CheckIssue[], checkId: string, previousId: string): Promise<boolean> {
+/** O alerta: o que quebrou desde ontem e, no próprio e-mail, o prompt (só com os problemas novos, já sem segredos). */
+export async function sendAlert(monitor: MonitorRow, added: CheckIssue[], check: { id: string; url: string; createdAt: string }, previousId: string): Promise<boolean> {
   const T = MAIL[monitor.locale];
   const host = hostOf(monitor.url);
-  const report = `${SITE_URL}${monitor.locale === "pt" ? "/pt" : ""}/check/${checkId}?prev=${previousId}`;
+  const report = `${SITE_URL}${monitor.locale === "pt" ? "/pt" : ""}/check/${check.id}?prev=${previousId}`;
   const stop = monitorLink(monitor.id, "stop", monitor.locale);
   const lines = added.map((issue) => `${issue.title}${issue.route ? ` (${issue.route})` : ""}`);
+  const prompt = agentPrompt({ url: check.url, createdAt: check.createdAt, issues: added, locale: monitor.locale });
   return sendEmail({
     from: FROM(),
     to: monitor.email,
     replyTo: ownerEmail(),
     subject: T.alertSubject(added.length, host),
-    text: `${T.alertIntro(added.length, host)}\n\n${lines.map((l) => `- ${l}`).join("\n")}\n\n${T.alertCta}: ${report}\n\n${T.alertScope}\n${T.stop}: ${stop}\n\n${T.sign}`,
+    text: `${T.alertIntro(added.length, host)}\n\n${lines.map((l) => `- ${l}`).join("\n")}\n\n${T.alertCta}: ${report}\n\n${T.alertPrompt}\n\n${prompt}\n\n${T.alertScope}\n${T.stop}: ${stop}\n\n${T.sign}`,
     html: layout(
-      [escapeHtml(T.alertIntro(added.length, host)), `<ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`],
+      [
+        escapeHtml(T.alertIntro(added.length, host)),
+        `<ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`,
+        escapeHtml(T.alertPrompt),
+        `<span style="display:block;white-space:pre-wrap;word-break:break-word;font-family:Menlo,Consolas,monospace;font-size:13px;background:#f4f4f1;border:1px solid #ddd;border-radius:8px;padding:12px">${escapeHtml(prompt)}</span>`,
+      ],
       { label: T.alertCta, href: report },
       [escapeHtml(T.alertScope), `<a href="${escapeHtml(stop)}">${escapeHtml(T.stop)}</a>`, escapeHtml(T.sign)],
     ),
@@ -149,6 +169,31 @@ export type CreateResult =
   | { status: "payment_required"; monitorId: string }
   | { status: "forbidden" | "limit" | "rate_limited" };
 
+/** O e-mail já usa o app grátis dele? Só conta o que está ligado: um pedido nunca confirmado não gasta a vaga. */
+async function freeMonitorTaken(email: string, exceptId?: string): Promise<boolean> {
+  let query = db().from("monitors").select("id", { count: "exact", head: true }).ilike("email", emailPattern(email)).eq("status", "active");
+  if (exceptId) query = query.neq("id", exceptId);
+  const { count, error } = await query;
+  if (error) throw error;
+  return (count ?? 0) >= FREE_MONITORS_PER_EMAIL;
+}
+
+/** Manda a confirmação de novo, no máximo uma por RESEND_MS (created_at de um pedido pendente marca o último envio). */
+async function resendConfirmation(monitor: MonitorRow): Promise<boolean> {
+  const cutoff = new Date(Date.now() - RESEND_MS).toISOString();
+  const { data, error } = await db().from("monitors").update({ created_at: new Date().toISOString() }).eq("id", monitor.id).eq("status", "pending").lt("created_at", cutoff).select("id").maybeSingle();
+  if (error) throw error;
+  // já saiu um há pouco: a tela continua dizendo para olhar o e-mail
+  return data ? sendOrReopen(monitor) : true;
+}
+
+/** Manda a confirmação. Se o envio falhar, a marca volta no tempo, para a pessoa poder pedir de novo em seguida. */
+async function sendOrReopen(monitor: MonitorRow): Promise<boolean> {
+  if (await sendConfirmation(monitor)) return true;
+  await db().from("monitors").update({ created_at: new Date(Date.now() - RESEND_MS - 1000).toISOString() }).eq("id", monitor.id);
+  return false;
+}
+
 /**
  * Cria o monitor a partir de um relatório. Só quem criou o teste (o token de apagar está no navegador dessa
  * pessoa) pode. O próprio relatório vira a base da primeira comparação. Se o mesmo e-mail já monitora a mesma
@@ -160,16 +205,18 @@ export async function createMonitor(input: { checkId: string; deleteToken: strin
 
   const { data: existing, error: findError } = await db()
     .from("monitors")
-    .select("id, url, email, locale, status")
+    .select("id, url, email, locale, status, created_at")
     .eq("email", input.email)
     .eq("url", url)
     .neq("status", "stopped")
     .maybeSingle();
   if (findError) throw findError;
   if (existing?.status === "active") return { status: "active", emailed: false };
-  const subscribed = await hasActiveSubscription(input.email);
+  const free = MONITOR_FREE && !(await freeMonitorTaken(input.email));
+  const subscribed = free || (await hasActiveSubscription(input.email));
+  if (!subscribed && MONITOR_FREE) return { status: "limit" };
   if (existing && !subscribed) return { status: "payment_required", monitorId: existing.id as string };
-  if (existing) return { status: "pending", emailed: await sendConfirmation(existing as MonitorRow) };
+  if (existing) return { status: "pending", emailed: await resendConfirmation(existing as MonitorRow) };
 
   const since = new Date(Date.now() - 86400_000).toISOString();
   const [{ count: byIp }, { count: byEmail }] = await Promise.all([
@@ -186,9 +233,9 @@ export async function createMonitor(input: { checkId: string; deleteToken: strin
     .select("id, url, email, locale")
     .single();
   if (error) throw error;
-  // sem assinatura: o monitor espera o pagamento (o webhook liga); com assinatura: a confirmação por e-mail de sempre
+  // sem assinatura nem vaga grátis: o monitor espera o pagamento (o webhook liga); nos outros casos: a confirmação por e-mail de sempre
   if (!subscribed) return { status: "payment_required", monitorId: data.id as string };
-  return { status: "pending", emailed: await sendConfirmation(data as MonitorRow) };
+  return { status: "pending", emailed: await sendOrReopen(data as MonitorRow) };
 }
 
 /**
@@ -214,9 +261,9 @@ export async function stopMonitorsForEmail(email: string): Promise<number> {
   return data?.length ?? 0;
 }
 
-/** Confirma (liga) ou para o monitor. Devolve o estado novo, ou null se não existe. */
-export async function setMonitorStatus(id: string, action: "confirm" | "stop"): Promise<{ status: MonitorStatus; url: string } | null> {
-  const { data: monitor, error } = await db().from("monitors").select("id, url, status, baseline_check_id").eq("id", id).maybeSingle();
+/** Confirma (liga) ou para o monitor. Devolve o estado novo, "limit" (o app grátis já está em uso) ou null se não existe. */
+export async function setMonitorStatus(id: string, action: "confirm" | "stop"): Promise<{ status: MonitorStatus | "limit"; url: string } | null> {
+  const { data: monitor, error } = await db().from("monitors").select("id, url, email, status, baseline_check_id").eq("id", id).maybeSingle();
   if (error) throw error;
   if (!monitor) return null;
   const now = new Date();
@@ -225,10 +272,12 @@ export async function setMonitorStatus(id: string, action: "confirm" | "stop"): 
     return { status: "stopped", url: monitor.url as string };
   }
   if (monitor.status === "pending") {
+    const email = monitor.email as string;
+    if (MONITOR_FREE && (await freeMonitorTaken(email, id)) && !(await hasActiveSubscription(email))) return { status: "limit", url: monitor.url as string };
     // a primeira execução fica para o próximo agendamento: o relatório de hoje já é a base
     await db().from("monitors").update({ status: "active", confirmed_at: now.toISOString(), next_run_at: now.toISOString() }).eq("id", id);
     // assinante confirmado pelo e-mail: o relatório que originou o monitor sai completo
-    if (monitor.baseline_check_id) await unlockCheck(monitor.baseline_check_id as string, `monitor:${id}`);
+    if (!REPORT_FREE && monitor.baseline_check_id) await unlockCheck(monitor.baseline_check_id as string, `monitor:${id}`);
     return { status: "active", url: monitor.url as string };
   }
   return { status: monitor.status as MonitorStatus, url: monitor.url as string };
@@ -290,7 +339,7 @@ export async function runMonitorCheck(monitorId: string, checkId: string, locale
   let alerted = false;
   if (monitor.status === "active" && previous?.status === "done" && previous.result) {
     const problems = newProblems(previous.result, current.result, monitor.locale);
-    if (problems.length) alerted = await sendAlert(monitor, problems, checkId, previous.id);
+    if (problems.length) alerted = await sendAlert(monitor, problems, { id: checkId, url: current.result.finalUrl, createdAt: current.createdAt }, previous.id);
   }
 
   const update: Record<string, unknown> = { baseline_check_id: checkId, running_check_id: null };

@@ -1,4 +1,3 @@
-import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Bot, Bug, EyeOff, FileWarning, Globe, KeyRound, Link2, MonitorSmartphone, MousePointerClick, Route, Share2, ShieldCheck, Timer, Trash2, Unplug } from "lucide-react";
@@ -8,7 +7,7 @@ import { FaqList, type FaqItem } from "@/components/FaqList";
 import { WaitlistTracker } from "@/components/waitlist/WaitlistTracker";
 import { buttonClasses } from "@/components/ui/Button";
 import { CHECK_LIMIT_PER_HOUR } from "@/lib/check/types";
-import { FOUNDING_PATH, MONITOR_ON_SALE } from "@/lib/founding";
+import { MONITOR_FREE, PRICING_ANCHOR, PRO_PRICE } from "@/lib/founding";
 import { HTML_LANG, localePath, type Locale } from "@/lib/i18n";
 import { PLATFORMS } from "@/lib/platforms";
 import { SITE_NAME } from "@/lib/site";
@@ -57,8 +56,8 @@ const en = {
     { title: "Delete it anytime", text: "From the browser you used, delete the report and its screenshots with one click." },
   ],
   fullTitle: "Want this check every day?",
-  fullText: `The free check runs once. The ${SITE_NAME} Monitor runs it every day on your live app, automatically, and emails you only when something new breaks. US$ 19/month, cancel yourself anytime.`,
-  founding: "See the Monitor",
+  fullText: `The check runs once. The ${SITE_NAME} Monitor repeats it every day on your live app, on its own, and emails you only when something new breaks, with the fix prompt. Free for one app: turn it on from your report.`,
+  founding: "See the plans",
   faqTitle: "Questions",
   faq: [
     {
@@ -67,7 +66,7 @@ const en = {
     },
     {
       q: "What's free, and what's paid?",
-      a: `The check is free and shows the result right away: how many problems, what kind, and the most serious one in full. The full report, with every problem, the evidence, steps to reproduce, the prompt for your coding agent and re-checks after your fixes, is ${REPORT_UNLOCK_PRICES.en.label}, one-time, unlocked right on the report. If the check finds at most one problem, the report is free in full.`,
+      a: `The check, the full report (every problem, the evidence, steps to reproduce and the prompt for your coding agent), the re-checks and the daily monitoring of one app are free. Nothing is on sale today. Pro, planned at ${PRO_PRICE}/month, will add checks every hour, the area behind the login, history and alerts on Slack and webhook.`,
     },
     {
       q: "Will it change anything in my app?",
@@ -91,7 +90,7 @@ const en = {
     },
     {
       q: "Do I need an account or an email?",
-      a: "No. Paste a URL and run the check. The email is optional: leave it if you want to join the launch list. You only enter an email at checkout, if you buy the full report.",
+      a: "No. Paste a URL and run the check. You only leave an email if you turn on the daily monitor, so we can send you the alerts.",
     },
   ] as FaqItem[],
 };
@@ -136,8 +135,8 @@ const pt: CheckCopy = {
     { title: "Apague quando quiser", text: "No navegador que você usou, apague o relatório e as capturas de tela com um clique." },
   ],
   fullTitle: "Quer este teste todo dia?",
-  fullText: `O teste grátis roda uma vez. O ${SITE_NAME} Monitor roda todo dia no seu app publicado, sozinho, e te avisa por e-mail só quando algo novo quebra. US$ 19/mês, cancele sozinho quando quiser.`,
-  founding: "Conhecer o Monitor",
+  fullText: `O teste roda uma vez. O ${SITE_NAME} Monitor repete tudo todo dia no seu app no ar, sozinho, e te avisa por e-mail só quando algo novo quebra, com o prompt de correção. Grátis para um app: ligue no seu relatório.`,
+  founding: "Ver os planos",
   faqTitle: "Dúvidas",
   faq: [
     {
@@ -146,7 +145,7 @@ const pt: CheckCopy = {
     },
     {
       q: "O que é grátis e o que é pago?",
-      a: `O teste é grátis e mostra o resultado na hora: quantos problemas, de que tipo e o mais grave inteiro. O relatório completo, com todos os problemas, a evidência, os passos para reproduzir, o prompt para o seu agente de IA e o reteste depois das correções, custa ${REPORT_UNLOCK_PRICES.pt.label}, pagamento único, e desbloqueia no próprio relatório. Se o teste achar no máximo um problema, o relatório sai inteiro de graça.`,
+      a: `O teste, o relatório completo (todos os problemas, a evidência, os passos para reproduzir e o prompt para o seu agente de IA), os retestes e o monitoramento diário de um app são grátis. Hoje não há nada à venda. O Pro, com preço previsto de ${PRO_PRICE}/mês, vai trazer teste de hora em hora, a área com login, histórico e alertas no Slack e por webhook.`,
     },
     {
       q: "Ele muda alguma coisa no meu app?",
@@ -170,7 +169,7 @@ const pt: CheckCopy = {
     },
     {
       q: "Preciso de conta ou de e-mail?",
-      a: "Não. Cole uma URL e rode o teste. O e-mail é opcional: deixe se quiser entrar na lista de lançamento. Você só coloca um e-mail no pagamento, se comprar o relatório completo.",
+      a: "Não. Cole uma URL e rode o teste. Você só deixa um e-mail se ligar o monitor diário, para receber os alertas.",
     },
   ],
 };
@@ -257,7 +256,7 @@ export function CheckLanding({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {MONITOR_ON_SALE && (
+      {MONITOR_FREE && (
       <section aria-labelledby="full-heading" className="container-page pt-16 sm:pt-24">
         <div className="rounded-md border border-line-strong bg-surface p-6 sm:p-10">
           <FileWarning aria-hidden="true" className="h-7 w-7 text-accent" />
@@ -266,7 +265,7 @@ export function CheckLanding({ locale }: { locale: Locale }) {
           </h2>
           <p className="mt-3 max-w-2xl text-muted">{t.fullText}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link href={localePath(locale, FOUNDING_PATH)} data-cta="check_founding" className={buttonClasses("primary", "lg", "h-auto !whitespace-normal py-3")}>
+            <Link href={localePath(locale, `/#${PRICING_ANCHOR}`)} data-cta="check_plans" className={buttonClasses("primary", "lg", "h-auto !whitespace-normal py-3")}>
               {t.founding}
             </Link>
           </div>

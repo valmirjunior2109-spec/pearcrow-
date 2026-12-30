@@ -7,53 +7,53 @@ import { Input } from "@/components/ui/Input";
 import { PixelIcon, PixelLoader } from "@/components/ui/Pixel";
 import { track } from "@/lib/analytics";
 import { deleteTokenKey } from "@/lib/check/types";
-import { FOUNDING_NEXT_PRICE, FOUNDING_PRICE_ENDS, FOUNDING_TERMS } from "@/lib/founding";
+import { ProInterest } from "@/components/ProInterest";
+import { HOME_COPY } from "@/content/home";
+import { PRO_PRICE } from "@/lib/founding";
 import { attribution, sendFunnelEvent } from "@/lib/funnel";
 import { apiError, type Locale } from "@/lib/i18n";
 import { WAITLIST_EMAIL_RE } from "@/lib/waitlist";
 
 const COPY = {
   en: {
-    badge: "Pearcrow Monitor · US$ 19/month",
-    title: (host: string) => `Check ${host} every day`,
+    badge: "Pearcrow Monitor · Free for one app",
+    title: (host: string) => `Watch ${host} every day`,
     lead: (problems: number) =>
       problems === 0
         ? "Everything passed today. The next deploy can change that: get an email the day something breaks."
-        : `Fix ${problems === 1 ? "this problem" : `these ${problems} problems`}, then know right away if ${problems === 1 ? "it comes" : "they come"} back or something new breaks.`,
-    text: "Every day Pearcrow runs this same check on your public pages and emails you only when a NEW problem shows up, compared with the previous day. Nothing that was already broken gets repeated. Fully automatic.",
-    scope: "The agent repeats the same tour of your public screens every day, and we only email you about what broke twice in a row. The area behind the login isn't in the monitor yet, because we don't save passwords. US$ 19/month, card via Stripe, cancel yourself anytime at /billing. One subscription covers up to 3 apps monitored with this email.",
-    why: `Founding price until ${FOUNDING_PRICE_ENDS.en}, then ${FOUNDING_NEXT_PRICE}/month for new subscribers. Subscribe before and yours stays US$ 19 while you stay subscribed, login flows included when they launch. First payment refundable on request within ${FOUNDING_TERMS.refundDays} days.`,
-    includesReport: "Subscribing also unlocks this full report, at no extra cost.",
+        : `Fix ${problems === 1 ? "this problem" : `these ${problems} problems`}, and we'll tell you if ${problems === 1 ? "it comes" : "they come"} back or something new breaks.`,
+    text: "Every day Pearcrow runs this check on your public pages, on its own. When a NEW problem shows up, you get an email with the error and the fix prompt for Claude Code or Cursor. What was already broken isn't repeated.",
+    scope: "The area behind the login isn't in the daily check yet, because we don't save passwords. Every email has a link to stop.",
     email: "Email for the alerts",
-    submit: "Turn on daily check · US$ 19/mo",
-    sending: "Opening checkout…",
+    submit: "Turn on daily check, free",
+    sending: "Turning on…",
     badEmail: "Enter a valid email address, like you@company.com.",
     error: "We couldn't turn on the monitor. Please try again.",
     pending: (email: string) => `Almost there: confirm in the email we sent to ${email}.`,
-    pendingNoMail: "Almost there: we'll email you a confirmation link.",
-    pendingHint: "The monitor only starts after you confirm, so no one can sign up someone else's email.",
+    pendingNoMail: "We couldn't send the confirmation email. Reload the page and try again.",
+    pendingHint: "The monitor only starts after you confirm, so no one can sign up someone else's email. Can't find it? Check your spam folder.",
     active: "This app is already monitored for this email. You'll hear from us when something new breaks.",
+    proLead: `Need checks every hour, behind the login, or alerts on Slack? That's Pro, planned at ${PRO_PRICE}/month. It isn't on sale yet.`,
   },
   pt: {
-    badge: "Pearcrow Monitor · US$ 19/mês",
-    title: (host: string) => `Verificar ${host} todo dia`,
+    badge: "Pearcrow Monitor · Grátis para um app",
+    title: (host: string) => `Vigiar ${host} todo dia`,
     lead: (problems: number) =>
       problems === 0
         ? "Tudo passou hoje. O próximo deploy pode mudar isso: receba um e-mail no dia em que algo quebrar."
-        : `Corrija ${problems === 1 ? "este problema" : `estes ${problems} problemas`} e saiba na hora se ${problems === 1 ? "ele voltar" : "eles voltarem"} ou se algo novo quebrar.`,
-    text: "Todo dia a Pearcrow roda este mesmo teste nas suas páginas públicas e te avisa por e-mail só quando aparece um problema NOVO, comparado com o dia anterior. O que já estava quebrado não se repete. Tudo automático.",
-    scope: "O agente repete o mesmo caminho nas suas telas públicas todo dia, e só avisamos do que quebrou duas vezes seguidas. A área com login ainda não entra no monitor, porque não salvamos senhas. US$ 19/mês no cartão pelo Stripe, cancele sozinho quando quiser em /billing. Uma assinatura cobre até 3 apps monitorados com este e-mail.",
-    why: `Preço de fundador até ${FOUNDING_PRICE_ENDS.pt}; depois, ${FOUNDING_NEXT_PRICE}/mês para quem assinar. Assine antes e o seu fica em US$ 19 enquanto seguir assinando, com os fluxos de login inclusos quando entrarem. Primeira mensalidade reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias.`,
-    includesReport: "Assinando, este relatório completo também abre, sem custo extra.",
+        : `Corrija ${problems === 1 ? "este problema" : `estes ${problems} problemas`}, e a gente avisa se ${problems === 1 ? "ele voltar" : "eles voltarem"} ou se algo novo quebrar.`,
+    text: "Todo dia a Pearcrow roda este teste nas suas páginas públicas, sozinha. Quando aparece um problema NOVO, você recebe um e-mail com o erro e o prompt de correção para o Claude Code ou o Cursor. O que já estava quebrado não se repete.",
+    scope: "A área com login ainda não entra no teste diário, porque não salvamos senhas. Todo e-mail tem um link para parar.",
     email: "E-mail para os alertas",
-    submit: "Ligar verificação diária · US$ 19/mês",
-    sending: "Abrindo o pagamento…",
+    submit: "Ligar teste diário, grátis",
+    sending: "Ligando…",
     badEmail: "Digite um e-mail válido, como voce@empresa.com.",
     error: "Não conseguimos ligar o monitor. Tente de novo.",
     pending: (email: string) => `Quase lá: confirme no e-mail que enviamos para ${email}.`,
-    pendingNoMail: "Quase lá: vamos te mandar um link de confirmação por e-mail.",
-    pendingHint: "O monitor só começa depois da confirmação, para ninguém cadastrar o e-mail de outra pessoa.",
+    pendingNoMail: "Não conseguimos enviar o e-mail de confirmação. Recarregue a página e tente de novo.",
+    pendingHint: "O monitor só começa depois da confirmação, para ninguém cadastrar o e-mail de outra pessoa. Não achou? Veja no spam.",
     active: "Este app já é monitorado para este e-mail. Você recebe um aviso quando algo novo quebrar.",
+    proLead: `Precisa de teste de hora em hora, da área com login ou de alertas no Slack? Isso é o Pro, com preço previsto de ${PRO_PRICE}/mês. Ainda não está à venda.`,
   },
 } satisfies Record<Locale, unknown>;
 
@@ -67,11 +67,12 @@ function hostOf(url: string): string {
 
 /**
  * O monitor contínuo, oferecido no relatório: só para quem criou o teste (o token de apagar está neste navegador),
- * porque o monitor usa este relatório como a primeira base de comparação. Sem assinatura ativa, vai para o Checkout do Stripe
- * (US$ 19/mês) e o webhook liga o monitor depois do pagamento; com assinatura, liga depois da confirmação por e-mail.
+ * porque o monitor usa este relatório como a primeira base de comparação. Um app por e-mail é grátis e liga depois da
+ * confirmação por e-mail. Com MONITOR_FREE desligado (lib/founding.ts), a API manda para o Checkout do Stripe.
  */
-export function MonitorOffer({ checkId, appUrl, locale, problems, locked = false }: { checkId: string; appUrl: string; locale: Locale; problems: number; locked?: boolean }) {
+export function MonitorOffer({ checkId, appUrl, locale, problems }: { checkId: string; appUrl: string; locale: Locale; problems: number }) {
   const t = COPY[locale];
+  const pro = HOME_COPY[locale].plans.pro;
   const ids = { email: useId(), error: useId(), honeypot: useId() };
   const [token, setToken] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -150,17 +151,6 @@ export function MonitorOffer({ checkId, appUrl, locale, problems, locked = false
       <p className="mt-3 max-w-2xl text-lg font-semibold">{t.lead(problems)}</p>
       <p className="mt-2 max-w-2xl text-lg text-muted">{t.text}</p>
       <p className="mt-2 max-w-2xl text-sm text-muted">{t.scope}</p>
-      {/* o produto ainda está no começo: o motivo para pagar agora fica junto do botão */}
-      <p className="mt-2 flex max-w-2xl items-start gap-2 text-sm font-semibold">
-        <PixelIcon name="pass" size={14} className="mt-0.5 shrink-0 text-success" />
-        {t.why}
-      </p>
-      {locked && (
-        <p className="mt-2 flex max-w-2xl items-start gap-2 text-sm font-semibold">
-          <PixelIcon name="pass" size={14} className="mt-0.5 shrink-0 text-success" />
-          {t.includesReport}
-        </p>
-      )}
 
       {state === "pending" || state === "active" ? (
         <div className="mt-5 rounded-md border border-line bg-surface p-4">
@@ -215,6 +205,10 @@ export function MonitorOffer({ checkId, appUrl, locale, problems, locked = false
       <p id={ids.error} role="alert" className={error ? "mt-2 font-semibold text-critical" : "sr-only"}>
         {error ?? ""}
       </p>
+      <div className="mt-6 max-w-xl border-t border-line pt-5">
+        <p className="mb-3 text-[15px]">{t.proLead}</p>
+        <ProInterest place="report" label={pro.cta} done={pro.done} note={pro.note} doneNote={pro.doneNote} />
+      </div>
     </section>
   );
 }

@@ -1,14 +1,13 @@
-import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import Link from "next/link";
 import {
   ArrowRight,
   Bot,
   Box,
   Check,
+  Clock,
   Database,
   FileSearch,
   KeyRound,
-  Lock,
   MousePointerClick,
   Plug,
   ScanSearch,
@@ -28,6 +27,7 @@ import { ProductDemo } from "@/components/home/ProductDemo";
 import { STILLWORKS_COMMAND } from "@/components/home/StillworksCommand";
 import { TerminalPlayback } from "@/components/home/TerminalPlayback";
 import { FaqList } from "@/components/FaqList";
+import { ProInterest } from "@/components/ProInterest";
 import { Reveal } from "@/components/Reveal";
 import { buttonClasses } from "@/components/ui/Button";
 import { PixelIcon } from "@/components/ui/Pixel";
@@ -36,7 +36,7 @@ import { FoundingCheckoutButton } from "@/components/waitlist/FoundingCheckoutBu
 import { WaitlistTracker } from "@/components/waitlist/WaitlistTracker";
 import { HOME_COPY } from "@/content/home";
 import { cn } from "@/lib/cn";
-import { BILLING_PATH, FOUNDING_PATH, FOUNDING_TERMS_ANCHOR, FOUNDING_PLAN_ON_SALE, MONITOR_ON_SALE, PRICING_ANCHOR, stillworksLink } from "@/lib/founding";
+import { BILLING_PATH, FOUNDING_PATH, FOUNDING_TERMS_ANCHOR, FOUNDING_PLAN_ON_SALE, MONITOR_FREE, MONITOR_ON_SALE, PRICING_ANCHOR, stillworksLink } from "@/lib/founding";
 import { HTML_LANG, localePath, type Locale } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -44,13 +44,12 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
  * A home nos dois idiomas: a estrutura é a mesma, os textos vêm de content/home.tsx.
  *
  * A história, na ordem (2026-12-18): o hero com a promessa e o teste grátis e, ao lado, um relatório de exemplo; o
- * problema; como funciona; preços (uma oferta: o teste grátis e o relatório completo); segurança e privacidade; o
- * roadmap (Check hoje; Monitor, Cloud, Workbench e Agent depois); dúvidas e o convite final, de novo com o teste.
- * Com MONITOR_ON_SALE (lib/founding.ts) em true, voltam o card do Monitor, a seção stillworks vs Cloud e a tela do Monitor.
+ * problema; como funciona, com a tela do Monitor; preços (grátis todo dia; Pro em breve); segurança e privacidade; o
+ * roadmap (Check e Monitor hoje; Pro, Cloud, Workbench e Agent depois); dúvidas e o convite final, de novo com o teste.
+ * Com MONITOR_ON_SALE (lib/founding.ts) em true, volta a seção stillworks vs Cloud.
  *
- * Posicionamento (2026-12-17, docs/marca/posicionamento.md): a Pearcrow é a marca; o stillworks (open source) é a
- * porta para quem usa terminal e agente, o formulário do hero é a porta do Cloud. O que se vende é o relatório
- * completo e o Pearcrow Monitor (US$ 19/mês, automático), em #pricing. As âncoras #how-it-works, #pricing, #faq e
+ * Posicionamento (2026-12-30, docs/marca/posicionamento.md): monitoramento contínuo sem configurar nada. O formulário
+ * do hero é a porta: do teste grátis sai o relatório, e nele a pessoa liga o monitor diário. As âncoras #how-it-works, #pricing, #faq e
  * #early-access continuam existindo: o cabeçalho e links antigos (README do stillworks, guias, posts) apontam para elas.
  */
 
@@ -62,6 +61,8 @@ const ECOSYSTEM_ICONS = [Terminal, Cloud];
 const PROBLEM_ICONS = [Bot, CloudOff, EyeOff, KeyRound];
 const STEP_ICONS = [Plug, ScanSearch, MousePointerClick, FileSearch];
 const PRIVACY_ICONS = [KeyRound, ShieldCheck, Box, Database];
+/** Quantas etapas do roadmap já existem (Check e Monitor): ganham a borda verde. */
+const ROADMAP_LIVE = 2;
 const TOOLS = ["Claude Code", "Lovable", "Base44", "Bolt", "Replit", "Cursor", "v0"];
 
 
@@ -87,7 +88,7 @@ function homeJsonLd(locale: Locale): string {
       description: t.meta.description,
       offers: [
         { "@type": "Offer", name: "Pearcrow Check", price: "0", priceCurrency: "USD" },
-        { "@type": "Offer", name: t.plans.report.name, price: String(REPORT_UNLOCK_PRICES[locale].amount / 100), priceCurrency: REPORT_UNLOCK_PRICES[locale].currency.toUpperCase() },
+        { "@type": "Offer", name: "Pearcrow Monitor", price: "0", priceCurrency: "USD" },
       ],
     },
     {
@@ -324,7 +325,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             </h2>
             <p className="mt-4 text-lg text-muted">{t.how.sub}</p>
           </Reveal>
-          {MONITOR_ON_SALE && (
+          {(MONITOR_FREE || MONITOR_ON_SALE) && (
             <Reveal delay={120}>
               <MonitorConsole locale={locale} />
             </Reveal>
@@ -400,7 +401,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       </section>
       )}
 
-      {/* ---------- 5. preços: o teste grátis, o relatório completo e o Monitor ---------- */}
+      {/* ---------- 5. preços: grátis todo dia e o Pro, em breve ---------- */}
       <section id={PRICING_ANCHOR} aria-labelledby="pricing-heading" className="container-page scroll-mt-20 py-20 sm:py-28">
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">{t.plans.eyebrow}</p>
@@ -432,31 +433,27 @@ export function HomePage({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* o relatório completo pago: a única oferta. Desbloqueia no próprio relatório, depois do resumo grátis */}
+          {/* o Pro: ainda não existe, então o botão só conta o interesse */}
           <div className="flex flex-col rounded-md border border-line-strong bg-card p-6 sm:p-8">
-            <h3 className="flex items-center gap-2 text-xl font-bold">
-              <Lock aria-hidden="true" className="h-5 w-5 text-accent" />
-              {t.plans.report.name}
-            </h3>
-            <p className="mt-1 text-[15px] text-muted">{t.plans.report.tagline}</p>
-            <p className="mt-5 flex flex-wrap items-baseline gap-x-3">
-              <span className="text-5xl font-extrabold tracking-[-0.04em]">{t.plans.report.price}</span>
-              <span className="text-muted">{t.plans.report.cadence}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xl font-bold">{t.plans.pro.name}</h3>
+              <span className="border border-accent px-2 py-0.5 font-pixel text-xs uppercase tracking-[0.06em] text-accent">{t.plans.pro.badge}</span>
+            </div>
+            <p className="mt-1 text-[15px] text-muted">{t.plans.pro.tagline}</p>
+            <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
+              <span className="text-5xl font-extrabold tracking-[-0.04em]">{t.plans.pro.price}</span>
+              <span className="text-muted">{t.plans.pro.cadence}</span>
             </p>
             <ul className="mt-6 grid gap-3">
-              {t.plans.report.items.map((item) => (
+              {t.plans.pro.items.map((item) => (
                 <li key={item} className="flex items-start gap-3">
-                  <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-success" />
+                  <Clock aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-muted" />
                   {item}
                 </li>
               ))}
             </ul>
             <div className="mt-auto pt-8">
-              <Link href={to("/check/example")} data-cta="pricing_example_report" className={buttonClasses("secondary", "lg", "w-full")}>
-                {t.plans.report.cta}
-                <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
-              <p className="mt-3 text-sm text-muted">{t.plans.report.note}</p>
+              <ProInterest place="home" label={t.plans.pro.cta} done={t.plans.pro.done} note={t.plans.pro.note} doneNote={t.plans.pro.doneNote} />
             </div>
           </div>
 
@@ -530,7 +527,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {/* ---------- 7. roadmap: o que existe hoje (uma oferta) e para onde a Pearcrow vai ---------- */}
+      {/* ---------- 7. roadmap: o que existe hoje e para onde a Pearcrow vai ---------- */}
       <section id="roadmap" aria-labelledby="roadmap-heading" className="scroll-mt-20 border-y border-line bg-surface">
         <div className="container-page py-20 sm:py-28">
           <Reveal className="max-w-2xl">
@@ -540,14 +537,14 @@ export function HomePage({ locale }: { locale: Locale }) {
             </h2>
             <p className="mt-4 text-lg text-muted">{t.roadmap.sub}</p>
           </Reveal>
-          <ol className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <ol className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {t.roadmap.stages.map(({ name, status, text }, index) => (
-              <Reveal as="li" key={name} delay={index * 70} className={cn("flex flex-col rounded-md bg-card p-5", index === 0 ? "border-2 border-success" : "border border-line")}>
-                <span className={cn("font-pixel text-xs font-bold uppercase tracking-[0.06em]", index === 0 ? "text-success" : "text-muted")}>
+              <Reveal as="li" key={name} delay={index * 70} className={cn("flex flex-col rounded-md bg-card p-5", index < ROADMAP_LIVE ? "border-2 border-success" : "border border-line")}>
+                <span className={cn("font-pixel text-xs font-bold uppercase tracking-[0.06em]", index < ROADMAP_LIVE ? "text-success" : "text-muted")}>
                   {String(index + 1).padStart(2, "0")} · {status}
                 </span>
                 <h3 className="mt-3 text-lg font-bold">{name}</h3>
-                <p className={cn("mt-1.5 text-[15px]", index === 0 ? "text-ink" : "text-muted")}>{text}</p>
+                <p className={cn("mt-1.5 text-[15px]", index < ROADMAP_LIVE ? "text-ink" : "text-muted")}>{text}</p>
               </Reveal>
             ))}
           </ol>

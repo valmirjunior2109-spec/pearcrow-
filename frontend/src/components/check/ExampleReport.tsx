@@ -7,20 +7,19 @@ import { CopyButton } from "@/components/check/CopyButton";
 import { WaitlistTracker } from "@/components/waitlist/WaitlistTracker";
 import { EXAMPLE_CREATED_AT, EXAMPLE_PASSED, exampleResult } from "@/lib/check/example";
 import { agentPrompt, buildIssues, countIssues, countParts, formatWhen, problemCount } from "@/lib/check/issues";
-import { REPORT_UNLOCK_PRICES } from "@/lib/check/unlock";
 import { sendFunnelEvent } from "@/lib/funnel";
 import { HTML_LANG, type Locale } from "@/lib/i18n";
 
 /**
  * O relatório completo de exemplo, com os mesmos componentes do relatório de verdade: quem ainda não tem uma URL à mão,
- * ou quer saber pelo que pagaria, vê o que recebe antes de testar.
+ * vê o que recebe antes de testar.
  */
 
 const COPY = {
   en: {
     eyebrow: "Example report",
-    title: "What a full report looks like",
-    lead: "A real check of our own demo app, which has bugs on purpose. This is the full version, with every problem open.",
+    title: "What a report looks like",
+    lead: "A real check of our own demo app, which has bugs on purpose. Yours comes the same way, free: every problem open.",
     app: "App",
     when: "Checked on",
     found: (n: number, parts: string) => `${n} possible problems: ${parts}.`,
@@ -30,14 +29,14 @@ const COPY = {
     failed: "Couldn't copy automatically. Select the text below and copy it:",
     copyHint: "This is what you'd paste into Claude Code, Cursor or Lovable.",
     issues: "What the check found",
-    price: `On your app, you see the most serious problem in full, free: the page, the error and where to start. Pay ${REPORT_UNLOCK_PRICES.en.label}, once, only if you want the others.`,
+    price: "From your report, you turn on the daily check: Pearcrow repeats it every day and emails you when something new breaks. Free for one app.",
     ctaTitle: "Now check yours",
     cta: "Check my app free",
   },
   pt: {
     eyebrow: "Relatório de exemplo",
-    title: "Como é um relatório completo",
-    lead: "Um teste de verdade do nosso próprio app de demonstração, que tem bugs de propósito. Esta é a versão completa, com todos os problemas abertos.",
+    title: "Como é um relatório",
+    lead: "Um teste de verdade do nosso próprio app de demonstração, que tem bugs de propósito. O seu vem igual, de graça: com todos os problemas abertos.",
     app: "App",
     when: "Testado em",
     found: (n: number, parts: string) => `${n} possíveis problemas: ${parts}.`,
@@ -47,7 +46,7 @@ const COPY = {
     failed: "Não deu para copiar automaticamente. Selecione o texto abaixo e copie:",
     copyHint: "É isto que você colaria no Claude Code, no Cursor ou no Lovable.",
     issues: "O que o teste encontrou",
-    price: `No seu app, você vê o problema mais grave inteiro, de graça: a página, o erro e por onde começar. Pague ${REPORT_UNLOCK_PRICES.pt.label}, uma vez só, se quiser os outros.`,
+    price: "No seu relatório, você liga o teste diário: a Pearcrow repete tudo todo dia e te avisa por e-mail quando algo novo quebra. Grátis para um app.",
     ctaTitle: "Agora teste o seu",
     cta: "Testar meu app grátis",
   },

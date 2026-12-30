@@ -1,5 +1,5 @@
 import { ConfigError, UUID_RE } from "@/lib/server/db";
-import { setMonitorStatus, validMonitorToken } from "@/lib/server/monitors";
+import { MONITOR_LIMIT_MESSAGE, setMonitorStatus, validMonitorToken } from "@/lib/server/monitors";
 import { errorJson, json } from "@/lib/server/request";
 import { crossSite, readJson } from "@/lib/server/waitlist";
 
@@ -21,6 +21,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     const result = await setMonitorStatus(id, action);
     if (!result) return errorJson("Monitor not found.", 404, "NOT_FOUND");
+    if (result.status === "limit") return errorJson(MONITOR_LIMIT_MESSAGE, 409, "MONITOR_LIMIT");
     return json(result);
   } catch (error) {
     if (error instanceof ConfigError) return errorJson("The monitor isn't available right now.", 503, "NOT_CONFIGURED");

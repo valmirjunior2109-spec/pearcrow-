@@ -1,4 +1,3 @@
-import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import Link from "next/link";
 import type { FaqItem } from "@/components/FaqList";
 import { CHECK_LIMIT_PER_HOUR } from "@/lib/check/types";
@@ -14,6 +13,7 @@ import {
   FOUNDING_PRICE_WHY_TITLE,
   FOUNDING_PRICE_WHY_TITLE_PT,
   FOUNDING_TERMS,
+  PRO_PRICE,
   STILLWORKS_URL,
 } from "@/lib/founding";
 import type { Locale } from "@/lib/i18n";
@@ -23,16 +23,16 @@ import { SUPPORT_EMAIL } from "@/lib/site";
  * Os textos da home nos dois idiomas. A estrutura (seções, ícones, componentes) fica em components/home/HomePage.tsx;
  * aqui só o que se lê.
  *
- * Posicionamento (2026-12-17, docs/marca/posicionamento.md): o stillworks vem na frente, como o loop de verificação open
- * source para agentes de IA (Node.js/TypeScript). O Pearcrow Cloud (teste grátis, relatório pago e Monitor de
- * US$ 19/mês, automáticos) é a versão sem terminal para o app publicado; o Pearcrow Agent é planejado.
+ * Posicionamento (2026-12-30, docs/marca/posicionamento.md): monitoramento contínuo sem configurar nada. A pessoa cola a
+ * URL uma vez e a Pearcrow testa o app publicado todo dia; o teste grátis é a porta de entrada. O Pro (de hora em hora,
+ * com login, histórico, Slack e webhook) ainda não existe e aparece sempre como "em breve".
  *
  * Regra de honestidade: "disponível" só o que roda hoje neste repositório:
  *   - o teste grátis das páginas públicas (lib/check/run.ts), com o relatório para o agente e o "testar de novo";
  *   - o teste de cadastro (lib/check/signup.ts, beta), só depois da meta tag de verificação (lib/server/signup-verify.ts);
- *   - o Monitor diário das páginas públicas (lib/server/monitors.ts), pago;
+ *   - o Monitor diário das páginas públicas (lib/server/monitors.ts), grátis para um app por e-mail, com alerta por e-mail;
  *   - o stillworks (CLI e servidor MCP, open source).
- * O pago é o Pearcrow Monitor (US$ 19/mês, automático, sem trabalho manual): o monitor diário das páginas públicas.
+ * O monitor é DIÁRIO: não escrever "24/7", "de hora em hora" nem "na hora" fora do que está marcado como "em breve".
  * A checagem de falhas comuns de segurança roda no teste e no Monitor (lib/check/security.ts); a correção no GitHub é do
  * plano (lib/server/fix.ts). Login e checkout automáticos, monitoramento contínuo de jornadas e o teste de permissões com
  * dois usuários estão em desenvolvimento.
@@ -43,9 +43,9 @@ const R = FOUNDING_TERMS.refundDays;
 
 const en = {
   meta: {
-    title: "Your AI built the app. See what it broke.",
+    title: "Your AI built the app. We watch it every day.",
     description:
-      "Pearcrow tests your app in a real browser, finds broken pages, JavaScript errors, failed requests and common security mistakes, and gives you the evidence to fix them, ready for your coding agent. Free check, no sign-up.",
+      "Paste your URL once. Pearcrow tests your live app every day in a real browser and emails you when something new breaks, with a fix prompt for Claude Code or Cursor. Free for one app, no SDK, no setup.",
     keywords: [
       "stillworks",
       "verification loop for AI coding agents",
@@ -63,17 +63,17 @@ const en = {
   },
   hero: {
     tag: "For apps built with Claude Code, Lovable, Base44, Bolt and Replit",
-    h1: "Your AI built the app. See what it broke.",
+    h1: "Your AI built the app. We watch it every day so it stays alive.",
     // o trecho do h1 que ganha o marca-texto amarelo
-    h1Mark: "See what it broke.",
-    sub: "Paste your URL. An agent uses your live app like a customer would and shows what breaks, with the evidence and a prompt your coding agent can use to fix it.",
+    h1Mark: "We watch it every day",
+    sub: "Paste your URL once. Our agent tests your live app every day like a real visitor and emails you when something new breaks, with a ready-to-paste fix prompt for Claude Code or Cursor.",
     description: "",
     commandLabel: "While you build · stillworks, free and open source",
     copy: "Copy",
     copied: "Copied",
     copyFailed: "Copy it from the box",
     github: "Star stillworks on GitHub",
-    noTerminal: "Paste your app's URL. The result takes one to two minutes.",
+    noTerminal: "Paste your app's URL. The first result takes one to two minutes.",
     ctaPrimary: "Test your app for free",
     previewCaption: "What the check gives you. Illustration: the app and its results are a made-up example.",
     liveLead: "App already live?",
@@ -192,12 +192,12 @@ const en = {
       { level: "warning", text: "TypeError on /dashboard: plan is undefined" },
     ] as { level: "critical" | "warning"; text: string }[],
     reportTitle: "Email",
-    reportText: "2 new problems, with the failing request, screenshots and a prompt for your coding agent",
+    reportText: "2 new problems, with the failing request and a prompt for your coding agent",
     reportAction: "Copy for Claude Code",
   },
   problem: {
     eyebrow: "The problem",
-    title: "The build passed. The app is still broken, or wide open.",
+    title: "It worked on launch day. Nobody checked since.",
     items: [
       {
         title: "Your agent says it's done",
@@ -205,7 +205,7 @@ const en = {
       },
       {
         title: "It breaks after the deploy",
-        text: "A missing environment variable, a 404 on a linked page, a request that returns 401 in production. It worked on your machine.",
+        text: "A missing environment variable, a 404 on a linked page, a request that returns 401 in production. It worked yesterday, and on your machine.",
       },
       {
         title: "Your users find it first",
@@ -231,14 +231,14 @@ const en = {
       {
         name: "Pearcrow Cloud",
         status: "Available for public pages",
-        text: "The same engine on your deployed app, with no terminal: a free summary in two minutes, the full report as a one-time purchase, and the Monitor, which checks every day and emails you when something new breaks (US$ 19/month).",
+        text: "The same checks on your deployed app, with no terminal: a free report in two minutes, and the Monitor, which checks every day and emails you when something new breaks.",
         cta: "Check my app free",
       },
     ],
   },
   how: {
     eyebrow: "How it works",
-    title: "From your URL to the fix, in four steps.",
+    title: "Paste the URL once. We take it from there.",
     sub: "No SDK, no install and no access to your code. Pearcrow opens the app you deployed the way a visitor uses it.",
     steps: [
       {
@@ -250,15 +250,15 @@ const en = {
         text: "In a real browser, it goes through your screens, clicks buttons, opens menus and fills in fields, and you watch it live. Whatever breaks is repeated to make sure. Nothing it does sends or changes data. It also looks for exposed secret keys and other common security mistakes.",
       },
       {
-        title: "You see the result right away",
-        text: `Free: how many problems, what kind, and the most serious one in full. For ${REPORT_UNLOCK_PRICES.en.label}, once, the full report: every problem with the failing request, the error and steps to reproduce, ready to paste into Claude Code or Cursor, plus re-checks.`,
+        title: "Turn on the daily check",
+        text: "You see the full report right away: every problem, the failing request and the steps to reproduce. Leave your email on it and Pearcrow repeats the test every day, on its own.",
       },
       {
-        title: "Fix it, then check again",
-        text: "Paste the prompt from the report into Claude Code, Cursor or Lovable, then run the check again to confirm.",
+        title: "Something broke? You get the fix prompt",
+        text: "We compare each day with the one before and email you only when something new breaks, with the error and a prompt to paste into Claude Code, Cursor or Lovable.",
       },
     ],
-    today: "Covers the public part of your app and, with a test account, the area behind the login. It never sends or changes data, so it stops before finishing a purchase.",
+    today: "The daily check covers the public part of your app. A check you run yourself can also use the area behind the login, with a test account. Neither sends or changes data, so they stop before finishing a purchase.",
   },
   privacy: {
     eyebrow: "Privacy-first",
@@ -298,12 +298,17 @@ const en = {
       {
         name: "Pearcrow Check",
         status: "Available now",
-        text: "A free real-browser check of your public pages, on desktop and phone, including common security mistakes like exposed secret keys. The full report adds every problem with evidence, steps to reproduce and the prompt for your coding agent.",
+        text: "A free real-browser check of your app, on desktop and phone, including common security mistakes like exposed secret keys. Every problem comes with evidence, steps to reproduce and the prompt for your coding agent.",
       },
       {
         name: "Pearcrow Monitor",
+        status: "Available now",
+        text: "The same check every day on your live app, with an email and a fix prompt only when something new breaks. Free for one app.",
+      },
+      {
+        name: "Pearcrow Pro",
         status: "Next",
-        text: "The same check every day on your live app, with an email only when something new breaks. Not on sale yet.",
+        text: `Checks every hour, the area behind the login, the history of what broke and when, and alerts on Slack and webhook. Planned at ${PRO_PRICE}/month. Not on sale yet.`,
       },
       {
         name: "Pearcrow Cloud",
@@ -313,7 +318,7 @@ const en = {
       {
         name: "Pearcrow Workbench",
         status: "Planned",
-        text: "One workspace for all your apps: every check, report and journey, the history of what broke and when, and your team in the same place.",
+        text: "One workspace for all your apps: every check, report and journey, and your team in the same place.",
       },
       {
         name: "Pearcrow Agent",
@@ -329,36 +334,39 @@ const en = {
   },
   plans: {
     eyebrow: "Pricing",
-    title: "See what's broken for free. Pay only if you want the rest.",
-    sub: "The free check tells you how many problems there are and shows the most serious one in full: the page, the error and where to start. The full report shows all of them, with what your coding agent needs to fix each one. You pay once, for that report.",
+    title: "Free every day. Pro when you need every hour.",
+    sub: "Daily monitoring of one app is free, with the full report and the fix prompt. Pro is what we're building next.",
     free: {
       name: "Free",
       price: "US$ 0",
-      tagline: "A check of your public pages, when you ask",
+      tagline: "One app, checked every day",
       items: [
-        "Real-browser check of your public pages, on desktop and phone",
+        "1 monitored app, checked automatically every day on its public pages",
+        "An email when something new breaks, with the error and the fix prompt",
+        "The full report: every problem, the evidence and the steps to reproduce",
         "Common security mistakes: exposed secret keys, private files left public, missing protections",
-        "A summary: how many problems, what kind, and the most serious one in full",
-        "Share or delete any report",
-        `Up to ${CHECK_LIMIT_PER_HOUR} checks per hour`,
+        `Run a check yourself anytime, up to ${CHECK_LIMIT_PER_HOUR} per hour`,
       ],
-      note: "No sign-up needed to run a check.",
-      cta: "Run a free check",
+      note: "No sign-up or card. Run the check, then turn on the daily monitor from your report.",
+      cta: "Monitor my app for free",
     },
-    report: {
-      name: "Full report",
-      price: REPORT_UNLOCK_PRICES.en.label as string,
-      cadence: "once, per report",
-      tagline: "One payment for one app. No subscription, nothing renews",
+    pro: {
+      name: "Pro",
+      badge: "Coming soon",
+      price: PRO_PRICE,
+      cadence: "/month",
+      tagline: "For apps with customers. Not on sale yet",
       items: [
-        "Every problem, with the evidence and the steps to reproduce it",
-        "The prompt for Claude Code, Cursor or Lovable, with all of them",
-        "Every page we opened, with its status and errors",
-        "A GIF replay of the visit, showing where it broke",
-        "Re-checks after your fixes, to confirm them",
+        "Checks every hour",
+        "The area behind the login, with a test account",
+        "History: when it was up, what broke and when it came back",
+        "Alerts by email, Slack and webhook",
+        "Everything in Free",
       ],
-      cta: "See an example report",
-      note: `You run the free check first and unlock the report on the result page, only if you want it. If the check finds one problem or none, the whole report is free. Paid through Stripe, refundable on request within ${R} days.`,
+      cta: "I want Pro",
+      done: "Noted, thank you.",
+      note: "One click tells us to build it. Nothing is charged and we don't ask for your email.",
+      doneNote: `Want to say what you need, or hear when it opens? Write to ${SUPPORT_EMAIL}.`,
     },
     founding: {
       name: "Founding plan",
@@ -383,7 +391,15 @@ const en = {
   faq: [
     {
       q: "What is Pearcrow?",
-      a: "A way to know your AI-built app broke before your users do. It opens your deployed app in a real browser and reports crashes, failed requests and broken pages with the evidence: for free, with a paid full report that your coding agent can act on. It's built for apps made with Claude Code, Cursor, Lovable, Replit, Bolt and v0. It isn't a social media or publishing tool.",
+      a: "Monitoring for apps built with AI, with nothing to install. You paste your URL once, and every day Pearcrow opens your live app in a real browser, uses it like a visitor and emails you when something new breaks, with a prompt your coding agent can act on. It's built for apps made with Claude Code, Cursor, Lovable, Replit, Bolt and v0. It isn't a social media or publishing tool.",
+    },
+    {
+      q: "How often does it check my app?",
+      a: "Once a day. Each run is compared with the one before, and we only email you when something new breaks: what was already broken isn't repeated. You can also run a check yourself anytime. Checks every hour are planned for Pro.",
+    },
+    {
+      q: "Do I need to install an SDK or change my code?",
+      a: "No. There's no SDK, no script and no setup. Pearcrow works from the outside, with your URL only.",
     },
     {
       q: "Does Pearcrow need access to my code or repository?",
@@ -404,11 +420,11 @@ const en = {
     },
     {
       q: "Does it test login or checkout?",
-      a: "The agent uses every public screen it can reach, sign-up, login, cart and checkout included, up to the point where data would be sent. With a test account, it also signs in and uses the area behind the login. It doesn't complete a purchase yet: that's on the roadmap.",
+      a: "The agent uses every public screen it can reach, sign-up, login, cart and checkout included, up to the point where data would be sent. In a check you run yourself, with a test account, it also signs in and uses the area behind the login. The daily monitor covers only the public part for now, because we don't save passwords. It doesn't complete a purchase yet: that's on the roadmap.",
     },
     {
       q: "Does Pearcrow fix bugs for me?",
-      a: "Not directly. The full report is written so your own coding agent can fix them: each problem comes with the evidence, the steps to reproduce and a prompt you paste into Claude Code, Cursor or Lovable. Then you run the check again from the report to confirm. Having Pearcrow open the pull request is on the roadmap.",
+      a: "Not directly. The report and the alert email are written so your own coding agent can fix them: each problem comes with the evidence, the steps to reproduce and a prompt you paste into Claude Code, Cursor or Lovable. Then you run the check again from the report to confirm. Having Pearcrow open the pull request is on the roadmap.",
     },
     {
       q: "Does Pearcrow check security?",
@@ -416,16 +432,16 @@ const en = {
     },
     {
       q: "I build apps for clients. Does Pearcrow work for agencies and freelancers?",
-      a: `Yes. Run the free check on each client app before you hand it over, and unlock the full report for the ones with problems. Need to check many client sites? Email ${SUPPORT_EMAIL} and tell us how many.`,
+      a: `Yes. Run the free check on each client app before you hand it over. The free plan monitors one app per email. Need to monitor many client sites? Email ${SUPPORT_EMAIL} and tell us how many.`,
     },
     {
       q: "What does it cost?",
-      a: `The agent is free. If it finds one problem, the report is free in full. If it finds two or more, you see how many, what kind, and the most serious one in full. The full report, with every problem, the evidence, the agent prompt and re-checks, is ${REPORT_UNLOCK_PRICES.en.label}, one-time, for that report. There's no subscription and nothing renews. You pay through Stripe, and it's refundable on request within ${R} days.`,
+      a: `Nothing today. The check, the full report and the daily monitoring of one app are free, with no card. Pro, planned at ${PRO_PRICE}/month, will add checks every hour, the area behind the login, history and alerts on Slack and webhook. It isn't on sale yet.`,
     },
   ] as FaqItem[],
   final: {
-    title: "Find out what's broken before your users do.",
-    text: "Paste your app's URL. In one to two minutes you'll know what breaks when someone uses your app. Free, no sign-up, and nothing changes in your app.",
+    title: "Know it broke before your users do.",
+    text: "Paste your app's URL. You get the first report in one to two minutes, and from there you turn on the daily check. Free, no card, and nothing changes in your app.",
     submit: "Subscribe to the founding plan",
     terms: ` from the day you subscribe. Cancel yourself anytime; your first payment is refundable on request within ${R} days.`,
     checkTitle: "Ready to pay now?",
@@ -439,9 +455,9 @@ export type HomeCopy = typeof en;
 
 const pt: HomeCopy = {
   meta: {
-    title: "A IA fez o seu app. Veja o que ela quebrou.",
+    title: "A IA fez o seu app. A gente vigia todo dia.",
     description:
-      "A Pearcrow testa seu app num navegador real, encontra páginas quebradas, erros de JavaScript, requisições com falha e erros comuns de segurança, e te dá a evidência para corrigir, pronta para o seu agente de IA. Teste grátis, sem cadastro.",
+      "Cole a URL uma vez. A Pearcrow testa seu app no ar todo dia, num navegador real, e te avisa por e-mail quando algo novo quebra, com o prompt de correção para o Claude Code ou o Cursor. Grátis para um app, sem SDK e sem configurar nada.",
     keywords: [
       "stillworks",
       "loop de verificação para agentes de IA",
@@ -459,16 +475,16 @@ const pt: HomeCopy = {
   },
   hero: {
     tag: "Para apps feitos com Claude Code, Lovable, Base44, Bolt e Replit",
-    h1: "A IA fez o seu app. Veja o que ela quebrou.",
-    h1Mark: "Veja o que ela quebrou.",
-    sub: "Cole a URL. Um agente usa seu app no ar como um cliente usaria e mostra o que quebra, com a evidência e um prompt para o seu agente de código corrigir.",
+    h1: "A IA fez o seu app. A gente vigia todo dia para ele seguir no ar.",
+    h1Mark: "A gente vigia todo dia",
+    sub: "Cole a URL uma vez. Nosso agente testa seu app no ar todo dia, como um visitante de verdade, e te avisa por e-mail quando algo novo quebra, com o prompt de correção pronto para colar no Claude Code ou no Cursor.",
     description: "",
     commandLabel: "Enquanto você constrói · stillworks, grátis e open source",
     copy: "Copiar",
     copied: "Copiado",
     copyFailed: "Copie da caixa",
     github: "Dar estrela no stillworks no GitHub",
-    noTerminal: "Cole a URL do seu app. O resultado sai em um a dois minutos.",
+    noTerminal: "Cole a URL do seu app. O primeiro resultado sai em um a dois minutos.",
     ctaPrimary: "Testar meu app grátis",
     previewCaption: "O que o teste te entrega. Ilustração: o app e os resultados são um exemplo inventado.",
     liveLead: "App já no ar?",
@@ -585,12 +601,12 @@ const pt: HomeCopy = {
       { level: "warning", text: "TypeError em /dashboard: plan is undefined" },
     ],
     reportTitle: "E-mail",
-    reportText: "2 problemas novos, com a requisição que falhou, prints e um prompt para o seu agente de código",
+    reportText: "2 problemas novos, com a requisição que falhou e um prompt para o seu agente de código",
     reportAction: "Copiar para o Claude Code",
   },
   problem: {
     eyebrow: "O problema",
-    title: "O build passou. O app continua quebrado, ou escancarado.",
+    title: "Funcionou no lançamento. Depois, ninguém mais conferiu.",
     items: [
       {
         title: "O agente diz que terminou",
@@ -598,7 +614,7 @@ const pt: HomeCopy = {
       },
       {
         title: "Quebra depois do deploy",
-        text: "Uma variável de ambiente que faltou, um 404 numa página com link, uma requisição que dá 401 em produção. Na sua máquina funcionava.",
+        text: "Uma variável de ambiente que faltou, um 404 numa página com link, uma requisição que dá 401 em produção. Ontem funcionava, e na sua máquina também.",
       },
       {
         title: "Seu usuário descobre primeiro",
@@ -624,14 +640,14 @@ const pt: HomeCopy = {
       {
         name: "Pearcrow Cloud",
         status: "Disponível para páginas públicas",
-        text: "O mesmo motor no seu app publicado, sem terminal: resumo grátis em dois minutos, relatório completo em pagamento único e o Monitor, que verifica todo dia e te avisa por e-mail quando algo novo quebra (US$ 19/mês).",
+        text: "Os mesmos testes no seu app publicado, sem terminal: relatório grátis em dois minutos e o Monitor, que verifica todo dia e te avisa por e-mail quando algo novo quebra.",
         cta: "Testar meu app grátis",
       },
     ],
   },
   how: {
     eyebrow: "Como funciona",
-    title: "Da sua URL à correção, em quatro passos.",
+    title: "Cole a URL uma vez. O resto é com a gente.",
     sub: "Sem SDK, sem instalar nada e sem acesso ao seu código. A Pearcrow abre o app publicado do jeito que um visitante usa.",
     steps: [
       {
@@ -643,15 +659,15 @@ const pt: HomeCopy = {
         text: "Num navegador real, ele passa pelas telas, clica nos botões, abre menus e preenche campos, e você acompanha ao vivo. O que quebra é repetido para ter certeza. Nada do que ele faz envia ou muda dados. Também procura chaves secretas expostas e outros erros comuns de segurança.",
       },
       {
-        title: "Você vê o resultado na hora",
-        text: `Grátis: quantos problemas, de que tipo e o mais grave inteiro. Por ${REPORT_UNLOCK_PRICES.pt.label}, uma vez só, o relatório completo: todos os problemas com a requisição que falhou, o erro e os passos para reproduzir, prontos para colar no Claude Code ou no Cursor, e o reteste.`,
+        title: "Ligue o teste diário",
+        text: "Você vê o relatório completo na hora: todos os problemas, a requisição que falhou e os passos para reproduzir. Deixe seu e-mail nele e a Pearcrow repete o teste todo dia, sozinha.",
       },
       {
-        title: "Corrija e teste de novo",
-        text: "Cole o prompt do relatório no Claude Code, no Cursor ou no Lovable e rode o teste de novo para confirmar.",
+        title: "Quebrou? Você recebe o prompt de correção",
+        text: "Comparamos cada dia com o anterior e só mandamos e-mail quando algo novo quebra, com o erro e um prompt para colar no Claude Code, no Cursor ou no Lovable.",
       },
     ],
-    today: "Cobre a parte pública do seu app e, com uma conta de teste, a área com login. Nunca envia nem muda dados, então para antes de concluir uma compra.",
+    today: "O teste diário cobre a parte pública do seu app. O teste que você mesmo roda também pode usar a área com login, com uma conta de teste. Nenhum dos dois envia nem muda dados, então param antes de concluir uma compra.",
   },
   privacy: {
     eyebrow: "Privacidade em primeiro lugar",
@@ -691,12 +707,17 @@ const pt: HomeCopy = {
       {
         name: "Pearcrow Check",
         status: "Disponível agora",
-        text: "Um teste grátis das suas páginas públicas num navegador real, no computador e no celular, incluindo erros comuns de segurança, como chaves secretas expostas. O relatório completo traz todos os problemas com evidência, passos para reproduzir e o prompt para o seu agente de IA.",
+        text: "Um teste grátis do seu app num navegador real, no computador e no celular, incluindo erros comuns de segurança, como chaves secretas expostas. Cada problema vem com evidência, passos para reproduzir e o prompt para o seu agente de IA.",
       },
       {
         name: "Pearcrow Monitor",
+        status: "Disponível agora",
+        text: "O mesmo teste todo dia no seu app no ar, com e-mail e prompt de correção só quando algo novo quebra. Grátis para um app.",
+      },
+      {
+        name: "Pearcrow Pro",
         status: "Próximo",
-        text: "O mesmo teste todo dia no seu app no ar, com e-mail só quando algo novo quebra. Ainda não está à venda.",
+        text: `Teste de hora em hora, a área com login, o histórico do que quebrou e quando, e alertas no Slack e por webhook. Preço previsto: ${PRO_PRICE}/mês. Ainda não está à venda.`,
       },
       {
         name: "Pearcrow Cloud",
@@ -706,7 +727,7 @@ const pt: HomeCopy = {
       {
         name: "Pearcrow Workbench",
         status: "Planejado",
-        text: "Um espaço de trabalho para todos os seus apps: cada teste, relatório e jornada, o histórico do que quebrou e quando, e seu time no mesmo lugar.",
+        text: "Um espaço de trabalho para todos os seus apps: cada teste, relatório e jornada, e seu time no mesmo lugar.",
       },
       {
         name: "Pearcrow Agent",
@@ -722,36 +743,39 @@ const pt: HomeCopy = {
   },
   plans: {
     eyebrow: "Preços",
-    title: "Veja o que quebrou de graça. Pague só se quiser o resto.",
-    sub: "O teste grátis diz quantos problemas existem e mostra o mais grave inteiro: a página, o erro e por onde começar. O relatório completo mostra todos, com o que o seu agente de IA precisa para corrigir cada um. Você paga uma vez, por aquele relatório.",
+    title: "Todo dia, grátis. De hora em hora, no Pro.",
+    sub: "Vigiar um app todo dia é grátis, com o relatório completo e o prompt de correção. O Pro é o que vamos construir em seguida.",
     free: {
       name: "Grátis",
       price: "US$ 0",
-      tagline: "Um teste das suas páginas públicas, quando você pede",
+      tagline: "Um app, testado todo dia",
       items: [
-        "Teste das páginas públicas num navegador real, no desktop e no celular",
+        "1 app monitorado, com teste automático todo dia nas páginas públicas",
+        "Um e-mail quando algo novo quebra, com o erro e o prompt de correção",
+        "O relatório completo: todos os problemas, a evidência e os passos para reproduzir",
         "Erros comuns de segurança: chaves secretas expostas, arquivos privados públicos, proteções ausentes",
-        "Um resumo: quantos problemas, de que tipo e o mais grave inteiro",
-        "Compartilhe ou apague qualquer relatório",
-        `Até ${CHECK_LIMIT_PER_HOUR} testes por hora`,
+        `Teste você mesmo quando quiser, até ${CHECK_LIMIT_PER_HOUR} por hora`,
       ],
-      note: "Não precisa de cadastro para testar.",
-      cta: "Fazer um teste grátis",
+      note: "Sem cadastro e sem cartão. Rode o teste e ligue o monitor diário no seu relatório.",
+      cta: "Monitorar meu app grátis",
     },
-    report: {
-      name: "Relatório completo",
-      price: REPORT_UNLOCK_PRICES.pt.label,
-      cadence: "uma vez, por relatório",
-      tagline: "Um pagamento por um app. Sem assinatura, nada renova",
+    pro: {
+      name: "Pro",
+      badge: "Em breve",
+      price: PRO_PRICE,
+      cadence: "/mês",
+      tagline: "Para apps com clientes. Ainda não está à venda",
       items: [
-        "Todos os problemas, com a evidência e os passos para reproduzir",
-        "O prompt para o Claude Code, o Cursor ou o Lovable, com todos eles",
-        "Todas as páginas que abrimos, com status e erros",
-        "Um replay em GIF da visita, mostrando onde quebrou",
-        "Reteste depois das correções, para confirmar",
+        "Teste de hora em hora",
+        "A área com login, usando uma conta de teste",
+        "Histórico: quando ficou no ar, o que quebrou e quando voltou",
+        "Alertas por e-mail, Slack e webhook",
+        "Tudo do plano grátis",
       ],
-      cta: "Ver um relatório de exemplo",
-      note: `Você faz o teste grátis primeiro e desbloqueia o relatório na página do resultado, só se quiser. Se o teste achar um problema ou nenhum, o relatório inteiro é grátis. Pagamento pelo Stripe, reembolsável a pedido em até ${R} dias.`,
+      cta: "Quero o Pro",
+      done: "Anotado, obrigado.",
+      note: "Um clique nos diz para construir. Nada é cobrado e não pedimos seu e-mail.",
+      doneNote: `Quer contar o que precisa, ou saber quando abrir? Escreva para ${SUPPORT_EMAIL}.`,
     },
     founding: {
       name: "Plano Fundador",
@@ -776,7 +800,15 @@ const pt: HomeCopy = {
   faq: [
     {
       q: "O que é a Pearcrow?",
-      a: "Um jeito de saber que seu app feito com IA quebrou antes dos seus usuários. Ela abre seu app publicado num navegador real e mostra erros, requisições com falha e páginas quebradas, com a evidência: de graça, com um relatório completo pago que seu agente de IA consegue usar. É feita para apps criados com Claude Code, Cursor, Lovable, Replit, Bolt e v0. Não é uma ferramenta de redes sociais nem de publicação.",
+      a: "Monitoramento para apps feitos com IA, sem instalar nada. Você cola a URL uma vez e, todo dia, a Pearcrow abre seu app no ar num navegador real, usa como um visitante e te avisa por e-mail quando algo novo quebra, com um prompt que seu agente de IA consegue usar. É feita para apps criados com Claude Code, Cursor, Lovable, Replit, Bolt e v0. Não é uma ferramenta de redes sociais nem de publicação.",
+    },
+    {
+      q: "Com que frequência ela testa meu app?",
+      a: "Uma vez por dia. Cada execução é comparada com a anterior, e só mandamos e-mail quando algo novo quebra: o que já estava quebrado não se repete. Você também pode rodar um teste quando quiser. O teste de hora em hora está previsto para o Pro.",
+    },
+    {
+      q: "Preciso instalar um SDK ou mudar meu código?",
+      a: "Não. Não tem SDK, script nem configuração. A Pearcrow funciona por fora, só com a sua URL.",
     },
     {
       q: "A Pearcrow precisa de acesso ao meu código ou repositório?",
@@ -797,11 +829,11 @@ const pt: HomeCopy = {
     },
     {
       q: "Ele testa login ou checkout?",
-      a: "O agente usa toda tela pública que consegue alcançar, incluindo cadastro, login, carrinho e checkout, até o ponto em que dados seriam enviados. Com uma conta de teste, ele também entra e usa a área com login. Ainda não conclui uma compra: isso está no roadmap.",
+      a: "O agente usa toda tela pública que consegue alcançar, incluindo cadastro, login, carrinho e checkout, até o ponto em que dados seriam enviados. No teste que você mesmo roda, com uma conta de teste, ele também entra e usa a área com login. O monitor diário cobre só a parte pública por enquanto, porque não salvamos senhas. Ainda não conclui uma compra: isso está no roadmap.",
     },
     {
       q: "A Pearcrow corrige os bugs para mim?",
-      a: "Não diretamente. O relatório completo é escrito para o seu próprio agente corrigir: cada problema vem com a evidência, os passos para reproduzir e um prompt para colar no Claude Code, no Cursor ou no Lovable. Depois você roda o teste de novo pelo relatório para confirmar. A Pearcrow abrir o pull request sozinha está no roadmap.",
+      a: "Não diretamente. O relatório e o e-mail de alerta são escritos para o seu próprio agente corrigir: cada problema vem com a evidência, os passos para reproduzir e um prompt para colar no Claude Code, no Cursor ou no Lovable. Depois você roda o teste de novo pelo relatório para confirmar. A Pearcrow abrir o pull request sozinha está no roadmap.",
     },
     {
       q: "A Pearcrow verifica segurança?",
@@ -809,16 +841,16 @@ const pt: HomeCopy = {
     },
     {
       q: "Eu faço apps para clientes. A Pearcrow serve para agências e freelancers?",
-      a: `Serve. Rode o teste grátis em cada app de cliente antes de entregar e desbloqueie o relatório completo dos que tiverem problemas. Precisa verificar muitos sites de clientes? Escreva para ${SUPPORT_EMAIL} e diga quantos.`,
+      a: `Serve. Rode o teste grátis em cada app de cliente antes de entregar. O plano grátis monitora um app por e-mail. Precisa monitorar muitos sites de clientes? Escreva para ${SUPPORT_EMAIL} e diga quantos.`,
     },
     {
       q: "Quanto custa?",
-      a: `O agente é grátis. Se ele achar um problema só, o relatório sai inteiro de graça. Se achar dois ou mais, você vê quantos são, de que tipo e o mais grave inteiro. O relatório completo, com todos os problemas, a evidência, o prompt para o agente e o reteste, custa ${REPORT_UNLOCK_PRICES.pt.label}, pagamento único, por aquele relatório. Não tem assinatura e nada renova. O pagamento é pelo Stripe e é reembolsável a pedido em até ${R} dias.`,
+      a: `Hoje, nada. O teste, o relatório completo e o monitoramento diário de um app são grátis, sem cartão. O Pro, com preço previsto de ${PRO_PRICE}/mês, vai trazer teste de hora em hora, a área com login, histórico e alertas no Slack e por webhook. Ainda não está à venda.`,
     },
   ] as FaqItem[],
   final: {
-    title: "Descubra o que quebrou antes do seu usuário.",
-    text: "Cole a URL do seu app. Em um a dois minutos você sabe o que quebra quando alguém usa seu app. Grátis, sem cadastro, e nada muda no seu app.",
+    title: "Saiba que quebrou antes do seu usuário.",
+    text: "Cole a URL do seu app. O primeiro relatório sai em um a dois minutos, e nele você liga o teste diário. Grátis, sem cartão, e nada muda no seu app.",
     submit: "Assinar o Plano Fundador",
     terms: ` a partir do dia em que você assina. Cancele sozinho quando quiser; a primeira mensalidade é reembolsável a pedido em até ${R} dias.`,
     checkTitle: "Quer pagar agora?",
