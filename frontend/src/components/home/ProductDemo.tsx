@@ -1,17 +1,16 @@
 "use client";
 
-import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { Check, FileWarning, GitMerge, GitPullRequest, Globe, Lock, ScanSearch } from "lucide-react";
+import { Check, FileWarning, GitMerge, GitPullRequest, Globe, Mail, ScanSearch } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { FOUNDING_PLAN_ON_SALE } from "@/lib/founding";
 import type { Locale } from "@/lib/i18n";
 
 /**
- * A demonstração do produto na home: os três momentos, com os dados de um teste real (o app de demonstração
- * pearcrow.com/demo/bugs, que tem bugs de propósito). 1. o teste grátis; 2. o relatório; 3. a correção no GitHub
- * (plano de US$ 19/mês). Troca sozinha a cada poucos segundos enquanto está na tela; as abas trocam na hora.
+ * A demonstração do produto na home: 1. o teste grátis e 2. o relatório, com os dados de um teste real (o app de
+ * demonstração pearcrow.com/demo/bugs, que tem bugs de propósito); 3. o e-mail do monitor diário, um exemplo;
+ * 4. a correção no GitHub (só com o plano mensal à venda). Troca sozinha a cada poucos segundos enquanto está na tela; as abas trocam na hora.
  */
 
 const DEMO_URL = "pearcrow.com/demo/bugs";
@@ -20,9 +19,9 @@ const COPY = {
   en: {
     eyebrow: "Product demo",
     title: "What Pearcrow does, start to finish.",
-    sub: "This is a real run on our demo app, which has bugs on purpose: try it free right now.",
-    tabs: ["1. Free check", "2. The report", "3. Fix on GitHub"],
-    tags: ["Free", `Free summary · full report ${REPORT_UNLOCK_PRICES.en.label}`, "US$ 19/month · after 30 days"],
+    sub: "The check and the report are a real run on our demo app, which has bugs on purpose. The email is an example.",
+    tabs: ["1. Free check", "2. The report", "3. The daily email", "4. Fix on GitHub"],
+    tags: ["Free", "Free, in full", "Free for one app", "US$ 19/month · after 30 days"],
     check: {
       steps: ["Opening the app in Chromium", "Desktop and phone-sized screens", "Visiting key pages, following internal links", "Recording crashes and failed requests"],
       found: "2 problems found in 41 s",
@@ -35,6 +34,14 @@ const COPY = {
         { tag: "Note", text: "GET /api/demo/notes → 401 (needs a login)", where: "/" },
       ],
       note: "Each problem comes with the evidence, steps to reproduce and a prompt for your coding agent.",
+    },
+    alert: {
+      subject: "1 new problem on acme-notes.lovable.app",
+      intro: "Today's check found 1 problem that wasn't there in the previous check:",
+      problem: "POST /api/checkout → 500 (/pricing)",
+      promptLead: "Paste this into Claude Code, Cursor or Lovable to fix it:",
+      prompt: ["### 1. A request failed", "Page: /pricing", "Evidence: POST /api/checkout → 500", "Find the root cause before changing the code."],
+      note: "Nothing new broke? No email. What was already broken isn't repeated.",
     },
     fix: {
       connect: "GitHub connected · acme/notes-app",
@@ -49,9 +56,9 @@ const COPY = {
   pt: {
     eyebrow: "Demonstração do produto",
     title: "O que a Pearcrow faz, do começo ao fim.",
-    sub: "Esta é uma execução real no nosso app de demonstração, que tem bugs de propósito: teste agora, de graça.",
-    tabs: ["1. Teste grátis", "2. O relatório", "3. Correção no GitHub"],
-    tags: ["Grátis", `Resumo grátis · completo ${REPORT_UNLOCK_PRICES.pt.label}`, "US$ 19/mês · após 30 dias"],
+    sub: "O teste e o relatório são uma execução real no nosso app de demonstração, que tem bugs de propósito. O e-mail é um exemplo.",
+    tabs: ["1. Teste grátis", "2. O relatório", "3. O e-mail diário", "4. Correção no GitHub"],
+    tags: ["Grátis", "Grátis e completo", "Grátis para um app", "US$ 19/mês · após 30 dias"],
     check: {
       steps: ["Abrindo o app no Chromium", "Tela de computador e de celular", "Visitando as páginas principais e os links internos", "Registrando erros e requisições com falha"],
       found: "2 problemas encontrados em 41 s",
@@ -64,6 +71,14 @@ const COPY = {
         { tag: "Aviso", text: "GET /api/demo/notes → 401 (pede login)", where: "/" },
       ],
       note: "Cada problema vem com a evidência, os passos para reproduzir e um prompt para o seu agente de IA.",
+    },
+    alert: {
+      subject: "1 problema novo em acme-notes.lovable.app",
+      intro: "O teste de hoje encontrou 1 problema que não estava no teste anterior:",
+      problem: "POST /api/checkout → 500 (/pricing)",
+      promptLead: "Cole isto no Claude Code, no Cursor ou no Lovable para corrigir:",
+      prompt: ["### 1. Uma requisição falhou", "Página: /pricing", "Evidência: POST /api/checkout → 500", "Ache a causa antes de mudar o código."],
+      note: "Nada novo quebrou? Nenhum e-mail. O que já estava quebrado não se repete.",
     },
     fix: {
       connect: "GitHub conectado · acme/notes-app",
@@ -79,8 +94,8 @@ const COPY = {
 
 const ADVANCE_MS = 6500;
 
-/** O passo 3 (a correção no GitHub) é do plano mensal: só aparece com ele à venda. */
-const STEPS = FOUNDING_PLAN_ON_SALE ? 3 : 2;
+/** O passo 4 (a correção no GitHub) é do plano mensal: só aparece com ele à venda. */
+const STEPS = FOUNDING_PLAN_ON_SALE ? 4 : 3;
 
 export function ProductDemo({ locale }: { locale: Locale }) {
   const t = COPY[locale];
@@ -136,8 +151,8 @@ export function ProductDemo({ locale }: { locale: Locale }) {
               <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
             </span>
             <span className="flex min-w-0 flex-1 items-center gap-2 truncate rounded-md border border-line bg-bg px-3 py-1 font-mono text-[13px] text-muted">
-              <Globe aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-              {tab === 2 ? "github.com/acme/notes-app/pull/42" : DEMO_URL}
+              {tab === 2 ? <Mail aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /> : <Globe aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />}
+              {tab === 3 ? "github.com/acme/notes-app/pull/42" : tab === 2 ? "alerts@pearcrow.com" : DEMO_URL}
             </span>
             <span className="hidden shrink-0 rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold sm:inline">{t.tags[tab]}</span>
           </div>
@@ -147,7 +162,8 @@ export function ProductDemo({ locale }: { locale: Locale }) {
               <motion.div key={tab} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
                 {tab === 0 && <CheckPanel t={t.check} reduce={Boolean(reduce)} />}
                 {tab === 1 && <ReportPanel t={t.report} />}
-                {tab === 2 && <FixPanel t={t.fix} reduce={Boolean(reduce)} />}
+                {tab === 2 && <AlertPanel t={t.alert} />}
+                {tab === 3 && <FixPanel t={t.fix} reduce={Boolean(reduce)} />}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -189,17 +205,32 @@ function ReportPanel({ t }: { t: (typeof COPY)["en"]["report"] }) {
     <div className="space-y-4">
       <p className="text-lg font-semibold">{t.title}</p>
       <ul className="divide-y divide-line rounded-xl border border-line">
-        {t.items.map((item, i) => (
+        {t.items.map((item) => (
           <li key={item.text} className="flex flex-col gap-1 p-3 sm:flex-row sm:items-center sm:gap-3">
             <span className="w-fit shrink-0 rounded-md border border-line-strong px-2 py-0.5 text-xs font-semibold">{item.tag}</span>
-            <span className={cn("min-w-0 flex-1 font-mono text-[13px]", i > 0 && "select-none blur-[3px]")}>{item.text}</span>
-            <span className="flex shrink-0 items-center gap-1.5 font-mono text-[13px] text-muted">
-              {i > 0 && <Lock aria-hidden="true" className="h-3 w-3" />}
-              {item.where}
-            </span>
+            <span className="min-w-0 flex-1 font-mono text-[13px]">{item.text}</span>
+            <span className="shrink-0 font-mono text-[13px] text-muted">{item.where}</span>
           </li>
         ))}
       </ul>
+      <p className="text-[15px] text-muted">{t.note}</p>
+    </div>
+  );
+}
+
+/** O e-mail do monitor diário: o que quebrou desde ontem e o prompt pronto (o mesmo formato de lib/server/monitors.ts). */
+function AlertPanel({ t }: { t: (typeof COPY)["en"]["alert"] }) {
+  return (
+    <div className="space-y-4">
+      <p className="text-lg font-semibold">{t.subject}</p>
+      <p className="text-[15px]">{t.intro}</p>
+      <p className="w-fit max-w-full break-words rounded-lg bg-[color:var(--brand-red)] px-3 py-1.5 font-mono text-sm font-semibold text-white">{t.problem}</p>
+      <p className="text-[15px]">{t.promptLead}</p>
+      <div className="space-y-1 rounded-xl border border-line-strong bg-surface p-4 font-mono text-[13px]">
+        {t.prompt.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </div>
       <p className="text-[15px] text-muted">{t.note}</p>
     </div>
   );

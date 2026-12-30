@@ -1,6 +1,5 @@
 "use client";
 
-import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,7 +25,7 @@ const COPY = {
     urlPlaceholder: "myapp.vercel.app",
     starting: "Starting…",
     submit: "Check my app free",
-    note: `See the most serious problem in full, free. Pay ${REPORT_UNLOCK_PRICES.en.label} only if you want the others. Nothing is sent or changed in your app.`,
+    note: "The full report is free, and from it you turn on the daily check. Nothing is sent or changed in your app.",
     example: "See an example report",
     allowed: "By running it, you confirm the app is yours or you're allowed to test it.",
     login: {
@@ -47,7 +46,7 @@ const COPY = {
     urlPlaceholder: "meuapp.vercel.app",
     starting: "Começando…",
     submit: "Testar meu app grátis",
-    note: `Veja o problema mais grave inteiro, de graça. Pague ${REPORT_UNLOCK_PRICES.pt.label} só se quiser os outros. Nada é enviado ou mudado no seu app.`,
+    note: "O relatório completo é grátis, e nele você liga o teste diário. Nada é enviado ou mudado no seu app.",
     example: "Ver um relatório de exemplo",
     allowed: "Ao testar, você confirma que o app é seu ou que tem permissão para testá-lo.",
     login: {
@@ -63,7 +62,7 @@ const COPY = {
 
 /**
  * O teste grátis: só a URL do app → POST /api/check → o relatório em /check/[id]. Sem e-mail: desde dezembro de 2026
- * não há lista de espera, e o caminho depois do relatório é o plano pago (Founding Customers).
+ * não há lista de espera, e o caminho depois do relatório é o monitor diário (MonitorOffer).
  */
 /**
  * Por que o teste não começou (URL vazia, inválida, bloqueada, limite, erro do servidor ou da rede): vai para o funil

@@ -1,4 +1,5 @@
 import { lockReport, UNLOCK_PARAM } from "@/lib/check/unlock";
+import { REPORT_FREE } from "@/lib/founding";
 import { deleteCheck, getCheck } from "@/lib/server/checks";
 import { ConfigError, UUID_RE } from "@/lib/server/db";
 import { errorJson, json } from "@/lib/server/request";
@@ -9,7 +10,7 @@ export const runtime = "nodejs";
 
 /**
  * GET ?l=pt&unlock=<sessão> → o relatório do teste (o navegador consulta a cada poucos segundos até "done" ou "failed").
- * Sem o relatório completo pago, sai trancado: só o resumo, um problema inteiro e o tipo dos outros (lib/check/unlock.ts).
+ * Com REPORT_FREE (lib/founding.ts), sai inteiro. Sem isso e sem o relatório completo pago, sai trancado: só o resumo, um problema inteiro e o tipo dos outros (lib/check/unlock.ts).
  * unlock: a volta do Stripe Checkout; o pagamento é conferido no Stripe antes de liberar, e "payment" diz em que pé está.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +26,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       const payment = report.unlocked ? "paid" : await confirmUnlockSession(id, session);
       if (payment) report = { ...report, payment, ...(payment === "paid" && { unlocked: true }) };
     }
-    return json(report.unlocked ? report : lockReport(report, locale));
+    return json(REPORT_FREE || report.unlocked ? report : lockReport(report, locale));
   } catch (error) {
     if (error instanceof ConfigError) return errorJson("Free checks aren't available right now.", 503, "NOT_CONFIGURED");
     console.error("app check read failed", error);

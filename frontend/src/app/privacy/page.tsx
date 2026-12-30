@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Privacy policy", alternates: { canon
  */
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="December 22, 2026">
+    <LegalPage title="Privacy policy" updated="December 30, 2026">
       <p>
         {SITE_NAME} is built to need as little about you as possible. The free check needs no account, no email and no password. We never ask for your own
         password (a test account for the area behind your login is optional), and we never ask for your name, phone number or address. This page lists everything we do collect, and why.
@@ -40,8 +40,8 @@ export default function PrivacyPage() {
           is read from the page you&apos;re on and sent with the check; nothing is stored in your browser for it.
         </li>
         <li>
-          <strong>Full report (one-time payment):</strong> Stripe collects your email and card to process the payment. We receive the payment status and the email, never your
-          card number, and use the email to send you the link to your report.
+          <strong>Past purchases:</strong> if you bought a full report while we sold it, Stripe collected your email and card to process the payment. We received the payment status and
+          the email, never your card number, and used the email to send you the link to your report.
         </li>
         <li>
           <strong>Daily monitor and the founding plan:</strong> your email (to send alerts and receipts), the URLs of the apps you monitor and the results of each daily check.

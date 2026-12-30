@@ -7,7 +7,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://pe
 export const SUPPORT_EMAIL = "pearcrowapp@gmail.com";
 
 /** A descrição padrão (metadata, Open Graph e X) das páginas que não têm a própria. */
-export const SITE_DESCRIPTION = "Pearcrow tells you your AI-built app broke before your users do. A free check opens your app in a real browser and finds broken pages, failed requests, JavaScript crashes and common security mistakes, with the evidence your coding agent needs to fix them.";
+export const SITE_DESCRIPTION = "Pearcrow watches your AI-built app. Every day it tests your live app in a real browser and emails you when something new breaks, with a fix prompt for your coding agent. Free for one app, no SDK.";
 
 /**
  * A frase que acompanha o nome. "Pearcrow" sozinho não diz o que o produto faz,

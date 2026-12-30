@@ -1,3 +1,4 @@
+import { REPORT_FREE } from "@/lib/founding";
 import { getCheck } from "@/lib/server/checks";
 import { ConfigError, UUID_RE } from "@/lib/server/db";
 import { errorJson, json } from "@/lib/server/request";
@@ -20,7 +21,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     const report = await getCheck(id);
     if (!report || report.status !== "done" || !report.result) return errorJson("Check not found.", 404, "NOT_FOUND");
-    if (report.unlocked) return json({ status: "unlocked" });
+    if (REPORT_FREE || report.unlocked) return json({ status: "unlocked" });
     const url = await createUnlockCheckout({ checkId: id, appHost: new URL(report.result.finalUrl).host, locale, utm: cleanUtm(body?.utm) });
     return json({ url }, 201);
   } catch (error) {

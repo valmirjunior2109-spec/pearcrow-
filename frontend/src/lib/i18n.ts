@@ -66,7 +66,7 @@ const API_ERRORS_PT: Record<string, string> = {
   CHECK_ERROR: "Não conseguimos começar o teste. Tente de novo.",
   CHECKOUT_ERROR: "O pagamento não está disponível agora. Tente de novo em instantes.",
   PRICE_NOT_RECURRING: "O pagamento não está disponível agora.",
-  MONITOR_LIMIT: "Este e-mail já monitora 3 apps. Pare um para adicionar outro.",
+  MONITOR_LIMIT: "Este e-mail já usa todos os monitores que tem. Pare um, pelo link de qualquer e-mail do monitor, para vigiar outro app.",
   MONITOR_ERROR: "Não conseguimos ligar o monitor. Tente de novo.",
   NOT_FOUND: "Não encontrado.",
   INVALID_FLOW: "Escolha o fluxo que você quer verificado.",

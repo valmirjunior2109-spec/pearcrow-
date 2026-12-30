@@ -14,7 +14,7 @@ import { agentPrompt, buildIssues, compareIssues, countIssues, countParts, fixed
 import { CHECK_TEXT } from "@/lib/check/text";
 import { displayUrl, redact } from "@/lib/check/redact";
 import { deleteTokenKey, type ActionStep, type CheckItem, type CheckReport, type Verdict } from "@/lib/check/types";
-import { FOUNDING_PATH, FOUNDING_TERMS, FOUNDING_TERMS_ANCHOR, FOUNDING_PLAN_ON_SALE, MONITOR_ON_SALE, STILLWORKS_URL } from "@/lib/founding";
+import { FOUNDING_PATH, FOUNDING_TERMS, FOUNDING_TERMS_ANCHOR, FOUNDING_PLAN_ON_SALE, MONITOR_FREE, MONITOR_ON_SALE, STILLWORKS_URL } from "@/lib/founding";
 import { apiError, localePath, type Locale } from "@/lib/i18n";
 import { UNLOCK_PARAM } from "@/lib/check/unlock";
 import { CheckIssues } from "./CheckIssues";
@@ -28,10 +28,10 @@ import { UnlockOffer } from "./UnlockOffer";
 /**
  * O relatório do teste grátis: consulta /api/check/[id] até terminar e mostra o resumo, os problemas por
  * tipo (com a evidência já limpa de dados sensíveis), o botão que copia o relatório para o agente de IA,
- * o compartilhamento seguro (só contagens) e, no fim, o convite para o plano pago (Founding).
+ * o convite para ligar o monitor diário e o compartilhamento seguro (só contagens).
  *
- * O teste continua o mesmo: só páginas públicas, só leitura. Nada aqui diz que a Pearcrow já verifica
- * fluxos com login, de hora em hora ou depois de cada deploy: isso está em desenvolvimento.
+ * Nada aqui diz que a Pearcrow já monitora fluxos com login, de hora em hora ou depois de cada deploy: isso é o Pro,
+ * que ainda não existe.
  */
 
 const POLL_MS = 2500;
@@ -861,8 +861,8 @@ export function CheckReportView({ id, locale = "en", prevId, unlockSession }: { 
         </section>
       )}
 
-      {/* o monitor diário (o que se vende), logo depois dos problemas: só para quem criou o teste (este relatório é a primeira base) */}
-      {FOUNDING_PLAN_ON_SALE && <MonitorOffer checkId={report.id} appUrl={result.finalUrl} locale={locale} problems={problems} locked={Boolean(preview)} />}
+      {/* o monitor diário (o próximo passo de quem testou), logo depois dos problemas: só para quem criou o teste (este relatório é a primeira base) */}
+      {(MONITOR_FREE || FOUNDING_PLAN_ON_SALE) && <MonitorOffer checkId={report.id} appUrl={result.finalUrl} locale={locale} problems={problems} />}
 
       {/* a correção no GitHub libera só depois de 30 dias de plano: não disputa com o desbloqueio enquanto o relatório está trancado */}
       {FOUNDING_PLAN_ON_SALE && !preview && <FixOffer checkId={report.id} locale={locale} problems={fixable} />}

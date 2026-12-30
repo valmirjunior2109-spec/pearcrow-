@@ -1,4 +1,3 @@
-import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 import Link from "next/link";
@@ -9,7 +8,7 @@ export const metadata: Metadata = { title: "Terms of service", alternates: { can
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of service" updated="December 23, 2026">
+    <LegalPage title="Terms of service" updated="December 30, 2026">
       <p>By using {SITE_NAME} you agree to these terms.</p>
       <h2>The service</h2>
       <p>
@@ -31,15 +30,18 @@ export default function TermsPage() {
         It also looks for common security mistakes, as described on the <Link href="/security">security page</Link>, including a request for two well-known addresses (/.env and /.git/HEAD). By running a check you
         confirm that you own the app or are allowed to test it. This is not a security audit, and a report without security problems doesn&apos;t mean your app is secure.
       </p>
-      <h2 id="full-report">Full report (one-time purchase)</h2>
+      <h2 id="full-report">Reports</h2>
       <p>
-        The free app check shows a summary of what it found. When it finds more than one problem, the details of the others (evidence, steps to reproduce, the prompt for your coding agent and the list of
-        pages opened) are part of the full report, a one-time purchase of {REPORT_UNLOCK_PRICES.en.label} per check ({REPORT_UNLOCK_PRICES.pt.label} on the Portuguese site), paid through Stripe. The full report covers that check and the re-checks you run from it to confirm your fixes. It has the same
-        limits as the free app check, and is not a subscription. Your payment is refundable on request within {FOUNDING_TERMS.refundDays} days. A Pearcrow Monitor subscription started from a report also unlocks that
-        report.
+        Reports of the free app check are free in full. Until December 2026 we sold the full report as a one-time purchase. If you bought one, your payment stays refundable on request within{" "}
+        {FOUNDING_TERMS.refundDays} days of the charge.
+      </p>
+      <h2 id="free-monitor">Pearcrow Monitor (free plan)</h2>
+      <p>
+        You can turn on Pearcrow Monitor for one app per email address, at no cost and with no card. It repeats the free app check on the public pages about once a day and emails you when a new problem shows up. It only
+        starts after you confirm by email, and the link in the confirmation email and in every alert stops it. It is a best-effort service: we may limit, change or end the free plan, and we&apos;ll email you before ending it.
       </p>
       <h2 id={FOUNDING_TERMS_ANCHOR}>Pearcrow Monitor (paid subscription)</h2>
-      {!FOUNDING_PLAN_ON_SALE && <p>Pearcrow Monitor isn&apos;t on sale to new customers right now. The terms below apply to subscriptions that already exist.</p>}
+      {!FOUNDING_PLAN_ON_SALE && <p>The paid subscription isn&apos;t on sale to new customers right now. The terms below apply to subscriptions that already exist.</p>}
       <p>
         Pearcrow Monitor repeats the free app check on the same public pages about once a day and emails you when a new problem shows up compared with the previous run. It is fully automated and has the same limits as
         the free app check: public pages only, no login, and requests that would send or change data are stopped. It is a best-effort service, not a guarantee that your app works or that every problem is found.

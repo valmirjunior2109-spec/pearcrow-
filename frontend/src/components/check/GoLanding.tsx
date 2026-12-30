@@ -1,4 +1,3 @@
-import { REPORT_UNLOCK_PRICES } from "@/lib/check/price";
 import Image from "next/image";
 import { Bot, Film, ListChecks } from "lucide-react";
 import { CheckForm } from "@/components/check/CheckForm";
@@ -34,7 +33,7 @@ const COPY = {
       { icon: Bot, title: "A prompt for your agent", text: "Paste it into Lovable, Cursor or Claude Code: every problem, the evidence and where to start." },
       { icon: Film, title: "A replay of the visit", text: "An animated GIF of every page we opened, with the one that broke marked in red." },
     ],
-    price: `See the most serious problem in full, free: the page, the error and where to start. Pay ${REPORT_UNLOCK_PRICES.en.label}, once, only if you want the others, with the agent prompt and the replay.`,
+    price: "All of it is free. And from your report you can turn on the daily check: Pearcrow repeats it every day and emails you when something new breaks. Free for one app.",
   },
   pt: {
     genericTitle: "Seu app feito com IA está quebrado agora?",
@@ -51,7 +50,7 @@ const COPY = {
       { icon: Bot, title: "Um prompt para o seu agente", text: "Cole no Lovable, no Cursor ou no Claude Code: todos os problemas, a evidência e por onde começar." },
       { icon: Film, title: "Um replay da visita", text: "Um GIF animado de cada página que abrimos, com a que quebrou marcada em vermelho." },
     ],
-    price: `Veja o problema mais grave inteiro, de graça: a página, o erro e por onde começar. Pague ${REPORT_UNLOCK_PRICES.pt.label}, uma vez só, se quiser os outros, com o prompt para o agente e o replay.`,
+    price: "Tudo isso é grátis. E no seu relatório você pode ligar o teste diário: a Pearcrow repete tudo todo dia e te avisa por e-mail quando algo novo quebra. Grátis para um app.",
   },
 } satisfies Record<Locale, unknown>;
 
