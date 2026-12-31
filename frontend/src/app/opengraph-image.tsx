@@ -1,18 +1,18 @@
 import { ImageResponse } from "next/og";
 import { OG_COLORS, OG_SIZE, OgFrame } from "@/lib/brand/og";
 
-/** A prévia do link da home: a promessa da Pearcrow sobre o verde da marca, com a pera e a oferta no rodapé. */
+/** The link preview: the promise on the brand green. */
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = `Pearcrow: know your AI-built app broke before your users do. Daily monitoring, free for one app.`;
+export const alt = "Pearcrow: know which clients actually make your agency money.";
 
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <OgFrame badge="For apps built with AI" footer="Tested every day in a real browser. Free for one app, no SDK.">
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 78, fontWeight: 700, lineHeight: 1.08 }}>
-          <div style={{ display: "flex", color: OG_COLORS.soft }}>Know your app broke</div>
-          <div style={{ display: "flex", color: OG_COLORS.ink }}>before your users do.</div>
+      <OgFrame badge="For digital agencies" footer="Real profit and margin for every client and project.">
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 70, fontWeight: 700, lineHeight: 1.08 }}>
+          <div style={{ display: "flex", color: OG_COLORS.soft }}>Know which clients actually</div>
+          <div style={{ display: "flex", color: OG_COLORS.ink }}>make your agency money.</div>
         </div>
       </OgFrame>
     ),

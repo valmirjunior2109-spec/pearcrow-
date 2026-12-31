@@ -1,29 +1,11 @@
-/** O que o site inteiro precisa saber: nome, endereço, contato e a descrição do produto. */
+/** What the whole site needs to know: name, address, contact and the product description. */
 
 export const SITE_NAME = "Pearcrow";
-// .trim(): um valor colado com quebra de linha no fim gerava URLs inválidas (o Stripe recusava o success_url)
+// .trim(): a value pasted with a line break at the end made invalid addresses
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://pearcrow.com").replace(/\/+$/, "");
-// fixo no código: uma variável antiga na Vercel mantinha o e-mail do domínio anterior no site
+// in the code on purpose: an old variable on Vercel kept the previous domain's email on the site
 export const SUPPORT_EMAIL = "pearcrowapp@gmail.com";
 
-/** A descrição padrão (metadata, Open Graph e X) das páginas que não têm a própria. */
-export const SITE_DESCRIPTION = "Pearcrow watches your AI-built app. Every day it tests your live app in a real browser and emails you when something new breaks, with a fix prompt for your coding agent. Free for one app, no SDK.";
-
-/**
- * A frase que acompanha o nome. "Pearcrow" sozinho não diz o que o produto faz,
- * então o nome aparece com esta frase onde a pessoa ainda não conhece a marca: rodapé, prévias de link, llms.txt.
- */
-export const SITE_TAGLINE = {
-  en: "Know your AI-built app broke before your users do.",
-  pt: "Saiba que seu app feito com IA quebrou antes dos seus usuários.",
-} as const;
-
-/**
- * A família de nomes: um nome por coisa que a pessoa usa. O motor open source é o stillworks, sempre em minúsculas
- * (é o nome do pacote no npm e do repositório).
- */
-export const PRODUCT_NAMES = {
-  check: "Pearcrow Check",
-  monitor: "Pearcrow Monitor",
-  engine: "stillworks",
-} as const;
+/** The default description (metadata, Open Graph and X) and the line that goes with the name. */
+export const SITE_DESCRIPTION = "Pearcrow shows digital agencies the real profit and margin of every client and project: fees, hours and costs in one place, with alerts when a margin gets too low.";
+export const SITE_TAGLINE = "Know which clients actually make your agency money.";

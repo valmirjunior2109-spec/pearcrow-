@@ -39,3 +39,20 @@ export function json(data: unknown, status = 200, headers?: HeadersInit): Respon
 export function errorJson(message: string, status: number, code?: string): Response {
   return json({ error: { message, code } }, status);
 }
+
+/** Did this come from another site (a forged form pointing here)? Requests without Origin pass. */
+export function crossSite(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== (request.headers.get("x-forwarded-host") || request.headers.get("host"));
+  } catch {
+    return true;
+  }
+}
+
+/** The session token of an Authorization: Bearer header ("" without one). Whoever uses it still has to check it with Supabase Auth. */
+export function bearer(request: Request): string {
+  const header = request.headers.get("authorization") || "";
+  return header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+}

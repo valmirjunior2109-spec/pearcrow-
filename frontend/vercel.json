@@ -1,36 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "src/app/api/check/route.ts": {
-      "maxDuration": 300,
-      "memory": 2048
-    },
-    "src/app/api/check/*/recheck/route.ts": {
-      "maxDuration": 300,
-      "memory": 2048
-    },
-    "src/app/api/monitors/run/route.ts": {
-      "maxDuration": 300,
-      "memory": 2048
-    },
-    "src/app/api/cron/nurture/route.ts": {
+    "src/app/api/cron/margin-digest/route.ts": {
       "maxDuration": 300
-    },
-    "src/app/api/cron/fix/route.ts": {
-      "maxDuration": 300
-    },
-    "src/app/api/fix/[id]/route.ts": {
-      "maxDuration": 60
-    },
-    "src/app/api/fix/[id]/start/route.ts": {
-      "maxDuration": 60
     }
   },
   "crons": [
-    {
-      "path": "/api/cron/monitors",
-      "schedule": "23 10 * * *"
-    },
     {
       "path": "/api/cron/social-publish",
       "schedule": "2 16 * * *"
@@ -40,8 +15,8 @@
       "schedule": "2 17 * * *"
     },
     {
-      "path": "/api/cron/fix",
-      "schedule": "37 11 * * *"
+      "path": "/api/cron/margin-digest",
+      "schedule": "17 12 * * 1"
     }
   ]
 }
