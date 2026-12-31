@@ -4,8 +4,8 @@ import { STILLWORKS_URL } from "@/lib/founding";
  * O script open source (pasta probe/ do repositório stillworks): a pessoa cola uma linha no app e abre com ?pearcrow.
  * A tag e o hash andam juntos: ao publicar uma versão nova, troque os dois (o README do script traz o hash).
  */
-export const PROBE_TAG = "probe-v0.1.0";
-const PROBE_INTEGRITY = "sha384-NFlYEcQ7MmaqPz7FrEZvMcIk1lcSXAapWqT/yW0SErqqLbHIat6TnROuwfSM3yR/";
+export const PROBE_TAG = "probe-v0.2.1";
+const PROBE_INTEGRITY = "sha384-OwhiLKgA2TkugR8wvtpxKuzRsSwDVMjGWDFkuBrbEq2XCV7ioCKz10nFKIP/5Ai/";
 export const PROBE_SNIPPET = `<script src="https://cdn.jsdelivr.net/gh/valmirjunior2109-spec/stillworks@${PROBE_TAG}/probe/pearcrow.js"
         integrity="${PROBE_INTEGRITY}"
         crossorigin="anonymous"></script>`;
@@ -26,6 +26,7 @@ export const PROBE_CAUSES = {
   not_found: { title: "Address not found", why: "The page asked for something that isn't there.", fix: "Check that the route exists in production and that its name matches exactly." },
   missing_file: { title: "File didn't load", why: "A script, style or image of the page is missing or blocked.", fix: "Check that the file is in the deployed build and that its address is right." },
   js_crash: { title: "JavaScript crash", why: "Code in the page stopped with an error, so whatever came next didn't run.", fix: "Start from the error message. Data that hasn't loaded yet is a common cause." },
+  hidden_text: { title: "Text you can't see", why: "The text has almost the same color as what is behind it.", fix: "Set the text and background colors together for this state (dark mode, hover, focus), then look at it again in a real browser." },
 } as const;
 export const PROBE_AREAS = { checkout: "Checkout", signup: "Sign-up", login: "Login", ai: "AI", request: "App", page: "Page" } as const;
 
