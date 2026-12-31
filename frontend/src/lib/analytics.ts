@@ -1,11 +1,37 @@
 import type { CaptureResult, PostHog } from "posthog-js";
 
 /**
- * The product funnel in PostHog. Without NEXT_PUBLIC_POSTHOG_KEY nothing loads and every call does nothing.
- * Events never carry names, amounts or anything else from an agency's data.
+ * Os eventos do funil no PostHog (o projeto já usava). Sem NEXT_PUBLIC_POSTHOG_KEY nada é
+ * carregado e toda chamada vira nada. founding_spot_reserved e founding_subscription_started saem do
+ * servidor (lib/server/posthog.ts), que é quem sabe com certeza quando acontecem.
  */
 
-export type EventName = "signed_up" | "checkout_started" | "agency_created" | "project_created" | "time_logged";
+export type EventName =
+  // o botão do Founding Customers (abre o Stripe Checkout)
+  | "checkout_started"
+  // o teste grátis (/check); app_check_completed sai do servidor
+  | "app_check_started"
+  | "app_check_viewed"
+  | "app_check_shared"
+  | "app_check_issue_copied"
+  | "app_check_agent_copied"
+  | "app_check_context_saved"
+  // o relatório completo pago; report_unlocked sai do servidor (webhook)
+  | "report_unlock_viewed"
+  | "report_unlock_clicked"
+  | "report_unlock_completed"
+  | "verification_requested"
+  | "monitor_requested"
+  | "monitor_checkout_started"
+  | "fix_checkout_started"
+  | "monitor_confirmed"
+  | "monitor_stopped"
+  // a lista de espera (a home); a contagem confiável fica no banco (waitlist, waitlist_events)
+  | "waitlist_cta_clicked"
+  | "waitlist_joined"
+  | "waitlist_share_clicked"
+  // o feedback sobre a proposta (a home); a cópia confiável fica no banco (proposal_feedback)
+  | "proposal_feedback_sent";
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";

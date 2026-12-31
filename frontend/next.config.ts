@@ -1,51 +1,85 @@
 import type { NextConfig } from "next";
 
 /*
- * Addresses of the earlier products (AI app checks and monitoring, video analysis, a Shopify scanner) go to the home page, so
- * saved links and search results don't hit a 404. None of these names can be used for a new page: browsers keep the
- * permanent redirects of the past, which is why sign-up lives at /sign-up and the new password at /update-password.
+ * O site é a Pearcrow de verificação de aplicações feitas com IA. Os endereços dos produtos
+ * anteriores levam para a home, para links salvos e o Google não caírem num 404:
+ * - a análise de vídeo (em 11 idiomas; o código antigo foi removido e fica só no histórico do git);
+ * - as landings do scanner de acessibilidade para lojas Shopify, descontinuado.
+ * Os relatórios do scanner (/scan/...) e a página de sucesso da reserva dele (/reserve/success)
+ * NÃO redirecionam: não existe substituto, então respondem 404.
  */
-const LOCALES = "pt|es|fr|de|it|hi|id|tr|ja|ko|en";
-const OLD_PAGES = [
-  // app checks, monitoring and fixes
-  "check", "app-checker", "guides", "founding", "billing", "fix", "fixes", "monitor", "monitors", "go", "payment", "demo", "verify", "waitlist", "r",
-  // earlier products
-  "try", "new-analysis", "results", "dashboard", "memory", "account", "tools", "s", "partners", "appsumo", "welcome", "thank-you", "success", "notion",
-  "design-system", "scanner", "shopify-ada-compliance-checker", "accessibility-statement", "analise", "planos", "experimentar", "guias", "nova-analise",
-  "conta", "memoria", "obrigado", "bem-vindo",
+// o português voltou em /pt (a home, o teste grátis e o Founding Customers): fica fora desta lista e tem regra própria abaixo
+const LOCALES = "es|fr|de|it|hi|id|tr|ja|ko|en";
+const OLD_ROUTES = [
+  "/try",
+  "/new-analysis",
+  "/results/:path*",
+  "/dashboard",
+  "/memory",
+  "/account",
+  "/tools/:path*",
+  "/tools",
+  "/s/:path*",
+  "/partners",
+  "/appsumo",
+  "/welcome",
+  "/thank-you",
+  "/success",
+  "/notion/:path*",
+  "/signup",
+  "/reset-password",
+  "/design-system",
+  // as landings do scanner de acessibilidade para lojas Shopify (descontinuado)
+  "/scanner",
+  "/shopify-ada-compliance-checker",
+  "/accessibility-statement",
+  // os endereços em português de antes da troca para o inglês
+  "/planos",
+  "/experimentar",
+  "/guias",
+  "/nova-analise",
+  "/conta",
+  "/memoria",
+  "/obrigado",
+  "/bem-vindo",
+  "/redefinir-senha",
+  "/termos",
+  "/privacidade",
+  "/analise/:path*",
 ];
 
 async function redirects() {
   return [
-    // the old domain keeps leading to the same path on the new one
+    // o domínio antigo (getpublishub.com, com e sem www) leva para o novo, com o mesmo caminho: links salvos e o Google seguem
     { source: "/:path*", has: [{ type: "host" as const, value: "(?:www\\.)?getpublishub\\.com" }], destination: "https://pearcrow.com/:path*", permanent: true },
+    // /es/terms → /terms: esses idiomas não existem mais
     { source: `/:locale(${LOCALES})`, destination: "/", permanent: true },
     { source: `/:locale(${LOCALES})/:path*`, destination: "/:path*", permanent: true },
+    // /pt, /pt/check (e os relatórios em /pt/check/...), /pt/founding, /pt/billing e /pt/go/... (anúncios) existem;
+    // os outros endereços antigos em /pt vão para a versão sem /pt
+    { source: "/pt/:path((?!check(?:/|$)|founding$|billing$|go/).+)", destination: "/:path", permanent: true },
     { source: "/pricing", destination: "/#pricing", permanent: true },
+    // a lista de espera morou em /verify antes de virar a home (temporário: o endereço pode voltar a ser usado)
+    { source: "/verify", destination: "/", permanent: false },
     { source: "/termos", destination: "/terms", permanent: true },
     { source: "/privacidade", destination: "/privacy", permanent: true },
-    { source: "/signup", destination: "/sign-up", permanent: false },
-    { source: "/reset-password", destination: "/forgot-password", permanent: false },
-    { source: "/redefinir-senha", destination: "/forgot-password", permanent: false },
-    ...OLD_PAGES.map((page) => ({ source: `/${page}/:path*`, destination: "/", permanent: false })),
+    ...OLD_ROUTES.filter((source) => source !== "/termos" && source !== "/privacidade").map((source) => ({ source, destination: "/", permanent: true })),
   ];
 }
 
 /**
- * The security headers of every page (/security explains them to the public). The CSP allows only what the browser really
- * uses: the site itself, PostHog, Supabase and vercel.live (comments on previews). 'unsafe-inline' in script-src is for the
- * inline scripts of Next.js (no nonce); 'unsafe-eval' only in dev.
+ * Os cabeçalhos de segurança de todas as páginas (/security explica para o público).
+ * A CSP só libera o que o navegador de fato usa: o próprio site, o PostHog (analytics), o Supabase (só o /admin)
+ * e o vercel.live (barra de comentários dos previews). As capturas de tela dos relatórios são data: URLs.
+ * 'unsafe-inline' em script-src é por causa dos scripts inline do Next.js (sem nonce); 'unsafe-eval' só no dev.
  */
-const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-// also covers a custom Supabase domain and the local stack
-const SUPABASE_ORIGIN = supabase && URL.canParse(supabase) ? ` ${new URL(supabase).origin}` : "";
 const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://*.posthog.com https://vercel.live`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://vercel.live https://vercel.com",
+  "img-src 'self' data: blob: https://*.githubusercontent.com https://vercel.live https://vercel.com",
   "font-src 'self' data: https://vercel.live",
-  `connect-src 'self' https://*.posthog.com https://*.supabase.co${SUPABASE_ORIGIN} https://vercel.live wss://ws-us3.pusher.com`,
+  "connect-src 'self' https://*.posthog.com https://*.supabase.co wss://*.supabase.co https://vercel.live wss://ws-us3.pusher.com",
   "frame-src https://vercel.live",
   "frame-ancestors 'none'",
   "object-src 'none'",
@@ -67,8 +101,16 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
-  // tabs open during a deploy: with the deploy id in the assets, Next notices the change and reloads
+  // Abas abertas durante um deploy: com o id do deploy nos assets, o Next percebe a troca e recarrega.
   deploymentId: process.env.VERCEL_DEPLOYMENT_ID,
+  // O Chromium do teste grátis (binários comprimidos) precisa ir junto em toda função que roda um teste:
+  // o /check, o "testar de novo" e a execução do monitor diário.
+  outputFileTracingIncludes: {
+    "/api/check": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+    "/api/check/\\[id\\]/recheck": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+    "/api/monitors/run": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+    "/api/signup-test": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+  },
   redirects,
   async headers() {
     return [

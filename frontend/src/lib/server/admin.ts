@@ -1,5 +1,4 @@
 import { db } from "./db";
-import { bearer } from "./request";
 
 /**
  * O /admin é só do dono: o navegador manda o token da sessão do Supabase e o
@@ -14,7 +13,8 @@ export function adminEmails(): string[] {
 }
 
 export async function adminFromRequest(request: Request): Promise<string | null> {
-  const token = bearer(request);
+  const header = request.headers.get("authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
   if (!token) return null;
   const allowed = adminEmails();
   if (!allowed.length) return null;

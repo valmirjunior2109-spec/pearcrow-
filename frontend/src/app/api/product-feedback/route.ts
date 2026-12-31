@@ -2,7 +2,8 @@ import { after } from "next/server";
 import { db } from "@/lib/server/db";
 import { emailOwner } from "@/lib/server/notify";
 import { feedbackRateKey, parseProductFeedback, readLimitedJson, type ProductFeedback } from "@/lib/server/product-feedback";
-import { clientIp, crossSite, errorJson, json } from "@/lib/server/request";
+import { clientIp, errorJson, json } from "@/lib/server/request";
+import { crossSite } from "@/lib/server/waitlist";
 import { FEEDBACK_AREAS, FEEDBACK_CATEGORIES } from "@/lib/product-feedback";
 
 export const runtime = "nodejs";
