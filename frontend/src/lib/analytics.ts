@@ -5,7 +5,7 @@ import type { CaptureResult, PostHog } from "posthog-js";
  * Events never carry names, amounts or anything else from an agency's data.
  */
 
-export type EventName = "signed_up" | "agency_created" | "project_created" | "time_logged";
+export type EventName = "signed_up" | "checkout_started" | "agency_created" | "project_created" | "time_logged";
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";

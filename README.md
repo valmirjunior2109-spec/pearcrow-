@@ -16,7 +16,13 @@ Website: [pearcrow.com](https://pearcrow.com) · Positioning and voice: [`docs/m
 | Retainers | Recurring revenue, hours used against hours sold, fee history, renewals |
 | Time / Costs / Team | The inputs: hours, one-off and monthly costs, what an hour of each person costs |
 
-Not there yet, on purpose: billing for Pearcrow itself (it is free during early access), several logins per agency, and imports from time tracking or accounting tools.
+Not there yet, on purpose: several logins per agency, and imports from time tracking or accounting tools.
+
+## Plan and billing
+
+One plan, US$49 per month, with a 14-day trial that needs a card. The price and the trial are in [`frontend/src/lib/billing.ts`](frontend/src/lib/billing.ts); the Stripe price is created on the first checkout.
+
+Stripe is the source of truth. The server copies the state of the plan to `agency_subscriptions` on every webhook and when the person comes back from Stripe. The database refuses to create or change agency data without a plan (`has_plan()`); reading and deleting stay open, so someone who cancels can export their data. Deleting the account cancels the plan first.
 
 ## How the money is counted
 
@@ -42,11 +48,13 @@ Browser ──► Next.js on Vercel (frontend/)
    │          DELETE /api/account    deletes the user and, by cascade, the agency
    │          GET  /api/cron/margin-digest       weekly email, Mondays (CRON_SECRET)
    │          POST /api/digest/unsubscribe       signed link of that email
+   │          POST /api/billing/*    checkout, billing page and plan check on Stripe
+   │          POST /api/stripe/webhook           plan changes
    │          POST /api/product-feedback         the Feedback button (anonymous)
    └──────► Supabase: the app reads and writes with the user's own session; row-level security checks the owner of every row
 ```
 
-Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 3, Supabase (Postgres and Auth), Resend, PostHog (optional).
+Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 3, Supabase (Postgres and Auth), Stripe, Resend, PostHog (optional).
 
 ## Run it
 

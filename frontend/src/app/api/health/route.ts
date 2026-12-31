@@ -13,6 +13,8 @@ export function GET() {
       supabaseServiceRoleKey: has("SUPABASE_SERVICE_ROLE_KEY"),
       supabaseAnonKey: has("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
       adminEmail: has("ADMIN_EMAIL") || has("ADMIN_EMAILS"),
+      stripeSecretKey: has("STRIPE_SECRET_KEY"),
+      stripeWebhookSecret: has("STRIPE_WEBHOOK_SECRET") || has("STRIPE_FOUNDING_WEBHOOK_SECRET"),
       // without these two, the weekly email doesn't go out
       resendApiKey: has("RESEND_API_KEY"),
       cronSecret: has("CRON_SECRET"),

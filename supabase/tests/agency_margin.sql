@@ -22,6 +22,17 @@ insert into auth.users (id, email) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
 
+-- nobody works without a plan, and nobody gives one to themselves
+select pg_temp.fails('no plan: cannot create an agency', $q$ insert into agencies (name) values ('Free') $q$);
+select pg_temp.fails('cannot give itself a plan', $q$ insert into agency_subscriptions (user_id, stripe_customer_id, status, current_period_end) values ('00000000-0000-4000-8000-00000000000a', 'cus_x', 'active', now() + interval '1 year') $q$);
+reset role;
+insert into agency_subscriptions (user_id, stripe_customer_id, status, current_period_end) values
+  ('00000000-0000-4000-8000-00000000000a', 'cus_test_a', 'trialing', now() + interval '14 days'),
+  ('00000000-0000-4000-8000-00000000000b', 'cus_test_b', 'active', now() + interval '30 days');
+set local role authenticated;
+select pg_temp.fails('cannot extend its own plan', $q$ update agency_subscriptions set current_period_end = now() + interval '9 years' $q$);
+select pg_temp.eq('sees only its own plan', (select count(*) from agency_subscriptions), 1::bigint);
+
 insert into agencies (id, name) values ('a0000000-0000-4000-8000-000000000001', 'Agency A');
 insert into clients (id, agency_id, name) values
   ('c0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Client 1');
@@ -101,6 +112,25 @@ select pg_temp.fails('fixed project needs an end date', $q$ insert into projects
 select pg_temp.fails('teammate with hours cannot be deleted', $q$ delete from team_members $q$);
 select pg_temp.fails('zero hours', $q$ update time_entries set hours = 0 $q$);
 select pg_temp.fails('second agency for one owner', $q$ insert into agencies (name) values ('Other') $q$);
+
+-- the plan ends: read and delete still work, create and change don't
+reset role;
+update agency_subscriptions set status = 'canceled' where stripe_customer_id = 'cus_test_a';
+set local role authenticated;
+select pg_temp.eq('ended plan: data still readable', (select count(*) from clients), 1::bigint);
+select pg_temp.fails('ended plan: cannot create', $q$ insert into clients (agency_id, name) values ('a0000000-0000-4000-8000-000000000001', 'x') $q$);
+select pg_temp.fails('ended plan: cannot create a retainer', $q$ select create_retainer('a0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 'x', 1, 1, '2026-01-01') $q$);
+create temp table changed as select 0 as n;
+with u as (update clients set name = 'Changed' returning 1) insert into changed select count(*) from u;
+select pg_temp.eq('ended plan: nothing changes', (select sum(n) from changed), 0::bigint);
+reset role;
+update agency_subscriptions set status = 'active', current_period_end = now() - interval '4 days' where stripe_customer_id = 'cus_test_a';
+set local role authenticated;
+select pg_temp.eq('expired period without news: closed', has_plan(), false);
+reset role;
+update agency_subscriptions set status = 'past_due', current_period_end = now() - interval '1 day' where stripe_customer_id = 'cus_test_a';
+set local role authenticated;
+select pg_temp.eq('payment being retried: open', has_plan(), true);
 
 -- isolation: agency B sees nothing of A and can't write into it
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';

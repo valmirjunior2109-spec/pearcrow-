@@ -5,12 +5,16 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { clearWorkspace } from "@/lib/agency/sample";
 import { CURRENCIES } from "@/lib/agency/types";
+import { exportData, openStripe } from "@/lib/account-client";
+import { planSummary } from "@/lib/billing";
 import { useAgency } from "../AgencyProvider";
+import { DeleteAccountDialog } from "../DeleteAccount";
 import { Card, CheckField, ConfirmDialog, ErrorNote, NumberField, number, PageHeader, SelectField, text, TextField, useSave } from "../kit";
 
 export function Settings() {
-  const { db, session, agency, refresh } = useAgency();
+  const { db, session, subscription, agency, refresh } = useAgency();
   const { busy, error, setError, run } = useSave();
+  const { busy: opening, error: openError, run: open } = useSave();
   const [saved, setSaved] = useState(false);
   const [dialog, setDialog] = useState<"clear" | "account" | null>(null);
 
@@ -25,15 +29,6 @@ export function Settings() {
     if (ok) {
       await refresh();
       setSaved(true);
-    }
-  }
-
-  async function deleteAccount() {
-    const { data } = await db.auth.getSession();
-    const response = await fetch("/api/account", { method: "DELETE", headers: { authorization: `Bearer ${data.session?.access_token ?? ""}` } });
-    if (!response.ok) {
-      const body = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
-      return { error: { message: body.error?.message ?? "We couldn't delete the account. Please try again." } };
     }
   }
 
@@ -67,6 +62,17 @@ export function Settings() {
         </Card>
       </form>
 
+      <Card title="Plan and billing">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-[15px]">
+          <p className="max-w-prose">{planSummary(subscription)}</p>
+          <Button variant="secondary" disabled={opening} onClick={() => void open(() => openStripe(db, "/api/billing/portal"))}>
+            {opening ? "Opening…" : "Manage billing"}
+          </Button>
+        </div>
+        <p className="mt-2 text-[14px] text-muted">Change your card, see invoices or cancel on Stripe&apos;s secure page.</p>
+        <ErrorNote>{openError}</ErrorNote>
+      </Card>
+
       <Card title="Account">
         <p className="text-[15px]">
           Signed in as <strong className="font-semibold">{session.user.email}</strong>. <Link href="/update-password">Change password</Link>
@@ -75,6 +81,12 @@ export function Settings() {
 
       <Card title="Data">
         <div className="space-y-4 text-[15px]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+            <p className="max-w-prose">Download everything in this account as one file.</p>
+            <Button variant="secondary" disabled={opening} onClick={() => void open(() => exportData(db))}>
+              Export data
+            </Button>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="max-w-prose">Delete every client, project, hour, cost and teammate, and start clean. Use it to clear the sample data.</p>
             <Button variant="secondary" onClick={() => setDialog("clear")}>
@@ -95,22 +107,7 @@ export function Settings() {
           All clients, projects, hours, revenue, costs and teammates of {agency.name} are deleted, real or sample. Your settings stay. It can&apos;t be undone.
         </ConfirmDialog>
       )}
-      {dialog === "account" && (
-        <ConfirmDialog
-          title="Delete your account?"
-          confirm="Delete account"
-          action={deleteAccount}
-          onDone={async () => {
-            await db.auth.signOut({ scope: "local" });
-            // a full load on purpose: nothing of the deleted agency stays in memory
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-            window.location.assign("/");
-          }}
-          onClose={() => setDialog(null)}
-        >
-          {agency.name} and everything in it are deleted right away. It can&apos;t be undone. Export your clients and projects as CSV first if you need them.
-        </ConfirmDialog>
-      )}
+      {dialog === "account" && <DeleteAccountDialog db={db} onClose={() => setDialog(null)} />}
     </>
   );
 }

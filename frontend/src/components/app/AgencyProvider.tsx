@@ -7,9 +7,12 @@ import { buildAlerts, buildReport, lifetimeStart, moneyFormatter, type Alert, ty
 import { addDays, localToday, monthStart, periodRange, type PeriodKey, type Range } from "@/lib/agency/dates";
 import { fetchAll, fetchFinancials, friendlyError } from "@/lib/agency/data";
 import type { Agency, Client, Financials, Project, RetainerTerms, TeamMember } from "@/lib/agency/types";
+import { callApi } from "@/lib/account-client";
+import { hasAccess, isStale, type Subscription } from "@/lib/billing";
 import { getSupabase } from "@/lib/supabase-browser";
 import { Button } from "@/components/ui/Button";
 import { Onboarding } from "./Onboarding";
+import { Paywall } from "./Paywall";
 
 /**
  * The signed-in state of the app: the session, the agency and its (small) lists. Every page reads from here;
@@ -19,6 +22,7 @@ import { Onboarding } from "./Onboarding";
 interface AgencyContext {
   db: SupabaseClient;
   session: Session;
+  subscription: Subscription;
   agency: Agency;
   clients: Client[];
   projects: Project[];
@@ -49,6 +53,23 @@ interface Data {
   projects: Project[];
   terms: RetainerTerms[];
   members: TeamMember[];
+}
+
+/** The plan. Asks Stripe first on the way back from its pages and when a renewal should have arrived by now. */
+async function loadPlan(db: SupabaseClient): Promise<Subscription | null> {
+  const read = async () => {
+    const { data, error } = await db.from("agency_subscriptions").select("status, trial_end, current_period_end, cancel_at, stripe_subscription_id").maybeSingle();
+    if (error) throw new Error(error.message);
+    return data as Subscription | null;
+  };
+  const params = new URLSearchParams(window.location.search);
+  const returned = params.has("checkout") || params.has("billing");
+  const plan = await read();
+  if (!returned && !isStale(plan)) return plan;
+  const { error } = await callApi(db, "/api/billing/sync");
+  if (returned && error) throw new Error(error.message);
+  if (returned) window.history.replaceState(null, "", window.location.pathname);
+  return read();
 }
 
 async function loadData(db: SupabaseClient): Promise<Data | null> {
@@ -83,6 +104,7 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
   const [db, setDb] = useState<SupabaseClient | null | undefined>(undefined);
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [data, setData] = useState<Data | null | undefined>(undefined);
+  const [plan, setPlan] = useState<Subscription | null | undefined>(undefined);
   const [alerts, setAlerts] = useState<Alert[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
@@ -113,6 +135,9 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
     if (!db || !userId) return;
     const day = localToday();
     try {
+      const nextPlan = await loadPlan(db);
+      setPlan(nextPlan);
+      if (!hasAccess(nextPlan)) return setError(null);
       const next = await loadData(db);
       setToday(day);
       setData(next);
@@ -133,13 +158,14 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const value = useMemo<AgencyContext | null>(() => {
-    if (!db || !session || !data) return null;
+    if (!db || !session || !data || !plan) return null;
     const clientNames = new Map(data.clients.map((c) => [c.id, c.name]));
     const projectById = new Map(data.projects.map((p) => [p.id, p]));
     const clientName = (id: string) => clientNames.get(id) ?? "Unknown client";
     return {
       db,
       session,
+      subscription: plan,
       ...data,
       alerts,
       today,
@@ -153,7 +179,7 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
         return project ? `${clientName(project.client_id)} · ${project.name}` : "Unknown project";
       },
     };
-  }, [db, session, data, alerts, today, version, refresh]);
+  }, [db, session, plan, data, alerts, today, version, refresh]);
 
   if (db === null) return <Notice>The app isn&apos;t configured in this environment yet. Please try again later.</Notice>;
   if (error && !value)
@@ -167,6 +193,7 @@ export function AgencyProvider({ children }: { children: ReactNode }) {
         </Button>
       </Notice>
     );
+  if (db && session && plan !== undefined && !hasAccess(plan)) return <Paywall db={db} subscription={plan} />;
   if (db && session && data === null) return <Onboarding db={db} onDone={refresh} />;
   if (!value)
     return (

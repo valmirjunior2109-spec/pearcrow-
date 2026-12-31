@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Bell, Briefcase, Clock, LayoutDashboard, LogOut, Menu, Receipt, Repeat, Settings, UserRound, Users, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { planSummary } from "@/lib/billing";
 import { cn } from "@/lib/cn";
 import { AgencyProvider, useAgency } from "./AgencyProvider";
 
@@ -23,7 +24,7 @@ const NAV = [
 
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { agency, alerts, db } = useAgency();
+  const { agency, alerts, db, subscription } = useAgency();
   const [open, setOpen] = useState(false);
   const urgent = alerts?.filter((a) => a.severity !== "info").length ?? 0;
 
@@ -78,7 +79,14 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <main id="main" tabIndex={-1} className="min-w-0 focus:outline-none">
-        <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8">{children}</div>
+        <div className="mx-auto w-full max-w-[1200px] space-y-6 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:py-8">
+          {(subscription.status !== "active" || subscription.cancel_at) && (
+            <p className={cn("rounded-lg px-4 py-2.5 text-[15px]", subscription.status === "past_due" ? "bg-critical-soft text-critical" : "bg-accent-soft")}>
+              {planSummary(subscription)} <Link href="/app/settings">Manage billing</Link>
+            </p>
+          )}
+          {children}
+        </div>
       </main>
     </div>
   );

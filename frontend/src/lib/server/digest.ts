@@ -3,6 +3,7 @@ import { fetchAll, fetchFinancials } from "@/lib/agency/data";
 import { addDays, monthStart } from "@/lib/agency/dates";
 import { SAMPLE_SUFFIX } from "@/lib/agency/sample";
 import type { Agency, Client, Project, RetainerTerms } from "@/lib/agency/types";
+import { hasAccess, type Subscription } from "@/lib/billing";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { db } from "./db";
 import { escapeHtml, sendEmail } from "./notify";
@@ -46,6 +47,9 @@ export async function sendDigests(today: string): Promise<{ agencies: number; se
   let failed = 0;
   for (const agency of agencies) {
     try {
+      const { data: plan, error: planError } = await db().from("agency_subscriptions").select("*").eq("user_id", agency.owner_id).maybeSingle();
+      if (planError) throw new Error(planError.message);
+      if (!hasAccess(plan as Subscription | null)) continue;
       const alerts = await agencyAlerts(agency, today);
       if (!alerts.some((a) => a.severity !== "info")) continue;
       const { data } = await db().auth.admin.getUserById(agency.owner_id);

@@ -1,3 +1,4 @@
+import { PRICE_USD, TRIAL_DAYS } from "@/lib/billing";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
 /** /llms.txt: the site in short for AI assistants that answer questions citing pages (llmstxt.org). Only what exists today. */
@@ -20,7 +21,7 @@ export function GET() {
     "",
     "What it doesn't do: accounting, invoicing, or imports from other tools. Data is entered by hand. One login per agency.",
     "",
-    "Price: free during early access, no card.",
+    `Price: US$${PRICE_USD} per month, everything included. ${TRIAL_DAYS}-day free trial, card required. Cancel anytime.`,
     "",
     "Pearcrow used to be a tool that checked AI-built web apps. That product was discontinued in December 2026.",
     "",

@@ -22,7 +22,7 @@ export default function SecurityPage() {
       <ul>
         <li>Passwords are stored only as one-way hashes by our sign-in provider, Supabase.</li>
         <li>You can clear your agency&apos;s data or delete your account yourself in Settings.</li>
-        <li>We don&apos;t ask for card details: there is nothing to pay today.</li>
+        <li>Payments go through Stripe. Your card number never reaches our servers.</li>
       </ul>
 
       <h2>The site</h2>

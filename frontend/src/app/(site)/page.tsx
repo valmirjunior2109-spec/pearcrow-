@@ -4,6 +4,7 @@ import { BellRing, CalendarClock, FolderKanban, Receipt, Users, Wallet } from "l
 import { FaqList, type FaqItem } from "@/components/FaqList";
 import { ClientRanking } from "@/components/site/ClientRanking";
 import { buttonClasses } from "@/components/ui/Button";
+import { PRICE_LABEL, PRICE_USD, TRIAL_DAYS } from "@/lib/billing";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -32,6 +33,10 @@ const FAQ: FaqItem[] = [
     q: "How is the margin calculated?",
     a: "Revenue minus the cost of the hours logged minus direct costs, divided by revenue. Retainers count day by day, fixed fees are spread evenly from start to end, and hourly work counts the billable hours. Overhead is taken off the agency's total, not off each client.",
   },
+  {
+    q: "How does the free trial work?",
+    a: `You add a card and use everything for ${TRIAL_DAYS} days. On the day the trial ends, the card is charged $${PRICE_USD}, and then every month. Cancel in Settings, in a couple of clicks, and it stops. If you cancel during the trial, you pay nothing.`,
+  },
   { q: "Do I need a time tracker?", a: "No. You log hours in Pearcrow, one entry at a time. Each entry can cover a whole week of someone's work on a project, so a few minutes on Friday is enough." },
   { q: "Does it connect to my accounting or time tracking tools?", a: "Not yet. Today you enter fees, hours and costs by hand. Use the Feedback button to tell us which tool you'd want first." },
   { q: "Can my team see everyone's cost?", a: "Only the person who signs in sees the data. Each agency has one login for now, so what people cost stays with you." },
@@ -54,7 +59,7 @@ const JSON_LD = {
   description: SITE_DESCRIPTION,
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  offers: { "@type": "Offer", price: String(PRICE_USD), priceCurrency: "USD" },
 };
 
 export default function Home() {
@@ -70,9 +75,9 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href="/sign-up" className={buttonClasses("primary", "lg")}>
-              Start free
+              Start free trial
             </Link>
-            <span className="text-[15px] text-muted">No card. Try it with a sample agency first.</span>
+            <span className="text-[15px] text-muted">{TRIAL_DAYS} days free, then {PRICE_LABEL}. Cancel anytime.</span>
           </div>
         </div>
         <ClientRanking />
@@ -145,13 +150,13 @@ export default function Home() {
         <div className="container-page">
           <div className="zone-green rounded-3xl px-6 py-12 sm:px-12 sm:py-14 lg:flex lg:items-center lg:justify-between lg:gap-12">
             <div className="max-w-2xl">
-              <h2 className="text-3xl font-bold sm:text-4xl">Free during early access</h2>
+              <h2 className="text-3xl font-bold sm:text-4xl">One plan, ${PRICE_USD} a month</h2>
               <p className="mt-4 text-lg">
-                Every feature, with no limit on clients or projects and no card. When paid plans arrive, we&apos;ll email you before anything changes, and nothing is charged unless you choose a plan.
+                Every feature, with no limit on clients, projects or hours. Try it free for {TRIAL_DAYS} days: you add a card to start and pay nothing until the trial ends. Cancel before then and you won&apos;t be charged.
               </p>
             </div>
             <Link href="/sign-up" className={buttonClasses("primary", "lg", "mt-8 shrink-0 lg:mt-0")}>
-              Start free
+              Start free trial
             </Link>
           </div>
         </div>

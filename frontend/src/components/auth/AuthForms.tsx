@@ -7,6 +7,7 @@ import type { AuthError } from "@supabase/supabase-js";
 import { ErrorNote, TextField } from "@/components/app/kit";
 import { Button } from "@/components/ui/Button";
 import { track } from "@/lib/analytics";
+import { PRICE_LABEL, TRIAL_DAYS } from "@/lib/billing";
 import { getSupabase } from "@/lib/supabase-browser";
 
 /** Sign-up, sign-in and password screens, on Supabase Auth. */
@@ -159,7 +160,7 @@ export function SignUpForm() {
           {busy ? "Creating…" : "Create account"}
         </Button>
         <p className="text-[14px] text-muted">
-          Free during early access, no card. By signing up you agree to the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy policy</Link>.
+          {TRIAL_DAYS} days free, then {PRICE_LABEL}. You add a card in the next step. By signing up you agree to the <Link href="/terms">terms</Link> and <Link href="/privacy">privacy policy</Link>.
         </p>
       </form>
     </Frame>

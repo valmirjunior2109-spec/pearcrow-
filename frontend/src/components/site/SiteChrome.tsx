@@ -33,7 +33,7 @@ export function SiteHeader() {
             Sign in
           </Link>
           <Link href="/sign-up" className={buttonClasses("primary", "md", "max-sm:px-4 max-sm:text-[14px]")}>
-            Start free
+            Start free trial
           </Link>
         </div>
       </div>
