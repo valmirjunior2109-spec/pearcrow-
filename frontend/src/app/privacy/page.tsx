@@ -53,11 +53,17 @@ export default function PrivacyPage() {
           never reaches the code that does the fix. We keep the repository name, the branch and the pull request link. You can remove the app from GitHub at any time.
         </li>
         <li>
-          <strong>Pearcrow Cloud interest:</strong> if you leave your email on the home page, we keep it, with the campaign link and the site you came from, to email you when Cloud
-          opens. The founder also gets a copy by email. Write to us to have it deleted.
+          <strong>Pearcrow Cloud (paid):</strong> your email, your app&apos;s address and the Stripe ids of your subscription. For your app, we keep each failure your visitors hit (its type, address
+          without domain or parameters, status code, error message, the page it happened on and when), after the script and our server remove keys, tokens and emails they recognize. We email you when something new
+          breaks.
         </li>
         <li>
-          <strong>The open-source script:</strong> nothing. What it finds stays in your browser tab. If you share a link made with it, the link holds only the type of problem, the part of the
+          <strong>Visitors of apps that use Pearcrow Cloud:</strong> the failures above, on behalf of the app&apos;s owner. We never store the visitor&apos;s IP address or browser: to count about how many people hit a problem, we
+          turn them into a one-way code that changes every day and is deleted after 30 days. Nothing is stored in the visitor&apos;s browser, and we don&apos;t record what they type or see. The filter works by patterns, so an
+          app that puts personal data in its error messages could still send some; its owner can ask us to delete it.
+        </li>
+        <li>
+          <strong>The open-source script without a Cloud key:</strong> nothing. What it finds stays in your browser tab. If you share a link made with it, the link holds only the type of problem, the part of the
           app, the status code and a count. The script is loaded from jsDelivr, a public file network, which sees that request like any website does.
         </li>
         <li>
@@ -100,7 +106,7 @@ export default function PrivacyPage() {
 
       <h2>Retention and your rights</h2>
       <p>
-        Check reports stay until you delete them. Monitor and subscription data stay while the service is active, and payment records as long as the law requires. Data from our
+        Check reports stay until you delete them. Pearcrow Cloud failures are deleted 90 days after they were last seen, and 30 days after the subscription ends. Monitor and subscription data stay while the service is active, and payment records as long as the law requires. Data from our
         discontinued accessibility scanner (scanned store URLs, scan results and the emails left to see reports) is no longer collected and is kept only as an archive until it is
         deleted. You can ask us to access, correct or delete your personal information, or to stop contacting you, by emailing{" "}
         <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. If you&apos;re in the EU or UK, you also have rights under the GDPR; in Brazil, under the LGPD. You can

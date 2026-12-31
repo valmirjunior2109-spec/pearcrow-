@@ -142,7 +142,7 @@ export const REPORT_FREE: boolean = true;
 export const MONITOR_FREE: boolean = true;
 export const FREE_MONITORS_PER_EMAIL = 1;
 
-/** O preço previsto do Cloud (erros de todos os visitantes, histórico e alertas). Ainda não existe: a home só guarda o e-mail de quem quer. */
+/** O preço do Pearcrow Cloud, por mês e por app (à venda desde 2026-12-31, lib/cloud.ts). O valor cobrado é CLOUD_PRICE_CENTS. */
 export const PRO_PRICE = "US$ 19";
 
 export const PAYMENT_SUCCESS_PATH = "/payment/success";

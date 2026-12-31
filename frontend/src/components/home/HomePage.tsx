@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Check, Clock } from "lucide-react";
+import { Check } from "lucide-react";
 import { CheckForm } from "@/components/check/CheckForm";
 import { FaqList } from "@/components/FaqList";
-import { CloudInterest } from "@/components/home/CloudInterest";
 import { InstallSnippet } from "@/components/home/InstallSnippet";
 import { buttonClasses } from "@/components/ui/Button";
 import { WaitlistTracker } from "@/components/waitlist/WaitlistTracker";
 import { HOME_COPY } from "@/content/home";
+import { CLOUD_PATH, CLOUD_PRICE_CENTS } from "@/lib/cloud";
 import { PRICING_ANCHOR, STILLWORKS_URL } from "@/lib/founding";
 import { HTML_LANG, localePath, type Locale } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -32,7 +32,10 @@ function homeJsonLd(locale: Locale): string {
       inLanguage: HTML_LANG[locale],
       description: t.meta.description,
       license: `${STILLWORKS_URL}/blob/main/LICENSE`,
-      offers: [{ "@type": "Offer", price: "0", priceCurrency: "USD" }],
+      offers: [
+        { "@type": "Offer", name: "Open source", price: "0", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Pearcrow Cloud", price: String(CLOUD_PRICE_CENTS / 100), priceCurrency: "USD", url: `${SITE_URL}${localePath(locale, CLOUD_PATH)}` },
+      ],
     },
     {
       "@context": "https://schema.org",
@@ -176,10 +179,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               </div>
             </div>
             <div className="flex flex-col rounded-2xl border border-line-strong bg-card p-6 sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xl font-bold">{t.plans.cloud.name}</h3>
-                <span className="font-semibold text-warning">{t.plans.cloud.badge}</span>
-              </div>
+              <h3 className="text-xl font-bold">{t.plans.cloud.name}</h3>
               <p className="mt-1 text-muted">{t.plans.cloud.tagline}</p>
               <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
                 <span className="text-4xl font-extrabold">{t.plans.cloud.price}</span>
@@ -188,13 +188,18 @@ export function HomePage({ locale }: { locale: Locale }) {
               <ul className="mt-6 grid gap-3">
                 {t.plans.cloud.items.map((item) => (
                   <li key={item} className="flex items-start gap-3">
-                    <Clock aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-muted" />
+                    <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-success" />
                     {item}
                   </li>
                 ))}
               </ul>
-              <div className="relative mt-auto pt-8">
-                <CloudInterest locale={locale} />
+              <div className="mt-auto pt-8 text-center">
+                <Link href={localePath(locale, CLOUD_PATH)} data-cta="pricing_cloud" className={buttonClasses("secondary", "lg", "w-full")}>
+                  {t.plans.cloud.cta}
+                </Link>
+                <Link href={localePath(locale, `${CLOUD_PATH}/example`)} data-cta="pricing_cloud_example" className="mt-3 inline-flex min-h-11 items-center font-semibold">
+                  {t.plans.cloud.example}
+                </Link>
               </div>
             </div>
           </div>

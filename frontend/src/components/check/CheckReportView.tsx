@@ -30,8 +30,8 @@ import { UnlockOffer } from "./UnlockOffer";
  * tipo (com a evidência já limpa de dados sensíveis), o botão que copia o relatório para o agente de IA,
  * o convite para ligar o monitor diário e o compartilhamento seguro (só contagens).
  *
- * Nada aqui diz que a Pearcrow já monitora fluxos com login, de hora em hora ou depois de cada deploy: isso é o Pro,
- * que ainda não existe.
+ * Nada aqui diz que a Pearcrow já monitora fluxos com login, de hora em hora ou depois de cada deploy: os erros dos visitantes são do
+ * Pearcrow Cloud (/cloud), que usa o script.
  */
 
 const POLL_MS = 2500;

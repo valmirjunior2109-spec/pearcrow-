@@ -1,25 +1,47 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 import Link from "next/link";
-import { BILLING_PATH, FOUNDING_PLAN_ON_SALE, FOUNDING_TERMS, FOUNDING_TERMS_ANCHOR } from "@/lib/founding";
+import { CLOUD_ISSUE_LIMIT, CLOUD_MONTH_LIMIT } from "@/lib/cloud";
+import { BILLING_PATH, FOUNDING_PLAN_ON_SALE, FOUNDING_TERMS, FOUNDING_TERMS_ANCHOR, PRO_PRICE } from "@/lib/founding";
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Terms of service", alternates: { canonical: "/terms" } };
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of service" updated="December 30, 2026">
+    <LegalPage title="Terms of service" updated="December 31, 2026">
       <p>By using {SITE_NAME} you agree to these terms.</p>
       <h2>The service</h2>
       <p>
-        {SITE_NAME} is building a verification product for applications built with AI coding tools: it is planned to run real user journeys in a browser and report broken flows and regressions. That product is in development
-        and not available yet. Today pearcrow.com offers Pearcrow Check (a free app check) and Pearcrow Monitor (a paid, automated daily check of public pages), described below.
+        {SITE_NAME} helps you find what is breaking in applications built with AI coding tools. pearcrow.com offers an open-source script (free, under its MIT license), Pearcrow Cloud (a paid subscription that records the failures
+        your visitors hit), Pearcrow Check (a free app check) and Pearcrow Monitor (a free, automated daily check of public pages), described below.
       </p>
       <h2>Acceptable use</h2>
       <ul>
         <li>Don&apos;t submit false information or sign up other people without their permission.</li>
         <li>Don&apos;t try to bypass rate limits, disrupt the site or access systems you aren&apos;t authorized to use.</li>
         <li>Only run free app checks, and only turn on Pearcrow Monitor, for apps you own or have permission to test.</li>
+      </ul>
+      <h2 id="cloud">Pearcrow Cloud (paid subscription)</h2>
+      <p>
+        Pearcrow Cloud receives the failures that the Pearcrow script, installed by you with your key, sees in your visitors&apos; browsers, shows them in a dashboard and emails you when something new breaks. It is a best-effort
+        service: it can miss failures, the causes it shows are guesses, and it doesn&apos;t guarantee that your app works.
+      </p>
+      <ul>
+        <li>
+          <strong>Price and billing.</strong> {PRO_PRICE} a month for one app, charged by Stripe when you subscribe and then monthly. The price you subscribe at stays the same while your subscription stays active.
+        </li>
+        <li>
+          <strong>Limits.</strong> Up to {CLOUD_MONTH_LIMIT.toLocaleString("en-US")} failures and {CLOUD_ISSUE_LIMIT} different problems per app. Past the monthly limit, new failures aren&apos;t saved until the next month. We never charge extra.
+        </li>
+        <li>
+          <strong>Cancel anytime,</strong> in your dashboard or at <Link href={BILLING_PATH}>{SITE_URL.replace(/^https?:\/\//, "")}{BILLING_PATH}</Link>. It takes effect at the end of the current period. Your first payment is refundable on request within{" "}
+          {FOUNDING_TERMS.refundDays} days of the charge.
+        </li>
+        <li>
+          <strong>Your part.</strong> Install it only on apps you own or are allowed to change, and tell your visitors about it in your privacy policy where the law asks for it. You decide what your app puts in its error messages. Anyone who
+          has your dashboard link can open the dashboard, so keep it private.
+        </li>
       </ul>
       <h2>Free app check</h2>
       <p>
@@ -72,7 +94,7 @@ export default function TermsPage() {
       </ul>
       <h2>Waitlist (closed)</h2>
       <p>
-        The early-access waitlist closed in December 2026. It is separate from the Pearcrow Cloud interest list on the home page, which gets one email when Cloud opens. We no longer add people to it or send emails to it. If you joined, we keep your entry as described in the privacy policy, and you can ask us to delete it
+        The early-access waitlist closed in December 2026. We no longer add people to it or send emails to it. If you joined, we keep your entry as described in the privacy policy, and you can ask us to delete it
         at any time.
       </p>
       <h2>Discontinued accessibility scanner and its $49 reservation</h2>

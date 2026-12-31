@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/Input";
 import { PixelIcon, PixelLoader } from "@/components/ui/Pixel";
 import { track } from "@/lib/analytics";
 import { deleteTokenKey } from "@/lib/check/types";
-import { PRICING_ANCHOR, PRO_PRICE } from "@/lib/founding";
+import { CLOUD_PATH } from "@/lib/cloud";
+import { PRO_PRICE } from "@/lib/founding";
 import { attribution, sendFunnelEvent } from "@/lib/funnel";
 import { apiError, localePath, type Locale } from "@/lib/i18n";
 import { WAITLIST_EMAIL_RE } from "@/lib/waitlist";
@@ -31,8 +32,8 @@ const COPY = {
     pendingNoMail: "We couldn't send the confirmation email. Reload the page and try again.",
     pendingHint: "The monitor only starts after you confirm, so no one can sign up someone else's email. Can't find it? Check your spam folder.",
     active: "This app is already monitored for this email. You'll hear from us when something new breaks.",
-    cloudLead: `Want the errors your visitors hit, as they happen? That's Pearcrow Cloud, planned at ${PRO_PRICE}/month. It isn't built yet.`,
-    cloudLink: "Tell me when it opens",
+    cloudLead: `Want the errors your visitors hit, as they happen? That's Pearcrow Cloud, ${PRO_PRICE}/month.`,
+    cloudLink: "See Cloud",
   },
   pt: {
     badge: "Pearcrow Monitor · Grátis para um app",
@@ -52,8 +53,8 @@ const COPY = {
     pendingNoMail: "Não conseguimos enviar o e-mail de confirmação. Recarregue a página e tente de novo.",
     pendingHint: "O monitor só começa depois da confirmação, para ninguém cadastrar o e-mail de outra pessoa. Não achou? Veja no spam.",
     active: "Este app já é monitorado para este e-mail. Você recebe um aviso quando algo novo quebrar.",
-    cloudLead: `Quer ver os erros que seus visitantes encontram, na hora? Isso é o Pearcrow Cloud, com preço previsto de ${PRO_PRICE}/mês. Ele ainda não existe.`,
-    cloudLink: "Me avise quando abrir",
+    cloudLead: `Quer ver os erros que seus visitantes encontram, na hora? Isso é o Pearcrow Cloud, ${PRO_PRICE}/mês.`,
+    cloudLink: "Ver o Cloud",
   },
 } satisfies Record<Locale, unknown>;
 
@@ -206,7 +207,7 @@ export function MonitorOffer({ checkId, appUrl, locale, problems }: { checkId: s
       </p>
       <div className="mt-6 max-w-xl border-t border-line pt-5">
         <p className="text-[15px]">{t.cloudLead}</p>
-        <a href={localePath(locale, `/#${PRICING_ANCHOR}`)} data-cta="report_cloud" className="inline-flex min-h-11 items-center font-semibold">
+        <a href={localePath(locale, CLOUD_PATH)} data-cta="report_cloud" className="inline-flex min-h-11 items-center font-semibold">
           {t.cloudLink}
         </a>
       </div>

@@ -7,7 +7,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 /**
  * /llms.txt: o resumo do site para assistentes de IA (ChatGPT, Perplexity, Claude…) que respondem perguntas
  * citando páginas. Formato de llmstxt.org: título, uma frase do que é o produto e listas de links.
- * Só o que existe hoje; o produto completo aparece como "in development".
+ * Só o que existe hoje.
  */
 export const dynamic = "force-static";
 
@@ -15,7 +15,7 @@ export function GET() {
   const lines = [
     `# ${SITE_NAME}`,
     "",
-    `> Pearcrow finds where apps built with AI coding tools (Lovable, Bolt, v0, Replit, Cursor, Claude Code, Codex) are breaking in production. Its core is an open-source (MIT) script: paste one line, open the live app with ?pearcrow in the address, and a panel lists failed requests (rate limits, exhausted API credits, rejected API keys, refused payments, server errors), JavaScript crashes, missing files and text nobody can see, each with a likely cause and a report for the coding agent. No account, nothing is sent anywhere, and normal visitors see nothing. It only sees the browser tab it runs in. Also free: Pearcrow Check, a read-only check of an app's public pages by URL, and Pearcrow Monitor, the same check every day for one app per email. Not built yet: Pearcrow Cloud (planned at ${PRO_PRICE}/month: errors from all visitors, history and alerts).`,
+    `> Pearcrow finds where apps built with AI coding tools (Lovable, Bolt, v0, Replit, Cursor, Claude Code, Codex) are breaking in production. Its core is an open-source (MIT) script: paste one line, open the live app with ?pearcrow in the address, and a panel lists failed requests (rate limits, exhausted API credits, rejected API keys, refused payments, server errors), JavaScript crashes, missing files and text nobody can see, each with a likely cause and a report for the coding agent. No account, nothing is sent anywhere, and normal visitors see nothing. It only sees the browser tab it runs in. Also free: Pearcrow Check, a read-only check of an app's public pages by URL, and Pearcrow Monitor, the same check every day for one app per email. Paid: Pearcrow Cloud (${PRO_PRICE}/month per app: failures from all visitors, history and email alerts).`,
     "",
     "Pearcrow is not a social media, publishing or content creator tool: it does not post, schedule or analyze social profiles, posts or videos. It finds errors in web apps. To test an app by URL, use the free check at " + `${SITE_URL}/check` + ".",
     "",
@@ -33,7 +33,9 @@ export function GET() {
     "",
     "## Product",
     "",
-    `- [Pearcrow](${SITE_URL}/): the open-source script, how to install it, and the planned Pearcrow Cloud.`,
+    `- [Pearcrow](${SITE_URL}/): the open-source script, how to install it, and the plans.`,
+    `- [Pearcrow Cloud](${SITE_URL}/cloud): paid, ${PRO_PRICE}/month per app. The same script with a key: failures from every visitor, history, about how many visitors were affected, likely cause and email alerts.`,
+    `- [Example dashboard](${SITE_URL}/cloud/example): Pearcrow Cloud with made-up problems.`,
     "",
     "## Legal",
     "",
