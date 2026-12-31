@@ -4,8 +4,8 @@ import { STILLWORKS_URL } from "@/lib/founding";
  * O script open source (pasta probe/ do repositório stillworks): a pessoa cola uma linha no app e abre com ?pearcrow.
  * A tag e o hash andam juntos: ao publicar uma versão nova, troque os dois (o README do script traz o hash).
  */
-export const PROBE_TAG = "probe-v0.2.0";
-const PROBE_INTEGRITY = "sha384-+cn8BIVPSjr5JiyVs+ejZf6WKTQ39NF6/z7TgvT6mp5ppbnc5GlpcGPD67dLAArS";
+export const PROBE_TAG = "probe-v0.2.1";
+const PROBE_INTEGRITY = "sha384-OwhiLKgA2TkugR8wvtpxKuzRsSwDVMjGWDFkuBrbEq2XCV7ioCKz10nFKIP/5Ai/";
 export const PROBE_SNIPPET = `<script src="https://cdn.jsdelivr.net/gh/valmirjunior2109-spec/stillworks@${PROBE_TAG}/probe/pearcrow.js"
         integrity="${PROBE_INTEGRITY}"
         crossorigin="anonymous"></script>`;
