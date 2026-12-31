@@ -7,11 +7,10 @@ import { FaqList, type FaqItem } from "@/components/FaqList";
 import { WaitlistTracker } from "@/components/waitlist/WaitlistTracker";
 import { buttonClasses } from "@/components/ui/Button";
 import { CHECK_LIMIT_PER_HOUR } from "@/lib/check/types";
-import { MONITOR_FREE, PRICING_ANCHOR, PRO_PRICE } from "@/lib/founding";
-import { HTML_LANG, localePath, type Locale } from "@/lib/i18n";
+import { MONITOR_FREE, PRO_PRICE } from "@/lib/founding";
+import { HTML_LANG, type Locale } from "@/lib/i18n";
 import { PLATFORMS } from "@/lib/platforms";
 import { SITE_NAME } from "@/lib/site";
-import { Swoosh } from "@/components/ui/Swoosh";
 
 /** A página do teste grátis (/check e /pt/check): a estrutura é a mesma, os textos mudam com o idioma. */
 
@@ -57,7 +56,7 @@ const en = {
   ],
   fullTitle: "Want this check every day?",
   fullText: `The check runs once. The ${SITE_NAME} Monitor repeats it every day on your live app, on its own, and emails you only when something new breaks, with the fix prompt. Free for one app: turn it on from your report.`,
-  founding: "See the plans",
+  founding: "Check my app",
   faqTitle: "Questions",
   faq: [
     {
@@ -66,7 +65,7 @@ const en = {
     },
     {
       q: "What's free, and what's paid?",
-      a: `The check, the full report (every problem, the evidence, steps to reproduce and the prompt for your coding agent), the re-checks and the daily monitoring of one app are free. Nothing is on sale today. Pro, planned at ${PRO_PRICE}/month, will add checks every hour, the area behind the login, history and alerts on Slack and webhook.`,
+      a: `The check, the full report (every problem, the evidence, steps to reproduce and the prompt for your coding agent), the re-checks and the daily monitoring of one app are free. Nothing is on sale today. Pearcrow Cloud, planned at ${PRO_PRICE}/month, will show the errors your visitors hit, with history and alerts. It isn't built yet.`,
     },
     {
       q: "Will it change anything in my app?",
@@ -136,7 +135,7 @@ const pt: CheckCopy = {
   ],
   fullTitle: "Quer este teste todo dia?",
   fullText: `O teste roda uma vez. O ${SITE_NAME} Monitor repete tudo todo dia no seu app no ar, sozinho, e te avisa por e-mail só quando algo novo quebra, com o prompt de correção. Grátis para um app: ligue no seu relatório.`,
-  founding: "Ver os planos",
+  founding: "Testar meu app",
   faqTitle: "Dúvidas",
   faq: [
     {
@@ -145,7 +144,7 @@ const pt: CheckCopy = {
     },
     {
       q: "O que é grátis e o que é pago?",
-      a: `O teste, o relatório completo (todos os problemas, a evidência, os passos para reproduzir e o prompt para o seu agente de IA), os retestes e o monitoramento diário de um app são grátis. Hoje não há nada à venda. O Pro, com preço previsto de ${PRO_PRICE}/mês, vai trazer teste de hora em hora, a área com login, histórico e alertas no Slack e por webhook.`,
+      a: `O teste, o relatório completo (todos os problemas, a evidência, os passos para reproduzir e o prompt para o seu agente de IA), os retestes e o monitoramento diário de um app são grátis. Hoje não há nada à venda. O Pearcrow Cloud, com preço previsto de ${PRO_PRICE}/mês, vai mostrar os erros que seus visitantes encontram, com histórico e alertas. Ele ainda não existe.`,
     },
     {
       q: "Ele muda alguma coisa no meu app?",
@@ -196,11 +195,9 @@ export function CheckLanding({ locale }: { locale: Locale }) {
     <div lang={HTML_LANG[locale]}>
       <WaitlistTracker />
       <section aria-labelledby="check-heading" className="zone-blast zone-hero relative overflow-hidden">
-        <Swoosh edge="top" />
-        <Swoosh edge="bottom" />
         <div className="container-page relative pb-28 pt-28 text-center sm:pb-36 sm:pt-32">
           <p className="eyebrow justify-center">{t.eyebrow}</p>
-          <h1 id="check-heading" className="mx-auto mt-4 max-w-3xl text-4xl font-bold leading-[1.08] sm:text-6xl">
+          <h1 id="check-heading" className="scroll-mt-28 mx-auto mt-4 max-w-3xl text-4xl font-bold leading-[1.08] sm:text-6xl">
             {t.title}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted sm:text-xl">{t.sub}</p>
@@ -265,9 +262,9 @@ export function CheckLanding({ locale }: { locale: Locale }) {
           </h2>
           <p className="mt-3 max-w-2xl text-muted">{t.fullText}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link href={localePath(locale, `/#${PRICING_ANCHOR}`)} data-cta="check_plans" className={buttonClasses("primary", "lg", "h-auto !whitespace-normal py-3")}>
+            <a href="#check-heading" data-cta="check_monitor" className={buttonClasses("primary", "lg", "h-auto !whitespace-normal py-3")}>
               {t.founding}
-            </Link>
+            </a>
           </div>
         </div>
       </section>

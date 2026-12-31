@@ -48,7 +48,7 @@ export function ReportPreview({ host, caption, locale = "en" }: { host: string; 
   const t = COPY[locale];
   return (
     <figure aria-label={t.label} className="w-full text-left">
-      <div className="overflow-hidden rounded-lg border border-line-strong bg-card shadow-pixel-lg">
+      <div className="overflow-hidden rounded-lg border border-line-strong bg-card shadow-raised">
         <div className="flex items-center justify-between gap-3 border-b border-line bg-bg px-4 py-3">
           <span className="truncate font-mono text-xs text-muted">
             {t.report} · {host}
@@ -75,7 +75,7 @@ export function ReportPreview({ host, caption, locale = "en" }: { host: string; 
               );
             })}
           </ul>
-          <p className="flex items-start gap-2 rounded-md border border-purple-text/40 bg-bg p-3 text-[13px] text-purple-text">
+          <p className="flex items-start gap-2 rounded-md border border-accent bg-bg p-3 text-[13px] text-accent">
             <Bot aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{t.prompt}</span>
           </p>

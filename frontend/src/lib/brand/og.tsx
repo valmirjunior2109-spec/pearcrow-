@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import { LOGO_COLORS, logoSvg } from "./logo-art";
 
 /**
- * O molde das imagens de prévia de link (X, LinkedIn, WhatsApp): o verde-pera da marca, a pera creme mordida, o nome
- * e um rodapé com a mordida vermelha. Cada página só passa o selo e o texto. Texto creme sobre #017A36 (5.1:1).
+ * O molde das imagens de prévia de link (X, LinkedIn, WhatsApp): o fundo corvo, a pera nas cores da logo, o nome
+ * e um rodapé. Cada página só passa o selo e o texto. Os textos passam de 9:1.
  */
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
 /** as cores dos textos dentro do molde */
-export const OG_COLORS = { bg: "#017A36", ink: LOGO_COLORS.cream, soft: "#CDE8D2", red: LOGO_COLORS.red } as const;
+export const OG_COLORS = { bg: LOGO_COLORS.crow, ink: "#FFFFFF", soft: LOGO_COLORS.pear } as const;
 
 const LOGO_SRC = `data:image/svg+xml;base64,${Buffer.from(logoSvg()).toString("base64")}`;
 
@@ -37,7 +37,6 @@ export function OgFrame({ badge, children, footer }: { badge: string; children: 
       </div>
       {children}
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, color: OG_COLORS.soft }}>
-        <div style={{ display: "flex", width: 20, height: 20, borderRadius: 999, backgroundColor: OG_COLORS.red, border: `3px solid ${OG_COLORS.ink}` }} />
         {footer}
       </div>
     </div>

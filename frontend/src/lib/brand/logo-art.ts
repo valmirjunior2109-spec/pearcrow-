@@ -6,7 +6,7 @@
  * A mesma arte serve ao componente (components/Logo.tsx) e às imagens geradas (favicon, ícone do iPhone, prévias de link).
  */
 
-export const LOGO_COLORS = { pear: "#018D3E", ink: "#0E2A18", cream: "#FDF7E6", red: "#E71506" } as const;
+export const LOGO_COLORS = { pear: "#C8FF48", crow: "#15171C" } as const;
 
 export const LOGO_VIEWBOX = "0 0 100 100";
 
@@ -37,7 +37,7 @@ const gradientSvg = (id: string, g: Gradient) =>
 /**
  * A logo como SVG em texto (favicon, imagens de prévia).
  * - tone "color": a arte com os degradês (o padrão);
- * - tone "cream": pera e folha creme, cabinho tinta, para fundos verdes (as prévias de link).
+ * - tone "crow": a pera inteira em quase preto, para fundos cor de pera (as prévias de link).
  * Com background, a logo vai sobre um quadrado dessa cor (radius arredonda os cantos); pad é a margem, em unidades.
  */
 export function logoSvg({
@@ -45,14 +45,14 @@ export function logoSvg({
   background,
   radius = 0,
   pad = 0,
-}: { tone?: "color" | "cream"; background?: string; radius?: number; pad?: number } = {}): string {
+}: { tone?: "color" | "crow"; background?: string; radius?: number; pad?: number } = {}): string {
   const size = 100 + pad * 2;
   const bg = background ? `<rect x="${-pad}" y="${-pad}" width="${size}" height="${size}" rx="${radius}" fill="${background}"/>` : "";
-  const cream = tone === "cream";
-  const defs = cream
+  const crow = tone === "crow";
+  const defs = crow
     ? ""
     : `<defs>${gradientSvg("pb", PEAR_GRADIENTS.body)}${gradientSvg("pl", PEAR_GRADIENTS.leaf)}${gradientSvg("ps", PEAR_GRADIENTS.stem)}</defs>`;
-  const fill = (part: "body" | "leaf" | "stem", id: string) => (cream ? (part === "stem" ? LOGO_COLORS.ink : LOGO_COLORS.cream) : `url(#${id})`);
+  const fill = (part: "body" | "leaf" | "stem", id: string) => (crow ? LOGO_COLORS.crow : `url(#${id})`);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${size} ${size}">${bg}${defs}` +
     `<path d="${PEAR.body}" fill="${fill("body", "pb")}"/>` +

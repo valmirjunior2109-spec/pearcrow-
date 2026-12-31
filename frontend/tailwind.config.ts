@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Os valores vivem como CSS variables em src/app/globals.css (a identidade 8-bit). Aqui só os nomes.
+ * Os valores vivem como CSS variables em src/app/globals.css (pera e corvo). Aqui só os nomes.
  * Todas as cores de texto passam de 4.5:1 nos dois temas, claro e escuro (ver o topo do globals.css).
  */
 const config: Config = {
@@ -23,27 +23,12 @@ const config: Config = {
       "accent-hover": "var(--accent-hover)",
       "accent-soft": "var(--accent-soft)",
       "on-accent": "var(--on-accent)",
-      // o verde dos botões principais (#017A36), sempre com texto creme (5.1:1)
+      // faixas e botões de ação: corvo no claro, pera no escuro
       action: "var(--action)",
       "action-hover": "var(--action-hover)",
       "on-action": "var(--on-action)",
-      // a paleta oficial, fixa, para o que não muda com o tema. Os nomes antigos (yellow, purple, night, haze) ficaram
-      // para não mexer em cada componente: yellow é o verde-claro dos selos (texto tinta), purple é o verde-pera.
-      night: "#0B1F12",
-      yellow: "#E3F2DF",
-      purple: "#018D3E",
-      "purple-light": "#5BE08F",
-      green: "#018D3E",
-      cream: "#FDF7E6",
-      red: "#E71506",
-      // o verde como texto: #017A36 no claro, #5BE08F no escuro
-      "purple-text": "var(--purple-text)",
-      haze: "#9DB3A3",
       card: "var(--card)",
-      pop: "var(--pop)",
-      mint: "var(--mint)",
-      spot: "var(--spot)",
-      // o verde-pera claro dos botões principais, com texto tinta (on-pear)
+      // o botão principal: pera com texto corvo (e o contrário nos heros cor de pera)
       pear: "var(--pear)",
       "pear-hover": "var(--pear-hover)",
       "on-pear": "var(--on-pear)",
@@ -71,10 +56,7 @@ const config: Config = {
       // as sombras do hero (2026-12-19): fininhas, longas e claras
       card: "0 1px 2px hsl(var(--shadow-color) / 0.06), 0 12px 36px -18px hsl(var(--shadow-color) / 0.16)",
       raised: "0 1px 3px hsl(var(--shadow-color) / 0.08), 0 14px 36px -12px hsl(var(--shadow-color) / 0.22)",
-      glow: "0 18px 40px -16px color-mix(in srgb, var(--glow-blue) 55%, transparent)",
-      // o brilho roxo suave (o nome ficou da fase pixel; usado em botões e cartões em destaque)
-      pixel: "0 8px 24px -10px color-mix(in srgb, var(--brand-purple) 70%, transparent)",
-      "pixel-lg": "0 18px 44px -16px color-mix(in srgb, var(--brand-purple) 75%, transparent)",
+      glow: "0 18px 40px -16px color-mix(in srgb, var(--glow) 55%, transparent)",
     },
     extend: {
       fontFamily: {

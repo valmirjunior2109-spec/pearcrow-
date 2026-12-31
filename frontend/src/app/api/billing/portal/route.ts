@@ -57,7 +57,7 @@ export async function POST(request: Request) {
         replyTo: ownerEmail(),
         subject: T.subject,
         text: `${T.intro}\n\n${T.cta}: ${url}\n\n${T.ignore}`,
-        html: `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:560px"><p>${escapeHtml(T.intro)}</p><p><a href="${escapeHtml(url)}" style="display:inline-block;background:#017A36;color:#FDF7E6;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${escapeHtml(T.cta)}</a></p><p style="font-size:13px;color:#555">${escapeHtml(T.ignore)}</p></div>`,
+        html: `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:560px"><p>${escapeHtml(T.intro)}</p><p><a href="${escapeHtml(url)}" style="display:inline-block;background:#15171C;color:#FFFFFF;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${escapeHtml(T.cta)}</a></p><p style="font-size:13px;color:#555">${escapeHtml(T.ignore)}</p></div>`,
       });
     }
     return json({ status: "sent" });

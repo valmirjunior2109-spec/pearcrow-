@@ -96,7 +96,7 @@ function context(row: NurtureRow, locale: Locale, kind: SendKind, spots: { left:
 
 // ---------------------------------------------------------------- o e-mail em texto e em HTML
 
-const linkify = (escaped: string) => escaped.replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g, (url) => `<a href="${url}" style="color:#4A50D9">${url}</a>`);
+const linkify = (escaped: string) => escaped.replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g, (url) => `<a href="${url}" style="color:#285E0C">${url}</a>`);
 
 function render(mail: Mail, footer: string): { text: string; html: string } {
   const textBlock = (b: Block) => (Array.isArray(b) ? b.map((item) => `- ${item}`).join("\n") : b);

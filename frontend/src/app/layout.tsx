@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // o creme é o padrão da marca (o escuro, verde-noite, é opcional, no botão do cabeçalho)
-  themeColor: "#FDF7E6",
+  // o claro é o padrão (o escuro é opcional, no botão do cabeçalho)
+  themeColor: "#FBFCF8",
   colorScheme: "light dark",
 };
 

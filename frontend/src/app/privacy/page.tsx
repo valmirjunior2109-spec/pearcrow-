@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Privacy policy", alternates: { canon
  */
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="December 30, 2026">
+    <LegalPage title="Privacy policy" updated="December 31, 2026">
       <p>
         {SITE_NAME} is built to need as little about you as possible. The free check needs no account, no email and no password. We never ask for your own
         password (a test account for the area behind your login is optional), and we never ask for your name, phone number or address. This page lists everything we do collect, and why.
@@ -51,6 +51,14 @@ export default function PrivacyPage() {
           <strong>Automatic fixes on GitHub (optional):</strong> you install the {SITE_NAME} GitHub App only on the repositories you choose. For each fix, we ask GitHub for a
           short-lived token, the repository is opened in an isolated sandbox, the fix is pushed to a separate branch and a pull request is opened. The token is never stored and
           never reaches the code that does the fix. We keep the repository name, the branch and the pull request link. You can remove the app from GitHub at any time.
+        </li>
+        <li>
+          <strong>Pearcrow Cloud interest:</strong> if you leave your email on the home page, we keep it, with the campaign link and the site you came from, to email you when Cloud
+          opens. The founder also gets a copy by email. Write to us to have it deleted.
+        </li>
+        <li>
+          <strong>The open-source script:</strong> nothing. What it finds stays in your browser tab. If you share a link made with it, the link holds only the type of problem, the part of the
+          app, the status code and a count. The script is loaded from jsDelivr, a public file network, which sees that request like any website does.
         </li>
         <li>
           <strong>Requests you send us:</strong> if you ask for a manual check of a flow, the email and the details you type, forwarded to the founder so he can

@@ -21,35 +21,35 @@ const COPY = {
     nav: [
       { href: "/#how-it-works", label: "How it works", cta: "nav_how" },
       { href: "/#pricing", label: "Pricing", cta: "nav_pricing" },
-      { href: "/#roadmap", label: "Roadmap", cta: "nav_roadmap" },
+      { href: "/check", label: "Check by URL", cta: "nav_check" },
       { href: "/#faq", label: "FAQ", cta: "nav_faq" },
     ],
     main: "Main",
-    join: "Test your app free",
-    joinShort: "Free check",
-    logo: `${SITE_NAME} early access`,
+    join: "Get the script",
+    joinShort: "Script",
+    logo: `${SITE_NAME} home`,
     switchLabel: "Ver em português",
     switchShort: "PT",
-    about: "Pearcrow watches apps built with AI. Every day it tests your live app in a real browser and emails you when something new breaks, with the prompt to fix it.",
+    about: "Find where your AI-built app is breaking in production. Open source, one line, no account.",
     footer: "Footer",
-    links: { check: "Pearcrow Check (free)", guides: "Guides", open: "stillworks (open source)", privacy: "Privacy", terms: "Terms", security: "Security", contact: "Contact" },
+    links: { check: "Pearcrow Check (free)", guides: "Guides", open: "GitHub", privacy: "Privacy", terms: "Terms", security: "Security", contact: "Contact" },
   },
   pt: {
     nav: [
       { href: "/#how-it-works", label: "Como funciona", cta: "nav_how" },
       { href: "/#pricing", label: "Preços", cta: "nav_pricing" },
-      { href: "/#roadmap", label: "Roadmap", cta: "nav_roadmap" },
+      { href: "/check", label: "Teste por URL", cta: "nav_check" },
       { href: "/#faq", label: "Dúvidas", cta: "nav_faq" },
     ],
     main: "Principal",
-    join: "Testar meu app grátis",
-    joinShort: "Testar",
-    logo: `${SITE_NAME}, acesso antecipado`,
+    join: "Pegar o script",
+    joinShort: "Script",
+    logo: `${SITE_NAME}, início`,
     switchLabel: "View in English",
     switchShort: "EN",
-    about: "A Pearcrow vigia apps feitos com IA. Todo dia ela testa seu app no ar num navegador real e te avisa por e-mail quando algo novo quebra, com o prompt para corrigir.",
+    about: "Descubra onde seu app feito com IA está quebrando em produção. Open source, uma linha, sem conta.",
     footer: "Rodapé",
-    links: { check: "Pearcrow Check (grátis)", guides: "Guias (em inglês)", open: "stillworks (open source)", privacy: "Privacidade", terms: "Termos", security: "Segurança", contact: "Contato" },
+    links: { check: "Pearcrow Check (grátis)", guides: "Guias (em inglês)", open: "GitHub", privacy: "Privacidade", terms: "Termos", security: "Segurança", contact: "Contato" },
   },
 } satisfies Record<Locale, unknown>;
 
@@ -141,7 +141,7 @@ export function WaitlistHeader() {
           {/* abaixo de 360 px não cabe tudo: o tema segue o do sistema */}
           <ThemeToggle className="max-[359px]:hidden" />
           {/* no celular (até 640 px) o texto longo não cabe ao lado da marca: vira a versão curta. O nome acessível contém o texto visível */}
-          <Link href={localePath(locale, "/check")} data-cta="nav_check_cta" className={buttonClasses("primary", "md", "whitespace-nowrap max-sm:px-3 max-sm:text-[14px]")}>
+          <Link href={localePath(locale, "/#install")} data-cta="nav_script" className={buttonClasses("primary", "md", "whitespace-nowrap max-sm:px-3 max-sm:text-[14px]")}>
             <span className="sm:hidden">{t.joinShort}</span>
             <span className="hidden sm:inline">{t.join}</span>
           </Link>

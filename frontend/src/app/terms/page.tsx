@@ -72,7 +72,7 @@ export default function TermsPage() {
       </ul>
       <h2>Waitlist (closed)</h2>
       <p>
-        The early-access waitlist closed in December 2026. We no longer add people to it or send emails to it. If you joined, we keep your entry as described in the privacy policy, and you can ask us to delete it
+        The early-access waitlist closed in December 2026. It is separate from the Pearcrow Cloud interest list on the home page, which gets one email when Cloud opens. We no longer add people to it or send emails to it. If you joined, we keep your entry as described in the privacy policy, and you can ask us to delete it
         at any time.
       </p>
       <h2>Discontinued accessibility scanner and its $49 reservation</h2>
