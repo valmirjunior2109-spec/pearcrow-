@@ -1,4 +1,4 @@
-import { redactProse } from "@/lib/redact";
+import { redactProse } from "@/lib/check/redact";
 import {
   FEEDBACK_AREAS,
   FEEDBACK_CATEGORIES,
