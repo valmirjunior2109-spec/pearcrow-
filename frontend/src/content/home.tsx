@@ -63,7 +63,7 @@ const en = {
       name: "Open source",
       price: "US$ 0",
       tagline: "What fails while you use your app",
-      items: ["Failed requests, crashes and files that don't load", "A likely cause and what to try", "A report for Claude Code, Cursor or Lovable", "A post or link that is safe to share", "No account, no limits, MIT license"],
+      items: ["Failed requests, crashes, files that don't load and text nobody can see", "A likely cause and what to try", "A report for Claude Code, Cursor or Lovable", "A post or link that is safe to share", "No account, no limits, MIT license"],
       cta: "Get the script",
     },
     cloud: {
@@ -145,7 +145,7 @@ const pt: HomeCopy = {
       name: "Open source",
       price: "US$ 0",
       tagline: "O que falha enquanto você usa seu app",
-      items: ["Requisições que falham, erros de JavaScript e arquivos que não carregam", "A causa provável e o que tentar", "Um relatório para o Claude Code, Cursor ou Lovable", "Um post ou link seguro para compartilhar", "Sem conta, sem limites, licença MIT"],
+      items: ["Requisições que falham, erros de JavaScript, arquivos que não carregam e texto que ninguém consegue ver", "A causa provável e o que tentar", "Um relatório para o Claude Code, Cursor ou Lovable", "Um post ou link seguro para compartilhar", "Sem conta, sem limites, licença MIT"],
       cta: "Pegar o script",
     },
     cloud: {
