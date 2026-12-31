@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_NAME,
     short_name: SITE_NAME,
-    description: "Know your AI-built app broke before your users do.",
+    description: SITE_TAGLINE,
     start_url: "/",
     display: "browser",
     background_color: "#FDF7E6",

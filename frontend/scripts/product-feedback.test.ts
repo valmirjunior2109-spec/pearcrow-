@@ -7,7 +7,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
 delete process.env.RESEND_API_KEY;
 
 import { POST } from "../src/app/api/product-feedback/route";
-import { redactProse } from "../src/lib/check/redact";
+import { redactProse } from "../src/lib/redact";
 import { feedbackArea, feedbackHidden } from "../src/lib/product-feedback";
 import { feedbackRateKey, parseProductFeedback } from "../src/lib/server/product-feedback";
 
@@ -79,10 +79,10 @@ test("feedback: limpa o texto e tira segredos, sem estragar frases comuns", () =
 
 test("feedback: a página vira uma área fechada, sem id nem endereço", () => {
   const id = randomUUID();
-  assert.deepEqual(["/", "/pt", "/check", "/check/signup", `/check/${id}`, `/pt/check/${id}`, `/fix/${id}`, `/monitor/${id}`, "/payment/success", "/privacy", "/constructor"].map(feedbackArea), ["home", "home", "check", "check", "report", "report", "fix", "monitor", "billing", "other", "other"]);
-  assert.equal(parsed({ area: `/check/${id}?token=1` }).area, "other");
+  assert.deepEqual(["/", "/app", `/app/clients/${id}`, "/apps", "/privacy", "/constructor"].map(feedbackArea), ["home", "app", "app", "other", "other", "other"]);
+  assert.equal(parsed({ area: `/app/clients/${id}?token=1` }).area, "other");
   assert.equal(parsed({ area: "__proto__" }).area, "other");
-  assert.deepEqual(["/admin", "/demo/bugs", "/", "/administer"].map(feedbackHidden), [true, true, false, false]);
+  assert.deepEqual(["/admin", "/", "/administer"].map(feedbackHidden), [true, false, false]);
 });
 
 test("feedback: a chave do limite muda por hora e por IP, e não traz o IP", () => {

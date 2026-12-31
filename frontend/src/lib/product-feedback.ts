@@ -1,5 +1,3 @@
-import { localeOf } from "@/lib/i18n";
-
 /** O feedback de dentro do produto: as opções, os limites e os rótulos compartilhados entre o formulário, a API e o /admin. */
 
 export const FEEDBACK_CATEGORIES = [
@@ -18,9 +16,10 @@ export const FEEDBACK_SEVERITIES = [
 ] as const;
 export type FeedbackSeverity = (typeof FEEDBACK_SEVERITIES)[number]["value"];
 
-/** A parte do produto: uma lista fechada, para o endereço da página (com ids e parâmetros) nunca sair do navegador. */
+/** A closed list, so the page address (with ids and parameters) never leaves the browser. The sections of earlier products stay for the feedback already saved. */
 export const FEEDBACK_AREAS = {
   home: "Home",
+  app: "The app",
   check: "Pearcrow Check",
   report: "Check report",
   fix: "Pearcrow Fix",
@@ -41,14 +40,11 @@ export const PRODUCT_CONTEXT_MAX = 2000;
 export const PRODUCT_MIN_FILL_MS = 1500;
 
 export function feedbackArea(pathname: string): FeedbackArea {
-  const [first = "", second] = localeOf(pathname).base.split("/").filter(Boolean);
-  if (!first) return "home";
-  if (first === "check") return second && second !== "shared" && second !== "signup" ? "report" : "check";
-  if (first === "payment") return "billing";
-  return first !== "home" && first !== "report" && Object.hasOwn(FEEDBACK_AREAS, first) ? (first as FeedbackArea) : "other";
+  if (pathname === "/") return "home";
+  return /^\/app(?:\/|$)/.test(pathname) ? "app" : "other";
 }
 
-/** Sem o botão: o painel do dono e o app de demonstração (que o próprio teste abre e clica). */
+/** No button on the owner's page. */
 export function feedbackHidden(pathname: string): boolean {
-  return /^\/(?:admin|demo)(?:\/|$)/.test(pathname);
+  return /^\/admin(?:\/|$)/.test(pathname);
 }

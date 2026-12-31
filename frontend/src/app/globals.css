@@ -80,6 +80,9 @@
   --pear: #5be08f;
   --pear-hover: #4bd07f;
   --on-pear: #0e2a18;
+  /* revenue and cost columns: validated for color blindness on the card surface of each theme */
+  --chart-revenue: #017a36;
+  --chart-cost: #c98a1b;
   color-scheme: light;
 }
 
@@ -123,6 +126,8 @@
   --success-soft: #143a24;
   --warning: #ffb057;
   --warning-soft: #33240e;
+  --chart-revenue: #2fa866;
+  --chart-cost: #c98a1b;
   color-scheme: dark;
 }
 
