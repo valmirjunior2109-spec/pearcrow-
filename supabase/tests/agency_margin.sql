@@ -119,5 +119,5 @@ select pg_temp.fails('anon cannot call the numbers', $q$ select agency_financial
 -- deleting the account deletes the agency and all its data, even with hours logged
 reset role;
 delete from auth.users where email in ('a@test.dev', 'b@test.dev');
-select pg_temp.eq('account deletion cascades', (select count(*) from time_entries) + (select count(*) from agencies), 0::bigint);
+select pg_temp.eq('account deletion cascades', (select count(*) from time_entries where agency_id in ('a0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000001')) + (select count(*) from agencies where id in ('a0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000001')), 0::bigint);
 rollback;
