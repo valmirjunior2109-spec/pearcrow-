@@ -25,7 +25,7 @@ export default function SecurityPage() {
       <ul>
         <li>No account and no email to run a check.</li>
         <li>No API key of your app, and never your own password. If you want the area behind the login tested, you can give us a test account.</li>
-        <li>No SDK, script or tracking code to install in your app.</li>
+        <li>No SDK, script or tracking code to install in your app for the check. The open-source script and Pearcrow Cloud are separate and optional.</li>
         <li>No access to your code for the check. Only if you ask for an automatic fix, and only to the repositories you choose.</li>
         <li>No card details on our servers: payments go through Stripe.</li>
       </ul>

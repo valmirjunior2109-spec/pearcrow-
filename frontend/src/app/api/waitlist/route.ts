@@ -1,6 +1,5 @@
 import { after } from "next/server";
-import { ConfigError, db } from "@/lib/server/db";
-import { emailOwner } from "@/lib/server/notify";
+import { ConfigError } from "@/lib/server/db";
 import { sendWelcome } from "@/lib/server/nurture";
 import { addWaitlistContext, contextToken } from "@/lib/server/waitlist-context";
 import { joinWaitlist } from "@/lib/server/waitlist-join";
@@ -27,8 +26,8 @@ export async function POST(request: Request) {
   const body = await readJson(request, 8192);
   if (!body) return errorJson("Send a JSON body with your email.", 400, "BAD_REQUEST");
   const form = cleanForm(body.form);
-  // a lista antiga fechou em dezembro de 2026 (lib/waitlist.ts); só o interesse no Cloud entra
-  if (!WAITLIST_OPEN && form !== "cloud") return errorJson("The waitlist is closed.", 410, "WAITLIST_CLOSED");
+  // a lista fechou em dezembro de 2026 (lib/waitlist.ts)
+  if (!WAITLIST_OPEN) return errorJson("The waitlist is closed.", 410, "WAITLIST_CLOSED");
 
   // o campo "website" fica escondido de gente: só robô preenche
   if (cleanText(body.website, 200)) return errorJson("We couldn't add you to the list. Please try again.", 400, "REJECTED");
@@ -56,17 +55,6 @@ export async function POST(request: Request) {
       ipHash,
     });
     if (result.status === "rate_limited") return errorJson("Too many signups from this network. Please try again in an hour.", 429, "RATE_LIMITED");
-
-    if (form === "cloud") {
-      // quem já estava na lista antiga também conta como interessado no Cloud
-      if (result.status === "duplicate") {
-        const { error } = await db().from("waitlist").update({ form }).eq("email", email);
-        if (error) throw error;
-      }
-      after(() => emailOwner({ subject: "Cloud interest", fields: [["Email", email]], replyTo: email }));
-      // a mesma resposta nos dois casos: não conta a ninguém quais e-mails já estão na lista
-      return json({ status: "joined" }, 201);
-    }
 
     await addWaitlistContext(result.refCode, {
       priorityFlow: cleanFlow(body.priorityFlow),

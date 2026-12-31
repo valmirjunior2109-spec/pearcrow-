@@ -1,3 +1,4 @@
+import { emailCloudLinks } from "@/lib/server/cloud";
 import { ConfigError } from "@/lib/server/db";
 import { escapeHtml, ownerEmail, sendEmail } from "@/lib/server/notify";
 import { clientIp, EMAIL_RE, errorJson, hashIp, json } from "@/lib/server/request";
@@ -60,6 +61,8 @@ export async function POST(request: Request) {
         html: `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:560px"><p>${escapeHtml(T.intro)}</p><p><a href="${escapeHtml(url)}" style="display:inline-block;background:#15171C;color:#FFFFFF;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${escapeHtml(T.cta)}</a></p><p style="font-size:13px;color:#555">${escapeHtml(T.ignore)}</p></div>`,
       });
     }
+    // o Pearcrow Cloud se gerencia no próprio painel ("Manage subscription"): manda o link dele
+    await emailCloudLinks(email, locale);
     return json({ status: "sent" });
   } catch (error) {
     if (error instanceof ConfigError) return errorJson("This isn't available right now.", 503, "NOT_CONFIGURED");

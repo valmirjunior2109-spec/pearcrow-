@@ -65,7 +65,7 @@ const en = {
     },
     {
       q: "What's free, and what's paid?",
-      a: `The check, the full report (every problem, the evidence, steps to reproduce and the prompt for your coding agent), the re-checks and the daily monitoring of one app are free. Nothing is on sale today. Pearcrow Cloud, planned at ${PRO_PRICE}/month, will show the errors your visitors hit, with history and alerts. It isn't built yet.`,
+      a: `The check, the full report (every problem, the evidence, steps to reproduce and the prompt for your coding agent), the re-checks and the daily monitoring of one app are free. So is the open-source script. Pearcrow Cloud, ${PRO_PRICE}/month per app, is the paid plan: it shows the failures your visitors hit, with history and email alerts.`,
     },
     {
       q: "Will it change anything in my app?",
@@ -144,7 +144,7 @@ const pt: CheckCopy = {
     },
     {
       q: "O que é grátis e o que é pago?",
-      a: `O teste, o relatório completo (todos os problemas, a evidência, os passos para reproduzir e o prompt para o seu agente de IA), os retestes e o monitoramento diário de um app são grátis. Hoje não há nada à venda. O Pearcrow Cloud, com preço previsto de ${PRO_PRICE}/mês, vai mostrar os erros que seus visitantes encontram, com histórico e alertas. Ele ainda não existe.`,
+      a: `O teste, o relatório completo (todos os problemas, a evidência, os passos para reproduzir e o prompt para o seu agente de IA), os retestes e o monitoramento diário de um app são grátis. O script open source também. O pago é o Pearcrow Cloud, ${PRO_PRICE}/mês por app: ele mostra as falhas que seus visitantes encontram, com histórico e alertas por e-mail.`,
     },
     {
       q: "Ele muda alguma coisa no meu app?",

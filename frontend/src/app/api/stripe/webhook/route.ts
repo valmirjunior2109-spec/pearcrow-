@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { applyCloudEvent } from "@/lib/server/cloud";
 import { applyFoundingEvent } from "@/lib/server/founding";
 import { applyLegacyReservationEvent } from "@/lib/server/legacy-reservations";
 import { stripe } from "@/lib/server/stripe";
@@ -8,6 +9,8 @@ export const runtime = "nodejs";
 
 /**
  * O webhook do Stripe da Pearcrow (um endpoint, com o próprio segredo). Separado pelo metadata:
+ * - Pearcrow Cloud (assinatura, US$ 19/mês por app): checkout.session.completed e customer.subscription.updated/deleted
+ *   → public.cloud_apps (lib/server/cloud.ts);
  * - relatório completo do /check (pagamento único): checkout.session.completed → app_checks.unlocked_at
  *   (lib/server/unlock.ts);
  * - Founding Customers (assinatura): checkout.session.completed, customer.subscription.created/updated/deleted,
@@ -29,6 +32,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (await applyCloudEvent(event)) return Response.json({ received: true });
     if (await applyReportUnlockEvent(event)) return Response.json({ received: true });
     // a assinatura Founding Customers: se o evento for dela, já foi gravado
     if (await applyFoundingEvent(event)) return Response.json({ received: true });

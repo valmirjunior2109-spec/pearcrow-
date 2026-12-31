@@ -50,7 +50,7 @@ export const BUILDING_MAX = 200;
 /** A mesma regra do servidor (lib/server/request.ts), para avisar antes de enviar. */
 export const WAITLIST_EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 
-// "check": o formulário do relatório do teste grátis (/check/[id]); "cloud": o interesse no Cloud, na home, o único aberto
+// "check": o formulário do relatório do teste grátis (/check/[id]); "cloud": o interesse no Cloud, de antes de ele estar à venda (2026-12-31)
 export const WAITLIST_FORMS = ["hero", "early_access", "check", "cloud"] as const;
 export type WaitlistForm = (typeof WAITLIST_FORMS)[number];
 

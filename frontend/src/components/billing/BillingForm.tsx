@@ -11,25 +11,25 @@ const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
 const COPY = {
   en: {
     title: "Manage your subscription",
-    text: "Cancel your Pearcrow Monitor subscription, change your card or see your invoices. Enter the email you subscribed with and we'll send you a secure link.",
+    text: "Cancel your Pearcrow subscription, change your card or see your invoices. Enter the email you subscribed with and we'll send you a secure link.",
     email: "Email you subscribed with",
     submit: "Email me the link",
     busy: "Sending…",
     sent: "If this email has a subscription, the link is on its way. Check your inbox (and spam).",
     bad: "Enter a valid email address, like you@company.com.",
     error: "We couldn't send the link. Please try again.",
-    note: "Canceling stops the next charges; your monitors keep running until the end of the period you paid for.",
+    note: "Canceling stops the next charges; your plan keeps working until the end of the period you paid for.",
   },
   pt: {
     title: "Gerencie sua assinatura",
-    text: "Cancele a assinatura do Pearcrow Monitor, troque o cartão ou veja as faturas. Digite o e-mail da assinatura e mandamos um link seguro.",
+    text: "Cancele sua assinatura da Pearcrow, troque o cartão ou veja as faturas. Digite o e-mail da assinatura e mandamos um link seguro.",
     email: "E-mail da assinatura",
     submit: "Me mandar o link",
     busy: "Enviando…",
     sent: "Se este e-mail tem assinatura, o link está a caminho. Confira a caixa de entrada (e o spam).",
     bad: "Digite um e-mail válido, como voce@empresa.com.",
     error: "Não conseguimos enviar o link. Tente de novo.",
-    note: "Cancelar interrompe as próximas cobranças; os monitores seguem até o fim do período já pago.",
+    note: "Cancelar interrompe as próximas cobranças; o plano segue até o fim do período já pago.",
   },
 } as const;
 

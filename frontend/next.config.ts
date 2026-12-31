@@ -55,9 +55,9 @@ async function redirects() {
     // /es/terms → /terms: esses idiomas não existem mais
     { source: `/:locale(${LOCALES})`, destination: "/", permanent: true },
     { source: `/:locale(${LOCALES})/:path*`, destination: "/:path*", permanent: true },
-    // /pt, /pt/check (e os relatórios em /pt/check/...), /pt/founding, /pt/billing e /pt/go/... (anúncios) existem;
+    // /pt, /pt/check (e os relatórios em /pt/check/...), /pt/cloud, /pt/founding, /pt/billing e /pt/go/... (anúncios) existem;
     // os outros endereços antigos em /pt vão para a versão sem /pt
-    { source: "/pt/:path((?!check(?:/|$)|founding$|billing$|go/).+)", destination: "/:path", permanent: true },
+    { source: "/pt/:path((?!check(?:/|$)|cloud(?:/|$)|founding$|billing$|go/).+)", destination: "/:path", permanent: true },
     { source: "/pricing", destination: "/#pricing", permanent: true },
     // a lista de espera morou em /verify antes de virar a home (temporário: o endereço pode voltar a ser usado)
     { source: "/verify", destination: "/", permanent: false },
@@ -117,6 +117,15 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: SECURITY_HEADERS,
+      },
+      {
+        // o script do Pearcrow Cloud, carregado pelos sites dos assinantes: uma correção chega a todos em até uma hora
+        source: "/cloud.js",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+          { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
+        ],
       },
     ];
   },
