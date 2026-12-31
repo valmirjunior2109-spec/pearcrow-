@@ -137,7 +137,7 @@ export function VerificationRequest({
   const busy = state === "busy";
 
   return (
-    <section aria-labelledby={`${ids.flow}-title`} className="rounded-md border-2 border-action bg-card p-5 shadow-pixel-lg sm:p-8">
+    <section aria-labelledby={`${ids.flow}-title`} className="rounded-md border-2 border-action bg-card p-5 shadow-raised sm:p-8">
       <h2 id={`${ids.flow}-title`} className="text-2xl font-bold sm:text-3xl">
         {clean ? t.titleClean : t.titleProblems}
       </h2>

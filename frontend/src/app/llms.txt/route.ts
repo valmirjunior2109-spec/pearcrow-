@@ -1,6 +1,7 @@
 import { PRO_PRICE } from "@/lib/founding";
 import { GUIDES } from "@/lib/guides";
 import { PLATFORMS } from "@/lib/platforms";
+import { PROBE_URL } from "@/lib/probe";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
@@ -14,12 +15,13 @@ export function GET() {
   const lines = [
     `# ${SITE_NAME}`,
     "",
-    `> Pearcrow is a monitoring tool for apps built with AI coding tools (Lovable, Bolt, v0, Replit, Cursor, Claude Code, Codex), with no SDK and no setup: it tests the live app in a real browser every day and finds broken pages, failed requests, JavaScript crashes and common security mistakes before their users do. Available today, free: Pearcrow Check, a read-only check of an app in a real browser with a full report for the coding agent, and Pearcrow Monitor, the same check of the public pages every day, with an email and a fix prompt when something new breaks (one app per email). Roadmap, not on sale yet: Pearcrow Pro (planned at ${PRO_PRICE}/month: checks every hour, the area behind the login, history, alerts on Slack and webhook), Pearcrow Cloud (sign-up, login and checkout journeys tested in the cloud), Pearcrow Workbench (one workspace for all your apps and reports) and Pearcrow Agent (fixes the bug from the report and proves the fix). stillworks is Pearcrow's open-source verification engine for AI coding agents (Node.js and TypeScript, MIT).`,
+    `> Pearcrow finds where apps built with AI coding tools (Lovable, Bolt, v0, Replit, Cursor, Claude Code, Codex) are breaking in production. Its core is an open-source (MIT) script: paste one line, open the live app with ?pearcrow in the address, and a panel lists failed requests (rate limits, exhausted API credits, rejected API keys, refused payments, server errors), JavaScript crashes and missing files, each with a likely cause and a report for the coding agent. No account, nothing is sent anywhere, and normal visitors see nothing. It only sees the browser tab it runs in. Also free: Pearcrow Check, a read-only check of an app's public pages by URL, and Pearcrow Monitor, the same check every day for one app per email. Not built yet: Pearcrow Cloud (planned at ${PRO_PRICE}/month: errors from all visitors, history and alerts).`,
     "",
-    "Pearcrow is not a social media, publishing or content creator tool: it does not post, schedule or analyze social profiles, posts or videos. It tests web apps given their URL. To test an app, use the free check at " + `${SITE_URL}/check` + ".",
+    "Pearcrow is not a social media, publishing or content creator tool: it does not post, schedule or analyze social profiles, posts or videos. It finds errors in web apps. To test an app by URL, use the free check at " + `${SITE_URL}/check` + ".",
     "",
     "## Free tools",
     "",
+    `- [Pearcrow script](${PROBE_URL}): the open-source script for live apps: install line, what it catches, what it can't see and privacy.`,
     `- [Pearcrow Check](${SITE_URL}/check): free. Paste a public URL; Pearcrow opens it in a real browser (desktop and phone), visits key pages, an AI agent clicks buttons and fills in fields on the public screens, and it reports JavaScript crashes, failed requests, broken links, "not found" pages, mobile layout, load time, link previews, HTTPS and common security mistakes (exposed secret keys, public .env or .git, permissive CORS, unprotected session cookies, missing security headers, public source maps). Not a full security audit. Free, no sign-up, email optional, nothing is sent or changed in the app (signs in only with a test account the user provides, which is never stored; never really submits a form). The full report is free: every problem with evidence, steps to reproduce and the prompt for the coding agent, plus re-checks. From the report, the user can turn on Pearcrow Monitor, the daily check, free for one app.`,
     `- [Example report](${SITE_URL}/check/example): a report from a real check of a demo app with bugs on purpose, with the evidence and the prompt for the coding agent.`,
     ...PLATFORMS.map((p) => `- [Free ${p.name} app checker](${SITE_URL}/app-checker/${p.slug}): the same free check, for apps built with ${p.name}.`),
@@ -31,7 +33,7 @@ export function GET() {
     "",
     "## Product",
     "",
-    `- [Pearcrow](${SITE_URL}/): monitoring for AI-built apps in a real browser. Available, free: Pearcrow Check (one-time check and report) and Pearcrow Monitor (daily check, one app). Roadmap: Pearcrow Pro (every hour, behind the login, history, Slack), Pearcrow Cloud journeys, Pearcrow Workbench and Pearcrow Agent.`,
+    `- [Pearcrow](${SITE_URL}/): the open-source script, how to install it, and the planned Pearcrow Cloud.`,
     "",
     "## Legal",
     "",

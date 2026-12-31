@@ -142,7 +142,7 @@ export const REPORT_FREE: boolean = true;
 export const MONITOR_FREE: boolean = true;
 export const FREE_MONITORS_PER_EMAIL = 1;
 
-/** O preço do Pro (de hora em hora, com login, histórico, Slack e webhook). Ainda não existe: aparece como "em breve". */
+/** O preço previsto do Cloud (erros de todos os visitantes, histórico e alertas). Ainda não existe: a home só guarda o e-mail de quem quer. */
 export const PRO_PRICE = "US$ 19";
 
 export const PAYMENT_SUCCESS_PATH = "/payment/success";

@@ -1,4 +1,6 @@
-# Logo da Publishub
+# Logo da Publishub (histórica)
+
+> A marca hoje é **Pearcrow**. Não use estes arquivos em nada novo: a logo atual está em `frontend/src/lib/brand/logo-art.ts` e as cores em `../posicionamento.md`.
 
 O "P" em pixel art com uma tela `</>`, a sombra índigo, a estrela e o cursor. No nome, o "P" é a própria logo: **[P]ublishub**, em Pixelify Sans.
 

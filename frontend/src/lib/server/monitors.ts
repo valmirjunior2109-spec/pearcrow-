@@ -104,7 +104,7 @@ function layout(paragraphs: string[], cta: { label: string; href: string }, foot
   return [
     `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:560px">`,
     ...paragraphs.map((p) => `<p>${p}</p>`),
-    `<p><a href="${escapeHtml(cta.href)}" style="display:inline-block;background:#017A36;color:#FDF7E6;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${escapeHtml(cta.label)}</a></p>`,
+    `<p><a href="${escapeHtml(cta.href)}" style="display:inline-block;background:#15171C;color:#FFFFFF;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${escapeHtml(cta.label)}</a></p>`,
     ...footer.map((p) => `<p style="font-size:13px;color:#555">${p}</p>`),
     `</div>`,
   ].join("");

@@ -9,7 +9,6 @@ import { WaitlistTracker } from "@/components/waitlist/WaitlistTracker";
 import { buttonClasses } from "@/components/ui/Button";
 import { PLATFORMS, platformBySlug } from "@/lib/platforms";
 import { SITE_NAME } from "@/lib/site";
-import { Swoosh } from "@/components/ui/Swoosh";
 
 // só as ferramentas da lista existem; qualquer outro endereço é 404
 export const dynamicParams = false;
@@ -49,8 +48,6 @@ export default async function PlatformCheckerPage({ params }: { params: Promise<
     <>
       <WaitlistTracker />
       <section aria-labelledby="checker-heading" className="zone-blast zone-hero relative overflow-hidden">
-        <Swoosh edge="top" />
-        <Swoosh edge="bottom" />
         <div className="container-page relative pb-28 pt-28 text-center sm:pb-36 sm:pt-32">
           <p className="eyebrow justify-center">Free tool · Report in one to two minutes</p>
           <h1 id="checker-heading" className="mx-auto mt-4 max-w-3xl text-4xl font-bold leading-[1.08] sm:text-6xl">

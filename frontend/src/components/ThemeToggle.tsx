@@ -5,7 +5,7 @@ import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { THEME_KEY } from "@/lib/theme";
 
-/** O claro (creme) é o padrão da marca; o escuro (verde-noite) só vale quando escolhido no botão. */
+/** O claro é o padrão da marca; o escuro só vale quando escolhido no botão. */
 function resolvedTheme(): "light" | "dark" {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
