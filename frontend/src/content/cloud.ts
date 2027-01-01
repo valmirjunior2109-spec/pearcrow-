@@ -1,14 +1,15 @@
-import { CLOUD_MONTH_LIMIT } from "@/lib/cloud";
+import { CLOUD_MONTH_LIMIT, CLOUD_TRIAL_DAYS } from "@/lib/cloud";
 import { FOUNDING_TERMS, PRO_PRICE } from "@/lib/founding";
 import type { Locale } from "@/lib/i18n";
 
 /** Os textos de /cloud, /pt/cloud e do painel. Só promete o que lib/server/cloud.ts faz hoje. */
 const en = {
-  meta: { title: "Pearcrow Cloud: see what breaks for your visitors", description: `The failures every visitor hits in your AI-built app, with history and an email when something new breaks. ${PRO_PRICE}/month per app.` },
+  meta: { title: "Pearcrow Cloud: see what breaks for your visitors", description: `The failures every visitor hits in your AI-built app, with history and an email when something new breaks. ${CLOUD_TRIAL_DAYS} days free, then ${PRO_PRICE}/month per app.` },
   h1: "Know what breaks for your visitors, even when you're not looking.",
   lead: "The same open-source script plus a key. Each failure your visitors hit goes to your dashboard, and you get an email when something new breaks.",
   price: PRO_PRICE,
   per: "/month, for one app",
+  trial: `First ${CLOUD_TRIAL_DAYS} days free`,
   includes: [
     "Failures from every visitor: requests, crashes and files that don't load",
     "An email when something new breaks or comes back, at most one an hour",
@@ -22,16 +23,16 @@ const en = {
     urlHint: "Like myapp.vercel.app",
     email: "Your email",
     emailHint: "Alerts and your dashboard link go here.",
-    submit: `Subscribe for ${PRO_PRICE}/month`,
+    submit: `Start my ${CLOUD_TRIAL_DAYS} free days`,
     busy: "Opening the payment…",
-    note: `Secure payment by Stripe. Cancel yourself anytime. First payment refundable on request within ${FOUNDING_TERMS.refundDays} days.`,
+    note: `Your card is charged ${PRO_PRICE}/month only after the ${CLOUD_TRIAL_DAYS} days, and we email you before. Cancel yourself anytime. One free trial per app and email. Secure payment by Stripe. First payment refundable on request within ${FOUNDING_TERMS.refundDays} days.`,
     error: "We couldn't open the payment. Please try again.",
   },
   example: "See an example dashboard",
   how: {
     title: "How it works",
     steps: [
-      { title: "Subscribe", text: "Your dashboard opens right after the payment, with no password. We also email you its link." },
+      { title: "Start your free days", text: "Your dashboard opens right after you add a card, with no password. We also email you its link." },
       { title: "Paste one line", text: "Your key is already in it. Make it the first script inside the page's <head>, or ask your coding agent to do it. Then publish." },
       { title: "Open your app once with ?pearcrow", text: "The dashboard says it's connected. From then on, failures arrive by themselves." },
     ],
@@ -60,7 +61,7 @@ const en = {
     endedState: "Subscription ended",
     ended: "This subscription ended, so new failures aren't saved. What is here is deleted 30 days after the end.",
     cancels: (date: string) => `Your subscription is canceled and runs until ${date}.`,
-    install: { title: "Paste this line in your app", text: "First script inside the page's <head>. If you use the free Pearcrow script, replace it. Then publish and open your app once with ?pearcrow at the end of the address.", copy: "Copy the line", copied: "Copied", failed: "Copy it from here", again: "Your install line", csp: "Does your site set a Content Security Policy? Allow https://pearcrow.com in script-src and connect-src." },
+    install: { title: "Paste this line in your app", text: "First script inside the page's <head>. If you use the free Pearcrow script, replace it. Then publish and open your app once with ?pearcrow at the end of the address.", copy: "Copy the line", ai: "Copy the request for my AI", copied: "Copied", failed: "Copy it from here", again: "Your install line", csp: "Does your site set a Content Security Policy? Allow https://pearcrow.com in script-src and connect-src." },
     none: "No failures so far. When a visitor hits one, it shows up here and you get an email.",
     noneOpen: "Nothing open right now.",
     open: (n: number) => (n === 1 ? "1 open problem" : `${n} open problems`),
@@ -93,11 +94,12 @@ export type CloudCopy = typeof en;
 
 const n = (value: number) => value.toLocaleString("pt-BR");
 const pt: CloudCopy = {
-  meta: { title: "Pearcrow Cloud: veja o que quebra para seus visitantes", description: `As falhas que cada visitante encontra no seu app feito com IA, com histórico e um e-mail quando algo novo quebra. ${PRO_PRICE}/mês por app.` },
+  meta: { title: "Pearcrow Cloud: veja o que quebra para seus visitantes", description: `As falhas que cada visitante encontra no seu app feito com IA, com histórico e um e-mail quando algo novo quebra. ${CLOUD_TRIAL_DAYS} dias grátis, depois ${PRO_PRICE}/mês por app.` },
   h1: "Saiba o que quebra para seus visitantes, mesmo sem estar olhando.",
   lead: "O mesmo script open source com uma chave. Cada falha que um visitante encontra vai para o seu painel, e você recebe um e-mail quando algo novo quebra.",
   price: PRO_PRICE,
   per: "/mês, para um app",
+  trial: `Primeiros ${CLOUD_TRIAL_DAYS} dias grátis`,
   includes: [
     "Falhas de todos os visitantes: requisições, erros de JavaScript e arquivos que não carregam",
     "Um e-mail quando algo novo quebra ou volta, no máximo um por hora",
@@ -111,16 +113,16 @@ const pt: CloudCopy = {
     urlHint: "Como meuapp.vercel.app",
     email: "Seu e-mail",
     emailHint: "Os alertas e o link do painel vão para ele.",
-    submit: `Assinar por ${PRO_PRICE}/mês`,
+    submit: `Começar meus ${CLOUD_TRIAL_DAYS} dias grátis`,
     busy: "Abrindo o pagamento…",
-    note: `Pagamento seguro pelo Stripe. Cancele sozinho quando quiser. Primeira mensalidade reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias.`,
+    note: `Seu cartão só é cobrado, ${PRO_PRICE}/mês, depois dos ${CLOUD_TRIAL_DAYS} dias, e avisamos por e-mail antes. Cancele sozinho quando quiser. Um período grátis por app e por e-mail. Pagamento seguro pelo Stripe. Primeira mensalidade reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias.`,
     error: "Não conseguimos abrir o pagamento. Tente de novo.",
   },
   example: "Ver um painel de exemplo",
   how: {
     title: "Como funciona",
     steps: [
-      { title: "Assine", text: "O painel abre logo depois do pagamento, sem senha. Também mandamos o link por e-mail." },
+      { title: "Comece seus dias grátis", text: "O painel abre assim que você cadastra o cartão, sem senha. Também mandamos o link por e-mail." },
       { title: "Cole uma linha", text: "Sua chave já vem nela. Ela deve ser o primeiro script dentro do <head> da página. Você também pode pedir ao seu agente de IA. Depois, publique." },
       { title: "Abra seu app uma vez com ?pearcrow", text: "O painel mostra que está conectado. Daí em diante, as falhas chegam sozinhas." },
     ],
@@ -149,7 +151,7 @@ const pt: CloudCopy = {
     endedState: "Assinatura encerrada",
     ended: "Esta assinatura acabou, então falhas novas não são guardadas. O que está aqui é apagado 30 dias depois do fim.",
     cancels: (date) => `Sua assinatura foi cancelada e vale até ${date}.`,
-    install: { title: "Cole esta linha no seu app", text: "Primeiro script dentro do <head> da página. Se você usa o script grátis da Pearcrow, troque por este. Depois, publique e abra seu app uma vez com ?pearcrow no fim do endereço.", copy: "Copiar a linha", copied: "Copiado", failed: "Copie daqui", again: "Sua linha de instalação", csp: "Seu site usa Content Security Policy? Libere https://pearcrow.com em script-src e connect-src." },
+    install: { title: "Cole esta linha no seu app", text: "Primeiro script dentro do <head> da página. Se você usa o script grátis da Pearcrow, troque por este. Depois, publique e abra seu app uma vez com ?pearcrow no fim do endereço.", copy: "Copiar a linha", ai: "Copiar o pedido para minha IA", copied: "Copiado", failed: "Copie daqui", again: "Sua linha de instalação", csp: "Seu site usa Content Security Policy? Libere https://pearcrow.com em script-src e connect-src." },
     none: "Nenhuma falha até agora. Quando um visitante encontrar uma, ela aparece aqui e você recebe um e-mail.",
     noneOpen: "Nada em aberto agora.",
     open: (k) => (k === 1 ? "1 problema em aberto" : `${k} problemas em aberto`),

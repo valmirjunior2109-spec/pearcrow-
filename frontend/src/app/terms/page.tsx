@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 import Link from "next/link";
-import { CLOUD_ISSUE_LIMIT, CLOUD_MONTH_LIMIT } from "@/lib/cloud";
+import { CLOUD_ISSUE_LIMIT, CLOUD_MONTH_LIMIT, CLOUD_TRIAL_DAYS } from "@/lib/cloud";
 import { BILLING_PATH, FOUNDING_PLAN_ON_SALE, FOUNDING_TERMS, FOUNDING_TERMS_ANCHOR, PRO_PRICE } from "@/lib/founding";
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Terms of service", alternates: { can
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of service" updated="December 31, 2026">
+    <LegalPage title="Terms of service" updated="January 1, 2027">
       <p>By using {SITE_NAME} you agree to these terms.</p>
       <h2>The service</h2>
       <p>
@@ -29,7 +29,7 @@ export default function TermsPage() {
       </p>
       <ul>
         <li>
-          <strong>Price and billing.</strong> {PRO_PRICE} a month for one app, charged by Stripe when you subscribe and then monthly. The price you subscribe at stays the same while your subscription stays active.
+          <strong>Price and billing.</strong> {PRO_PRICE} a month for one app, charged by Stripe. Your first subscription starts with {CLOUD_TRIAL_DAYS} free days, once per app and per email address: we ask for a card, email you before the free days end, and charge the first month when they do. Cancel before that and you pay nothing. Without free days, the first month is charged when you subscribe. The price you subscribe at stays the same while your subscription stays active.
         </li>
         <li>
           <strong>Limits.</strong> Up to {CLOUD_MONTH_LIMIT.toLocaleString("en-US")} failures and {CLOUD_ISSUE_LIMIT} different problems per app. Past the monthly limit, new failures aren&apos;t saved until the next month. We never charge extra.
