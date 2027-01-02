@@ -70,7 +70,7 @@ Thanks either way!
 
 **Title:**
 ```
-Nobody signed up. Was it a bad idea, or a broken button? I built something to tell the difference
+Nobody signed up. Was it a bad idea, or a broken button? I built something to rule out the button
 ```
 
 **Body:**
@@ -323,7 +323,7 @@ If you already use Sentry, you may not need this. Sentry goes much deeper and is
 
 **"Por que eu colocaria seu script em produção?"**
 ```
-Good question to ask. The free script is open source, so you can read it first, and it only runs when the address has ?pearcrow. Cloud does send failures to my server: keys, tokens, emails and address parameters are filtered out before that, and IP addresses aren't stored. Details: https://pearcrow.com/privacy
+Good question to ask. The free script is open source, so you can read it first, and it only runs when the address has ?pearcrow. Cloud does send failures to my server: address parameters and the keys, tokens and emails it recognizes are removed before that, and IP addresses aren't stored. Details: https://pearcrow.com/privacy
 ```
 
 **"Dá para fazer de graça"**
