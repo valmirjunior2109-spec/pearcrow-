@@ -73,7 +73,8 @@ export function CloudCheckoutForm({ locale }: { locale: Locale }) {
       <Button type="submit" size="lg" disabled={busy} className="mt-5 w-full whitespace-normal">
         {busy ? t.form.busy : t.form.submit}
       </Button>
-      <p className="mt-4 text-sm text-muted">{t.form.note}</p>
+      <p className="mt-4 font-semibold">{t.form.help}</p>
+      <p className="mt-2 text-sm text-muted">{t.form.note}</p>
     </form>
   );
 }
