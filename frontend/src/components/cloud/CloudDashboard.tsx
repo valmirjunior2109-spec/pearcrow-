@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { CopyButton } from "@/components/check/CopyButton";
 import { Button } from "@/components/ui/Button";
 import { CLOUD_COPY } from "@/content/cloud";
-import { CLOUD_MONTH_LIMIT, cloudReport, cloudSnippet, installPrompt, issueShareUrl, issueWhere, SOFT_CAUSES, type CloudApp, type CloudIssue } from "@/lib/cloud";
+import { byUrgency, CLOUD_MONTH_LIMIT, cloudReport, cloudSnippet, installPrompt, issueShareUrl, issueWhere, SOFT_CAUSES, type CloudApp, type CloudIssue } from "@/lib/cloud";
 import { INTL_LOCALE } from "@/lib/i18n";
 import { PROBE_AREAS, PROBE_AREAS_PT, PROBE_CAUSES, PROBE_CAUSES_PT } from "@/lib/probe";
 
@@ -40,7 +40,7 @@ function Days({ issue, now, locale }: { issue: CloudIssue; now: number; locale: 
   );
 }
 
-function Issue({ app, issue, now, actions, onError }: { app: CloudApp; issue: CloudIssue; now: number; actions: CloudActions | null; onError: (failed: boolean) => void }) {
+function Issue({ app, issue, now, first, actions, onError }: { app: CloudApp; issue: CloudIssue; now: number; first: boolean; actions: CloudActions | null; onError: (failed: boolean) => void }) {
   const t = CLOUD_COPY[app.locale].dash;
   const pt = app.locale === "pt";
   const cause = (pt ? PROBE_CAUSES_PT : PROBE_CAUSES)[issue.cause];
@@ -96,7 +96,7 @@ function Issue({ app, issue, now, actions, onError }: { app: CloudApp; issue: Cl
       <div className="mt-4 flex flex-wrap gap-3">
         {!issue.resolvedAt && (
           <>
-            <CopyButton text={() => cloudReport(app.host, [issue])} label={t.copyAgent} copiedLabel={t.install.copied} failedLabel={t.install.failed} />
+            <CopyButton text={() => cloudReport(app.host, [issue])} label={t.copyAgent} copiedLabel={t.install.copied} failedLabel={t.install.failed} variant={first ? "primary" : "secondary"} />
             <CopyButton text={() => issueShareUrl(issue)} label={t.share} copiedLabel={t.install.copied} failedLabel={t.install.failed} variant="ghost" />
           </>
         )}
@@ -134,7 +134,7 @@ export function CloudDashboard({ app, issues, now, actions }: { app: CloudApp; i
   const alertsId = useId();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const open = issues.filter((i) => !i.resolvedAt);
+  const open = byUrgency(issues.filter((i) => !i.resolvedAt));
   const fixed = issues.filter((i) => i.resolvedAt);
   const state = app.status === "ended" ? t.endedState : app.connectedAt ? t.connected : t.waiting;
 
@@ -151,8 +151,8 @@ export function CloudDashboard({ app, issues, now, actions }: { app: CloudApp; i
 
   const list = (items: CloudIssue[]) => (
     <ul className="divide-y divide-line">
-      {items.map((issue) => (
-        <Issue key={issue.id} app={app} issue={issue} now={now} actions={actions} onError={setFailed} />
+      {items.map((issue, index) => (
+        <Issue key={issue.id} app={app} issue={issue} now={now} first={index === 0} actions={actions} onError={setFailed} />
       ))}
     </ul>
   );
@@ -189,6 +189,7 @@ export function CloudDashboard({ app, issues, now, actions }: { app: CloudApp; i
             {t.install.title}
           </h2>
           <Install app={app} />
+          <p className="mt-4 font-semibold">{t.install.help}</p>
         </section>
       )}
 
@@ -198,8 +199,10 @@ export function CloudDashboard({ app, issues, now, actions }: { app: CloudApp; i
             <h2 id="open-heading" className="text-2xl font-bold">
               {open.length ? t.open(open.length) : issues.length ? t.noneOpen : state}
             </h2>
-            {open.length > 1 && <CopyButton text={() => cloudReport(app.host, open)} label={t.copyAll} copiedLabel={t.install.copied} failedLabel={t.install.failed} variant="primary" />}
+            {open.length > 1 && <CopyButton text={() => cloudReport(app.host, open)} label={t.copyAll} copiedLabel={t.install.copied} failedLabel={t.install.failed} />}
           </div>
+          {open.length > 1 && <p className="mt-5 text-lg font-semibold">{t.first((app.locale === "pt" ? PROBE_AREAS_PT : PROBE_AREAS)[open[0].area], t.visitors(open[0].visitors))}</p>}
+          {open.length === 0 && fixed.length > 0 && <p className="mt-5 text-lg font-semibold text-success">{t.fixedCount(fixed.length)}</p>}
           {issues.length === 0 ? <p className="mt-5 text-lg">{t.none}</p> : list(open)}
         </section>
       )}

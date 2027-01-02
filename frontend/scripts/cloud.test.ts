@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import test, { after, before, beforeEach } from "node:test";
 import type Stripe from "stripe";
-import { CLOUD_KEY_RE, cloudReport, cloudSnippet, installPrompt, OWN_CLOUD_KEY, OWN_CLOUD_SCRIPT, type CloudIssue } from "../src/lib/cloud";
+import { byUrgency, CLOUD_KEY_RE, cloudReport, cloudSnippet, installPrompt, OWN_CLOUD_KEY, OWN_CLOUD_SCRIPT, type CloudIssue } from "../src/lib/cloud";
 import { SITE_URL } from "../src/lib/site";
 
 /** O Pearcrow Cloud com um Stripe e um Supabase de mentira. As regras do banco têm o próprio teste: supabase/tests/cloud.sql. */
@@ -126,4 +126,17 @@ test("o pearcrow.com carrega o próprio script, menos nas páginas quebradas de 
   for (const path of ["/", "/pt/cloud", "/cloud", "/democracy"]) assert.equal(loads(host, path)[0]?.key, OWN_CLOUD_KEY, path);
   for (const path of ["/demo/bugs", "/admin", "/cloud/app/123"]) assert.equal(loads(host, path).length, 0, path);
   assert.equal(loads("preview.vercel.app", "/").length, 0);
+});
+
+test("o assunto do alerta fala primeiro do pagamento e do cadastro, não da página", () => {
+  const page = { cause: "missing_file", area: "page" } as const;
+  const signup = { cause: "server_error", area: "signup" } as const;
+  const checkout = { cause: "server_error", area: "checkout" } as const;
+  const declined = { cause: "payment_declined", area: "checkout" } as const;
+  assert.equal(cloud.alertSubject("pt", [page, signup], "a.com"), "Um visitante encontrou uma falha no cadastro em a.com (e mais 1)");
+  assert.equal(cloud.alertSubject("en", [page, checkout, signup], "a.com"), "A visitor hit a failure at checkout on a.com (and 2 more)");
+  assert.equal(cloud.alertSubject("pt", [page], "a.com"), "Um visitante encontrou uma falha em uma página em a.com");
+  // recusa de cartão pode ser normal: fica por último
+  assert.deepEqual(byUrgency([declined, page, signup]), [signup, page, declined]);
+  assert.deepEqual(byUrgency([{ ...signup, visitors: 2 }, { ...signup, visitors: 9 }]).map((i) => i.visitors), [9, 2]);
 });

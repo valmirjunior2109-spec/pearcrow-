@@ -82,6 +82,21 @@ export interface CloudApp {
   monthEvents: number;
 }
 
+const AREA_ORDER: Area[] = ["checkout", "signup", "login", "ai", "request", "page"];
+
+/**
+ * O que corrigir primeiro: as falhas que podem ser normais ficam por último; entre as outras, vale a parte do app
+ * (pagamento, cadastro, login…) e quantos visitantes encontraram.
+ */
+export function byUrgency<T extends Pick<CloudIssue, "cause" | "area"> & { visitors?: number }>(issues: T[]): T[] {
+  return [...issues].sort(
+    (a, b) =>
+      Number(SOFT_CAUSES.includes(a.cause)) - Number(SOFT_CAUSES.includes(b.cause)) ||
+      AREA_ORDER.indexOf(a.area) - AREA_ORDER.indexOf(b.area) ||
+      (b.visitors ?? 0) - (a.visitors ?? 0),
+  );
+}
+
 export function issueWhere(issue: Pick<CloudIssue, "method" | "route" | "status">): string {
   return `${issue.method ? `${issue.method} ` : ""}${issue.route}${issue.status ? ` → ${issue.status}` : ""}`;
 }
