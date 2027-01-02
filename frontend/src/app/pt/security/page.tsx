@@ -41,8 +41,8 @@ export default function SecurityPagePt() {
           limitamos quantas aceitamos.
         </li>
         <li>
-          <strong>Seu painel:</strong> abre com um link particular, mandado para o seu e-mail, sem senha. Quem tiver o link consegue abrir, então guarde só para você. Se ele vazar, escreva para
-          nós.
+          <strong>Seu painel:</strong> abre com um link particular, mandado para o seu e-mail, sem senha. Quem tiver o link consegue abrir, então guarde só para você. Se ele vazar, gere um
+          novo no painel: o antigo para de funcionar na hora, e o novo vai só para o seu e-mail.
         </li>
         <li>
           <strong>O banco de dados:</strong> só o nosso servidor lê as tabelas do Cloud. Elas não aceitam pedidos vindos de navegadores.

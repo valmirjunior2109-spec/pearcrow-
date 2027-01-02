@@ -24,9 +24,17 @@ const TOKEN_LABEL = "cloud-app";
 const FROM = () => process.env.CLOUD_FROM_EMAIL?.trim() || "Pearcrow Cloud <alerts@pearcrow.com>";
 const idOf = (value: string | { id: string } | null | undefined) => (typeof value === "string" ? value : (value?.id ?? null));
 
-export const cloudToken = (appId: string) => sign(TOKEN_LABEL, appId);
-export const validCloudToken = (appId: string, token: unknown) => UUID_RE.test(appId) && verifySignature(TOKEN_LABEL, appId, token);
-export const cloudDashboardUrl = (appId: string) => `${SITE_URL}${CLOUD_PATH}/app/${appId}#t=${cloudToken(appId)}`;
+/** O que é assinado: o id e a versão do link. A versão 0 assina só o id, como os links que já estavam nos e-mails. */
+const linkValue = (appId: string, version: number) => (version ? `${appId}:${version}` : appId);
+export const cloudToken = (appId: string, version: number) => sign(TOKEN_LABEL, linkValue(appId, version));
+export const cloudDashboardUrl = (appId: string, version: number) => `${SITE_URL}${CLOUD_PATH}/app/${appId}#t=${cloudToken(appId, version)}`;
+
+/** Só o link mais novo abre o painel: gerar outro aumenta a versão e cancela os de antes. */
+export async function validCloudToken(appId: string, token: unknown): Promise<boolean> {
+  if (!UUID_RE.test(appId) || typeof token !== "string" || token.length !== 32) return false;
+  const app = await appRow(appId);
+  return app !== null && verifySignature(TOKEN_LABEL, linkValue(appId, app.link_version), token);
+}
 
 interface AppRow {
   id: string;
@@ -41,8 +49,9 @@ interface AppRow {
   month_events: number;
   month: string;
   stripe_customer_id: string | null;
+  link_version: number;
 }
-const APP_COLUMNS = "id,key,app_host,email,locale,status,connected_at,cancel_at,alerts_on,month_events,month,stripe_customer_id";
+const APP_COLUMNS = "link_version,id,key,app_host,email,locale,status,connected_at,cancel_at,alerts_on,month_events,month,stripe_customer_id";
 
 async function appRow(id: string): Promise<AppRow | null> {
   const { data, error } = await db().from("cloud_apps").select(APP_COLUMNS).eq("id", id).maybeSingle();
@@ -126,13 +135,14 @@ async function activate(session: Stripe.Checkout.Session): Promise<void> {
 
 const paid = (session: Stripe.Checkout.Session) => session.mode === "subscription" && session.status === "complete" && session.payment_status !== "unpaid" && session.metadata?.product === CLOUD_PRODUCT;
 
-/** A volta do Checkout troca a sessão paga pela chave do painel. Vale por um dia; depois, o link do e-mail. */
+/** A volta do Checkout troca a sessão paga pela chave do painel. Vale por um dia e até o cliente gerar um link novo; depois, o link do e-mail. */
 export async function claimCloudSession(appId: string, sessionId: unknown): Promise<string | null> {
   if (!UUID_RE.test(appId) || typeof sessionId !== "string" || !/^cs_[A-Za-z0-9_]{10,250}$/.test(sessionId)) return null;
   const session = await stripe().checkout.sessions.retrieve(sessionId);
   if (!paid(session) || session.metadata?.cloud_app_id !== appId || Date.now() - session.created * 1000 > 86_400_000) return null;
   await activate(session);
-  return cloudToken(appId);
+  const app = await appRow(appId);
+  return app && app.link_version === 0 ? cloudToken(appId, 0) : null;
 }
 
 /** Os eventos do Stripe do Cloud. false quando o evento é de outro produto. */
@@ -289,6 +299,9 @@ const MAIL = {
     alertFoot: "At most one email an hour, plus one for a failed checkout or sign-up, and only for problems that are new or came back. You can turn alerts off in the dashboard.",
     linkSubject: "Your Pearcrow Cloud dashboard",
     link: "Here is the link to each dashboard for this email:",
+    newLinkSubject: (host: string) => `Your new dashboard link: ${host}`,
+    newLink: (host: string) => `The old links to the dashboard of ${host} no longer work. This is the new one:`,
+    newLinkFoot: "If you didn't ask for a new link, someone else had the old one. They can't open your dashboard anymore.",
   },
   pt: {
     welcomeSubject: (host: string) => `Seu Pearcrow Cloud está pronto: ${host}`,
@@ -305,6 +318,9 @@ const MAIL = {
     alertFoot: "No máximo um e-mail por hora, mais um para falha no pagamento ou no cadastro, e só para problemas novos ou que voltaram. Você pode desligar os alertas no painel.",
     linkSubject: "Seu painel do Pearcrow Cloud",
     link: "Aqui está o link de cada painel deste e-mail:",
+    newLinkSubject: (host: string) => `Seu novo link do painel: ${host}`,
+    newLink: (host: string) => `Os links antigos do painel de ${host} não funcionam mais. Este é o novo:`,
+    newLinkFoot: "Se você não pediu um link novo, outra pessoa tinha o antigo. Ela não consegue mais abrir seu painel.",
   },
 } satisfies Record<Locale, unknown>;
 
@@ -315,7 +331,7 @@ const small = "font-size:13px;color:#555B57";
 
 async function sendWelcome(app: AppRow): Promise<boolean> {
   const T = MAIL[app.locale];
-  const url = cloudDashboardUrl(app.id);
+  const url = cloudDashboardUrl(app.id, app.link_version);
   const snippet = cloudSnippet(app.key);
   return sendEmail({
     from: FROM(),
@@ -361,7 +377,7 @@ export async function sendCloudAlerts(appId: string): Promise<number> {
   const T = MAIL[app.locale];
   const causes = app.locale === "pt" ? PROBE_CAUSES_PT : PROBE_CAUSES;
   const areas = app.locale === "pt" ? PROBE_AREAS_PT : PROBE_AREAS;
-  const url = cloudDashboardUrl(app.id);
+  const url = cloudDashboardUrl(app.id, app.link_version);
   const lines = issues.slice(0, 10).map((i) => ({ title: `${areas[i.area]}: ${causes[i.cause].title}${i.reopened_at ? ` (${T.back})` : ""}`, where: i.route ? issueWhere(i) : "", why: causes[i.cause].why }));
   const sent = await sendEmail({
     from: FROM(),
@@ -386,11 +402,11 @@ export async function sendCloudAlerts(appId: string): Promise<number> {
 
 /** "Perdi meu link": manda os painéis deste e-mail para ele mesmo. Não diz a quem pediu se o e-mail é cliente. */
 export async function emailCloudLinks(email: string, locale: Locale): Promise<void> {
-  const { data, error } = await db().from("cloud_apps").select("id,app_host").ilike("email", emailPattern(email)).neq("status", "pending").limit(20);
+  const { data, error } = await db().from("cloud_apps").select("id,app_host,link_version").ilike("email", emailPattern(email)).neq("status", "pending").limit(20);
   if (error) throw error;
   if (!data?.length) return;
   const T = MAIL[locale];
-  const links = data.map((app) => ({ host: app.app_host as string, url: cloudDashboardUrl(app.id as string) }));
+  const links = data.map((app) => ({ host: app.app_host as string, url: cloudDashboardUrl(app.id as string, app.link_version as number) }));
   await sendEmail({
     from: FROM(),
     to: email,
@@ -398,6 +414,30 @@ export async function emailCloudLinks(email: string, locale: Locale): Promise<vo
     subject: T.linkSubject,
     text: `${T.link}\n\n${links.map((l) => `${l.host}: ${l.url}`).join("\n")}\n\n${T.keep}`,
     html: wrap(p(T.link) + links.map((l) => cta(l.host, l.url)).join("") + p(T.keep, small)),
+  });
+}
+
+/**
+ * Cancela os links do painel e manda um novo para o e-mail da assinatura. O novo nunca volta para quem pediu:
+ * o pedido pode vir de quem achou o link antigo. false quando o e-mail não saiu (o "perdi meu link" resolve).
+ */
+export async function rotateCloudLink(appId: string): Promise<boolean> {
+  const app = await appRow(appId);
+  if (!app) return false;
+  const version = app.link_version + 1;
+  const { data, error } = await db().from("cloud_apps").update({ link_version: version }).eq("id", appId).eq("link_version", app.link_version).select("id");
+  if (error) throw error;
+  // outro clique chegou antes e já mandou o link novo
+  if (!data?.length) return true;
+  const T = MAIL[app.locale];
+  const url = cloudDashboardUrl(appId, version);
+  return sendEmail({
+    from: FROM(),
+    to: app.email,
+    replyTo: ownerEmail(),
+    subject: T.newLinkSubject(app.app_host),
+    text: `${T.newLink(app.app_host)}\n\n${T.open}: ${url}\n\n${T.keep} ${T.newLinkFoot}`,
+    html: wrap(p(T.newLink(app.app_host)) + cta(T.open, url) + p(`${T.keep} ${T.newLinkFoot}`, small)),
   });
 }
 

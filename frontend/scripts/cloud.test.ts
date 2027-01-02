@@ -13,6 +13,7 @@ const SESSION = "cs_test_abcdefghij1234";
 const KEY = `pk_${"a1".repeat(12)}`;
 let server: Server;
 let session: Record<string, unknown> = {};
+let linkVersion = 0;
 let calls: { method: string; url: string; body: Record<string, unknown> }[] = [];
 let cloud: typeof import("../src/lib/server/cloud");
 
@@ -28,6 +29,14 @@ before(async () => {
         return response.end(JSON.stringify({ ...session, url: "https://checkout.stripe.com/x" }));
       }
       calls.push({ method: request.method ?? "", url: request.url ?? "", body: body ? JSON.parse(body) : {} });
+      const row = { id: APP, app_host: "app.com", email: "dona@app.com", locale: "pt", status: "active", link_version: linkVersion };
+      if (request.method === "GET" && request.url?.includes("/cloud_apps")) return response.end(JSON.stringify(request.url.includes(`id=eq.${APP}`) ? [row] : []));
+      const asked = /[?&]link_version=eq\.(\d+)/.exec(request.url ?? "");
+      if (request.method === "PATCH" && asked) {
+        if (Number(asked[1]) !== linkVersion) return response.end("[]");
+        linkVersion = JSON.parse(body).link_version;
+        return response.end(JSON.stringify([{ id: APP }]));
+      }
       if (request.method === "POST" && request.url?.includes("/cloud_apps")) return response.end(JSON.stringify({ id: APP }));
       response.end(request.url?.includes("/rpc/") ? JSON.stringify(APP) : "[]");
     });
@@ -41,6 +50,7 @@ before(async () => {
 after(() => server.close());
 beforeEach(() => {
   calls = [];
+  linkVersion = 0;
   session = { id: SESSION, object: "checkout.session", mode: "subscription", status: "complete", payment_status: "paid", created: Math.floor(Date.now() / 1000), customer: "cus_1", subscription: "sub_1", customer_details: { email: "A@b.com" }, metadata: { product: "pearcrow_cloud", cloud_app_id: APP } };
 });
 
@@ -74,8 +84,8 @@ test("o IP nunca vai para o banco", async () => {
 
 test("só uma sessão paga, deste app, deste produto e do último dia abre o painel", async () => {
   const token = await cloud.claimCloudSession(APP, SESSION);
-  assert.ok(cloud.validCloudToken(APP, token));
-  assert.ok(!cloud.validCloudToken("1ae80231-c7d1-4b4e-89b2-a78c88a98fe7", token));
+  assert.ok(await cloud.validCloudToken(APP, token));
+  assert.ok(!(await cloud.validCloudToken("1ae80231-c7d1-4b4e-89b2-a78c88a98fe7", token)));
   assert.deepEqual([calls[0].method, calls[0].body.status, calls[0].body.email], ["PATCH", "active", "a@b.com"]);
   const good = { ...session };
   calls = [];
@@ -139,4 +149,44 @@ test("o assunto do alerta fala primeiro do pagamento e do cadastro, não da pág
   // recusa de cartão pode ser normal: fica por último
   assert.deepEqual(byUrgency([declined, page, signup]), [signup, page, declined]);
   assert.deepEqual(byUrgency([{ ...signup, visitors: 2 }, { ...signup, visitors: 9 }]).map((i) => i.visitors), [9, 2]);
+});
+
+test("gerar um link novo cancela o antigo e manda o novo só por e-mail", async () => {
+  const route = await import("../src/app/api/cloud/[id]/route");
+  const params = { params: Promise.resolve({ id: APP }) };
+  const ask = (token: string) => route.POST(new Request(`https://pearcrow.com/api/cloud/${APP}`, { method: "POST", headers: { "content-type": "application/json", "x-cloud-token": token }, body: JSON.stringify({ action: "new_link" }) }), params);
+  const old = (await cloud.claimCloudSession(APP, SESSION))!;
+  // os links que já estão nos e-mails dos clientes (assinados só com o id) continuam valendo até alguém trocar
+  assert.ok(await cloud.validCloudToken(APP, old));
+
+  const emails: { to: unknown; text: string }[] = [];
+  const realFetch = globalThis.fetch;
+  process.env.RESEND_API_KEY = "re_fake";
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (!String(input instanceof Request ? input.url : input).includes("resend.com")) return realFetch(input, init);
+    emails.push(JSON.parse(String(init?.body)));
+    return Response.json({ id: "x" });
+  }) as typeof fetch;
+  try {
+    assert.equal((await ask("x".repeat(32))).status, 404);
+    assert.equal(linkVersion, 0);
+
+    const response = await ask(old);
+    const body = await response.text();
+    assert.deepEqual(JSON.parse(body), { sent: true });
+    assert.equal(emails.length, 1);
+    assert.match(JSON.stringify(emails[0].to), /dona@app\.com/);
+    const fresh = /#t=([\w-]{32})/.exec(emails[0].text)![1];
+    assert.ok(fresh !== old && !body.includes(fresh));
+    assert.ok(await cloud.validCloudToken(APP, fresh));
+    assert.ok(!(await cloud.validCloudToken(APP, old)));
+    // nem o link antigo nem a volta do pagamento abrem de novo
+    assert.equal((await ask(old)).status, 404);
+    assert.equal((await route.GET(new Request(`https://pearcrow.com/api/cloud/${APP}`, { headers: { "x-cloud-token": old } }), params)).status, 404);
+    assert.equal(await cloud.claimCloudSession(APP, SESSION), null);
+    assert.equal(emails.length, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.RESEND_API_KEY;
+  }
 });

@@ -21,6 +21,8 @@ export function CloudAppView({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
   // antes de carregar não se sabe o idioma do app: segue o do navegador
   const [locale, setLocale] = useState<Locale>("en");
+  // o link deste painel foi cancelado aqui: o novo só existe no e-mail
+  const [cancelled, setCancelled] = useState<{ sent: boolean; email: string } | null>(null);
   const token = useRef<string | null>(null);
 
   const call = useCallback(
@@ -95,11 +97,25 @@ export function CloudAppView({ id }: { id: string }) {
       window.location.assign(url);
     },
     refresh: load,
+    newLink: async () => {
+      const { sent } = await call<{ sent: boolean }>({ action: "new_link" });
+      token.current = null;
+      window.history.replaceState(null, "", window.location.pathname);
+      setCancelled({ sent, email: data?.app.email ?? "" });
+      setData(null);
+    },
   };
 
   return (
     <div lang={HTML_LANG[locale]} className="container-page py-12 sm:py-16">
-      {data ? (
+      {cancelled ? (
+        <>
+          <p role="status" className="mb-8 max-w-2xl break-words text-lg font-semibold">
+            {cancelled.sent ? t.newLink.done(cancelled.email) : t.newLink.unsent}
+          </p>
+          {!cancelled.sent && <CloudLinkForm locale={locale} />}
+        </>
+      ) : data ? (
         <CloudDashboard app={data.app} issues={data.issues} now={data.at} actions={actions} />
       ) : problem === "bad" ? (
         <>
