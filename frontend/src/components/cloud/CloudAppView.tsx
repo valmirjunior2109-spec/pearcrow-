@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CloudDashboard, type CloudActions } from "@/components/cloud/CloudDashboard";
-import { CloudLinkForm } from "@/components/cloud/CloudForms";
+import { CloudLinkForm, dashboardPath, savedToken, saveToken } from "@/components/cloud/CloudForms";
 import { Button } from "@/components/ui/Button";
 import { CLOUD_COPY } from "@/content/cloud";
 import type { CloudApp, CloudIssue } from "@/lib/cloud";
+import { attribution } from "@/lib/funnel";
 import { HTML_LANG, type Locale } from "@/lib/i18n";
 
 type Data = { app: CloudApp; issues: CloudIssue[] };
@@ -13,11 +14,12 @@ class LinkError extends Error {}
 
 /**
  * O painel de um cliente. A chave vem no fragmento do link (#t=), que não vai para servidor nem analytics, e segue
- * num cabeçalho. Na volta do Stripe (?session_id=), troca a sessão paga pela chave.
+ * num cabeçalho. Sem ela, vale a guardada neste navegador. Um link de confirmação de e-mail confirma e abre. Na volta
+ * do Stripe (?session_id=), a sessão paga liga o Pro.
  */
 export function CloudAppView({ id }: { id: string }) {
   const [data, setData] = useState<(Data & { at: number }) | null>(null);
-  const [problem, setProblem] = useState<"bad" | "failed" | null>(null);
+  const [problem, setProblem] = useState<"bad" | "failed" | "moved" | "limit" | "removed" | null>(null);
   const [confirming, setConfirming] = useState(false);
   // antes de carregar não se sabe o idioma do app: segue o do navegador
   const [locale, setLocale] = useState<Locale>("en");
@@ -46,41 +48,88 @@ export function CloudAppView({ id }: { id: string }) {
     setProblem(null);
   }, [call]);
 
+  const post = useCallback(
+    async (path: "claim" | "confirm", body: unknown): Promise<Response> => {
+      const response = await fetch(`/api/cloud/${id}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      if (!response.ok && response.status !== 404) throw new Error(String(response.status));
+      return response;
+    },
+    [id],
+  );
+
   const open = useCallback(async () => {
     setProblem(null);
     if (navigator.language.toLowerCase().startsWith("pt")) setLocale("pt");
     try {
-      token.current = new URLSearchParams(window.location.hash.slice(1)).get("t") ?? token.current;
+      const fromLink = new URLSearchParams(window.location.hash.slice(1)).get("t");
+      token.current = fromLink ?? token.current ?? savedToken(id);
       const session = new URLSearchParams(window.location.search).get("session_id");
-      if (!token.current && session) {
+      if (session) {
         setConfirming(true);
-        const response = await fetch(`/api/cloud/${id}/claim`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ session }) });
-        if (response.status === 404) throw new LinkError();
-        if (!response.ok) throw new Error(String(response.status));
-        token.current = ((await response.json()) as { token: string }).token;
-        window.history.replaceState(null, "", `/cloud/app/${id}#t=${token.current}`);
+        const response = await post("claim", { session });
+        if (response.ok) token.current = ((await response.json()) as { token: string }).token;
       }
       if (!token.current) throw new LinkError();
-      await load();
+      try {
+        await load();
+      } catch (error) {
+        if (!(error instanceof LinkError) || !fromLink) throw error;
+        // ainda não abre o painel: pode ser o link que confirma o e-mail
+        const response = await post("confirm", { token: fromLink });
+        if (!response.ok) throw error;
+        if (((await response.json()) as { status: string }).status === "limit") return setProblem("limit");
+        await load();
+      }
+      saveToken(id, token.current);
+      window.history.replaceState(null, "", dashboardPath(id, token.current));
     } catch (error) {
       setProblem(error instanceof LinkError ? "bad" : "failed");
     }
-  }, [id, load]);
+  }, [id, load, post]);
 
   useEffect(() => {
     const first = setTimeout(() => void open(), 0);
-    return () => clearTimeout(first);
+    // o link do e-mail, aberto nesta mesma aba, só troca o fragmento
+    const onHash = () => void open();
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener("hashchange", onHash);
+    };
   }, [open]);
 
-  // esperando a instalação: confere sozinho, para o "Conectado" aparecer assim que a pessoa abrir o app
+  // esperando a instalação, confere a cada 2 segundos para o evento de teste aparecer na hora; depois, a cada 30
+  const loaded = data !== null;
   const waiting = data?.app.status === "active" && !data.app.connectedAt;
   useEffect(() => {
-    if (!waiting) return;
+    if (!loaded) return;
+    const started = Date.now();
+    let last = started;
+    let running = false;
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void load().catch(() => undefined);
-    }, 8000);
+      const every = waiting && Date.now() - started < 10 * 60_000 ? 2000 : 30_000;
+      if (running || document.visibilityState !== "visible" || Date.now() - last < every - 100) return;
+      running = true;
+      last = Date.now();
+      void load()
+        .catch((error) => {
+          if (!(error instanceof LinkError)) return;
+          // o e-mail foi confirmado em outra aba deste navegador: a chave nova já está guardada
+          const fresh = savedToken(id);
+          if (fresh && fresh !== token.current) {
+            token.current = fresh;
+            window.history.replaceState(null, "", dashboardPath(id, fresh));
+            return;
+          }
+          setData(null);
+          setProblem("moved");
+        })
+        .finally(() => {
+          running = false;
+        });
+    }, 2000);
     return () => clearInterval(timer);
-  }, [waiting, load]);
+  }, [loaded, waiting, load, id]);
 
   const t = CLOUD_COPY[locale].dash;
   const actions: CloudActions = {
@@ -100,9 +149,43 @@ export function CloudAppView({ id }: { id: string }) {
     newLink: async () => {
       const { sent } = await call<{ sent: boolean }>({ action: "new_link" });
       token.current = null;
+      saveToken(id, null);
       window.history.replaceState(null, "", window.location.pathname);
       setCancelled({ sent, email: data?.app.email ?? "" });
       setData(null);
+    },
+    saveEmail: async (email) => {
+      const { status } = await call<{ status: "sent" | "wait" | "confirmed" | "failed" }>({ action: "email", email });
+      if (status === "sent" || status === "confirmed") await load();
+      return status;
+    },
+    upgrade: async () => {
+      const { url } = await call<{ url: string }>({ action: "upgrade", utm: attribution().utm });
+      window.location.assign(url);
+    },
+    webhook: async (url) => {
+      const { status } = await call<{ status: "ok" | "plan" | "invalid" | "failed" }>({ action: "webhook", url });
+      if (status === "ok") await load();
+      return status;
+    },
+    addProject: async (url) => {
+      const added = await call<{ id?: string; token?: string }>({ action: "add_project", url });
+      if (!added.id || !added.token) return false;
+      saveToken(added.id, added.token);
+      window.location.assign(dashboardPath(added.id, added.token));
+      return true;
+    },
+    remove: async () => {
+      const { status } = await call<{ status: "ok" | "subscription" }>({ action: "delete" });
+      if (status !== "ok") return false;
+      saveToken(id, null);
+      const next = data?.app.projects.find((project) => project.id !== id);
+      if (next) window.location.assign(dashboardPath(next.id, next.token));
+      else {
+        setData(null);
+        setProblem("removed");
+      }
+      return true;
     },
   };
 
@@ -117,10 +200,14 @@ export function CloudAppView({ id }: { id: string }) {
         </>
       ) : data ? (
         <CloudDashboard app={data.app} issues={data.issues} now={data.at} actions={actions} />
-      ) : problem === "bad" ? (
+      ) : problem === "removed" ? (
+        <p role="status" className="text-lg font-semibold">
+          {t.projects.removed}
+        </p>
+      ) : problem && problem !== "failed" ? (
         <>
           <p role="alert" className="mb-8 max-w-2xl text-lg font-semibold">
-            {t.bad}
+            {problem === "moved" ? t.moved : problem === "limit" ? t.limit : t.bad}
           </p>
           <CloudLinkForm locale={locale} />
         </>

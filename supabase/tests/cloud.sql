@@ -1,9 +1,10 @@
--- Pearcrow Cloud: run on an empty Postgres with the roles anon, authenticated and service_role, after 20261231100000_cloud.sql and 20270102010000_cloud_alert_priority.sql.
+-- Pearcrow Cloud: run on an empty Postgres with the roles anon, authenticated and service_role, after every cloud migration.
 \set ON_ERROR_STOP on
 begin;
 insert into public.cloud_apps (id, key, app_url, app_host, email, status) values
   ('00000000-0000-4000-8000-000000000001', 'pk_' || repeat('a', 24), 'https://a.com', 'a.com', 'a@a.com', 'active'),
   ('00000000-0000-4000-8000-000000000002', 'pk_' || repeat('b', 24), 'https://b.com', 'b.com', 'b@b.com', 'pending');
+update public.cloud_accounts set plan = 'pro', email_verified_at = now();
 create function pg_temp.ev(f text, c text, n int) returns jsonb language sql as $$
   select jsonb_build_array(jsonb_build_object('fingerprint', f, 'cause', c, 'area', 'checkout', 'method', 'POST', 'route', '/x', 'status', 500, 'message', '', 'page', '/', 'count', n)) $$;
 create function pg_temp.send(k text, v text, e jsonb) returns uuid language sql as $$ select public.cloud_ingest('pk_' || repeat(k, 24), v, false, e, 100, 3) $$;
@@ -43,7 +44,7 @@ begin
   perform pg_temp.send('a', 'v1', pg_temp.ev('f4', 'server_error', 1));
   assert (select count(*) from public.cloud_issues) = 3, 'at most 3 different problems here';
   perform pg_temp.send('a', 'v1', pg_temp.ev('f1', 'server_error', 99));
-  assert (select month_events from public.cloud_apps where id = app) <= 100, 'monthly limit';
+  assert (select month_events from public.cloud_accounts where id = (select account_id from public.cloud_apps where id = app)) <= 100, 'monthly limit';
   -- cleanup
   update public.cloud_apps set status = 'ended', ended_at = now() - interval '31 days' where id = app;
   update public.cloud_apps set created_at = now() - interval '8 days' where status = 'pending';

@@ -26,8 +26,8 @@ export default function SecurityPage() {
       <h2 id="cloud">Pearcrow Cloud: the script in your app</h2>
       <ul>
         <li>
-          <strong>What it sends:</strong> only failures. For each one: the type of problem, the address without parameters, the status code, the error message, the page and how
-          many times it happened.
+          <strong>What it sends:</strong> only failures. For each one: the type of problem, the address without parameters, the status code, the error message and code, the page,
+          where in the page&apos;s code it happened, the name of the last button or link clicked and how many times it happened. Add data-pearcrow-ignore to an element to leave its name out.
         </li>
         <li>
           <strong>What it never sends:</strong> what your visitors type, the data your app sends, cookies, recordings or pictures of the screen, and answers that worked. When a
@@ -38,22 +38,23 @@ export default function SecurityPage() {
           patterns, so it can miss something: don&apos;t put personal data in error messages.
         </li>
         <li>
-          <strong>Your visitors:</strong> no cookies and nothing stored in their browser. We don&apos;t store their IP address or browser: we turn them into a one-way code that changes every
-          day and is deleted after 30 days.
+          <strong>Your visitors:</strong> no cookies and nothing stored in their browser. We don&apos;t store their IP address or browser: we turn them into a one-way code, different for
+          each problem, that is deleted after 30 days.
         </li>
         <li>
           <strong>The key in the script is public.</strong> It can only send failures. It can&apos;t read your dashboard or anything else. Someone could use it to send false failures, so we
           limit how many we accept.
         </li>
         <li>
-          <strong>Your dashboard:</strong> it opens with a private link sent to your email, with no password. Anyone with that link can open it, so keep it to yourself. If it leaks, get a new one in
-          the dashboard: the old link stops working right away, and the new one goes only to your email.
+          <strong>Your dashboard:</strong> it opens with a private link, with no password. The browser you use keeps the key, so don&apos;t create or open a dashboard on a shared computer. When you confirm your email, the first link stops working and only the one in
+          your email opens the dashboard. Anyone with that link can open it, so keep it to yourself. If it leaks, get a new one in
+          the dashboard: the old links to all your projects stop working right away, and the new ones go only to your email.
         </li>
         <li>
           <strong>The database:</strong> only our server can read the Cloud tables. They don&apos;t accept requests from browsers.
         </li>
         <li>
-          <strong>How long we keep it:</strong> failures are deleted 90 days after they were last seen, and 30 days after your subscription ends.
+          <strong>How long we keep it:</strong> failures are deleted 90 days after they were last seen on Pro, and 7 days after on the free plan. When Pro ends, we wait 30 days before the 7 days apply.
         </li>
         <li>
           <strong>Updates:</strong> the Cloud script comes from pearcrow.com and updates by itself, so fixes reach you without work. That means you trust us with that file, as with any

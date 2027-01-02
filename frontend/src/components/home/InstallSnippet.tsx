@@ -15,7 +15,7 @@ const COPY = {
  * A linha para colar no app. Quem não mexe em código copia o pedido pronto e cola no Lovable ou no Cursor.
  * Os cliques são cta_click "probe_ai_<onde>" e "probe_copy_<onde>" (no painel do admin, em Clicks).
  */
-export function InstallSnippet({ place, locale }: { place: "hero" | "shared"; locale: Locale }) {
+export function InstallSnippet({ place, locale }: { place: "hero"; locale: Locale }) {
   const t = COPY[locale];
   return (
     <div className="min-w-0 text-left">

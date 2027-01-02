@@ -22,7 +22,8 @@ export default function SecurityPagePt() {
       <h2 id="cloud">Pearcrow Cloud: o script no seu app</h2>
       <ul>
         <li>
-          <strong>O que ele envia:</strong> só falhas. De cada uma: o tipo do problema, o endereço sem parâmetros, o código de status, a mensagem de erro, a página e quantas vezes aconteceu.
+          <strong>O que ele envia:</strong> só falhas. De cada uma: o tipo do problema, o endereço sem parâmetros, o código de status, a mensagem e o código do erro, a página, onde no código da página aconteceu, o nome do último
+          botão ou link clicado e quantas vezes aconteceu. Coloque data-pearcrow-ignore num elemento para deixar o nome dele de fora.
         </li>
         <li>
           <strong>O que ele nunca envia:</strong> o que seus visitantes digitam, os dados que seu app manda, cookies, gravações ou imagens da tela e respostas que deram certo. Quando um
@@ -33,22 +34,23 @@ export default function SecurityPagePt() {
           funciona por padrões e pode deixar algo passar: não coloque dados pessoais em mensagens de erro.
         </li>
         <li>
-          <strong>Seus visitantes:</strong> sem cookies e sem guardar nada no navegador deles. Não guardamos o IP nem o navegador: eles viram um código sem volta, que muda todo dia e é
-          apagado depois de 30 dias.
+          <strong>Seus visitantes:</strong> sem cookies e sem guardar nada no navegador deles. Não guardamos o IP nem o navegador: eles viram um código sem volta, diferente para cada
+          problema e apagado depois de 30 dias.
         </li>
         <li>
           <strong>A chave que vai no script é pública.</strong> Ela só serve para enviar falhas. Não abre seu painel nem lê nada. Alguém poderia usá-la para mandar falhas falsas, por isso
           limitamos quantas aceitamos.
         </li>
         <li>
-          <strong>Seu painel:</strong> abre com um link particular, mandado para o seu e-mail, sem senha. Quem tiver o link consegue abrir, então guarde só para você. Se ele vazar, gere um
-          novo no painel: o antigo para de funcionar na hora, e o novo vai só para o seu e-mail.
+          <strong>Seu painel:</strong> abre com um link particular, sem senha. O navegador que você usa guarda a chave, então não crie nem abra um painel num computador compartilhado. Quando você confirma seu e-mail, o primeiro link para de funcionar e só o do e-mail abre o
+          painel. Quem tiver o link consegue abrir, então guarde só para você. Se ele vazar, gere um
+          novo no painel: os antigos de todos os seus projetos param de funcionar na hora, e os novos vão só para o seu e-mail.
         </li>
         <li>
           <strong>O banco de dados:</strong> só o nosso servidor lê as tabelas do Cloud. Elas não aceitam pedidos vindos de navegadores.
         </li>
         <li>
-          <strong>Por quanto tempo guardamos:</strong> as falhas são apagadas 90 dias depois da última vez que apareceram, e 30 dias depois do fim da assinatura.
+          <strong>Por quanto tempo guardamos:</strong> as falhas são apagadas 90 dias depois da última vez que apareceram no Pro, e 7 dias depois no plano grátis. Quando o Pro acaba, esperamos 30 dias antes de os 7 dias valerem.
         </li>
         <li>
           <strong>Atualizações:</strong> o script do Cloud vem de pearcrow.com e se atualiza sozinho, então as correções chegam sem trabalho para você. Isso quer dizer que você confia esse

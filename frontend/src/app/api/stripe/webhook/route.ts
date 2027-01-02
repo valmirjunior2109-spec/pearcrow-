@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 /**
  * O webhook do Stripe da Pearcrow (um endpoint, com o próprio segredo). Separado pelo metadata:
- * - Pearcrow Cloud (assinatura, US$ 19/mês por app): checkout.session.completed e customer.subscription.updated/deleted
+ * - Pearcrow Cloud (assinatura, US$ 19/mês por conta): checkout.session.completed e customer.subscription.updated/deleted
  *   → public.cloud_apps (lib/server/cloud.ts);
  * - relatório completo do /check (pagamento único): checkout.session.completed → app_checks.unlocked_at
  *   (lib/server/unlock.ts);
