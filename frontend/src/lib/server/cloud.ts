@@ -1,6 +1,6 @@
 import { createHash, randomInt } from "node:crypto";
 import type Stripe from "stripe";
-import { CLOUD_ISSUE_LIMIT, CLOUD_KEY_RE, CLOUD_MONTH_LIMIT, CLOUD_PATH, CLOUD_PRICE_CENTS, CLOUD_PRODUCT, cloudSnippet, issueWhere, SOFT_CAUSES, type Area, type Cause, type CloudApp, type CloudIssue } from "@/lib/cloud";
+import { byUrgency, CLOUD_ISSUE_LIMIT, CLOUD_KEY_RE, CLOUD_MONTH_LIMIT, CLOUD_PATH, CLOUD_PRICE_CENTS, CLOUD_PRODUCT, cloudSnippet, issueWhere, SOFT_CAUSES, type Area, type Cause, type CloudApp, type CloudIssue } from "@/lib/cloud";
 import { redact } from "@/lib/check/redact";
 import { FOUNDING_TERMS, PRO_PRICE } from "@/lib/founding";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -281,8 +281,10 @@ const MAIL = {
     open: "Open my dashboard",
     keep: "This link opens your dashboard without a password. Keep it to yourself.",
     help: "Stuck? Reply to this email and I'll help you install it. Valmir, founder of Pearcrow",
-    alertSubject: (n: number, host: string) => (n === 1 ? `Something is breaking for visitors of ${host}` : `${n} things are breaking for visitors of ${host}`),
-    alert: (host: string) => `Your visitors just hit this on ${host}:`,
+    alertSubject: (area: Area, more: number, host: string) =>
+      `A visitor hit a failure ${{ checkout: "at checkout", signup: "signing up", login: "logging in", ai: "using the AI", request: "in the app", page: "on a page" }[area]} on ${host}${more ? ` (and ${more} more)` : ""}`,
+    alert: (host: string) => `Many people who hit an error never tell you. Now you know what happened on ${host}:`,
+    see: "See it and copy it for my AI",
     back: "is back",
     alertFoot: "At most one email an hour, plus one for a failed checkout or sign-up, and only for problems that are new or came back. You can turn alerts off in the dashboard.",
     linkSubject: "Your Pearcrow Cloud dashboard",
@@ -295,8 +297,10 @@ const MAIL = {
     open: "Abrir meu painel",
     keep: "Este link abre seu painel sem senha. Guarde só para você.",
     help: "Travou? Responda este e-mail que eu ajudo a instalar. Valmir, fundador da Pearcrow",
-    alertSubject: (n: number, host: string) => (n === 1 ? `Algo está quebrando para os visitantes de ${host}` : `${n} coisas estão quebrando para os visitantes de ${host}`),
-    alert: (host: string) => `Seus visitantes acabaram de encontrar isto em ${host}:`,
+    alertSubject: (area: Area, more: number, host: string) =>
+      `Um visitante encontrou uma falha ${{ checkout: "no pagamento", signup: "no cadastro", login: "no login", ai: "na IA", request: "no app", page: "em uma página" }[area]} em ${host}${more ? ` (e mais ${more})` : ""}`,
+    alert: (host: string) => `Muita gente que encontra um erro não avisa. Agora você já sabe o que aconteceu em ${host}:`,
+    see: "Ver e copiar para minha IA",
     back: "voltou",
     alertFoot: "No máximo um e-mail por hora, mais um para falha no pagamento ou no cadastro, e só para problemas novos ou que voltaram. Você pode desligar os alertas no painel.",
     linkSubject: "Seu painel do Pearcrow Cloud",
@@ -341,11 +345,16 @@ interface AlertRow {
   reopened_at: string | null;
 }
 
+/** O assunto fala do que mais importa: uma falha no pagamento vem antes de uma página quebrada. */
+export function alertSubject(locale: Locale, issues: Pick<AlertRow, "cause" | "area">[], host: string): string {
+  return MAIL[locale].alertSubject(byUrgency(issues)[0].area, issues.length - 1, host);
+}
+
 /** Manda o alerta dos problemas novos, se houver. O banco garante um e-mail por hora (mais um para pagamento e cadastro) e nunca o mesmo problema duas vezes. */
 export async function sendCloudAlerts(appId: string): Promise<number> {
   const { data, error } = await db().rpc("cloud_claim_alerts", { p_app: appId, p_soft: SOFT_CAUSES });
   if (error) throw error;
-  const issues = (data ?? []) as AlertRow[];
+  const issues = byUrgency((data ?? []) as AlertRow[]);
   if (!issues.length) return 0;
   const app = await appRow(appId);
   if (!app) return 0;
@@ -358,12 +367,12 @@ export async function sendCloudAlerts(appId: string): Promise<number> {
     from: FROM(),
     to: app.email,
     replyTo: ownerEmail(),
-    subject: T.alertSubject(issues.length, app.app_host),
-    text: `${T.alert(app.app_host)}\n\n${lines.map((l) => `- ${l.title}${l.where ? `\n  ${l.where}` : ""}\n  ${l.why}`).join("\n")}\n\n${T.open}: ${url}\n\n${T.alertFoot}`,
+    subject: alertSubject(app.locale, issues, app.app_host),
+    text: `${T.alert(app.app_host)}\n\n${lines.map((l) => `- ${l.title}${l.where ? `\n  ${l.where}` : ""}\n  ${l.why}`).join("\n")}\n\n${T.see}: ${url}\n\n${T.alertFoot}`,
     html: wrap(
       p(T.alert(app.app_host)) +
         lines.map((l) => `<p><strong style="color:#B8200F">${escapeHtml(l.title)}</strong>${l.where ? `<br><span style="font-family:Menlo,Consolas,monospace;font-size:13px;word-break:break-all">${escapeHtml(l.where)}</span>` : ""}<br>${escapeHtml(l.why)}</p>`).join("") +
-        cta(T.open, url) +
+        cta(T.see, url) +
         p(T.alertFoot, small),
     ),
   });
