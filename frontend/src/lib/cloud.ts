@@ -21,6 +21,15 @@ export function cloudSnippet(key: string): string {
   return `<script src="${SITE_URL}/cloud.js" data-key="${key}" crossorigin="anonymous"></script>`;
 }
 
+/** A chave do próprio pearcrow.com. É pública: toda página que usa o Cloud mostra a sua. */
+export const OWN_CLOUD_KEY = "pk_j2dzpc8o9ojzjk1ogduvkym2";
+
+/**
+ * O Pearcrow vigiando o próprio site. Só no domínio de produção, e fora das páginas quebradas de propósito (/demo),
+ * do admin e dos painéis dos clientes. Nessas o script nem carrega.
+ */
+export const OWN_CLOUD_SCRIPT = `(function(){try{if(location.hostname!=="${new URL(SITE_URL).hostname}"||/^\\/(demo|admin|cloud\\/app)(\\/|$)/.test(location.pathname))return;var s=document.createElement("script");s.src="/cloud.js";s.async=false;s.setAttribute("data-key","${OWN_CLOUD_KEY}");document.head.appendChild(s);}catch(e){}})();`;
+
 /** O pedido pronto para o agente de IA da pessoa (Lovable, Cursor, Claude Code…) instalar a linha. Sempre em inglês, como os relatórios. */
 export function installPrompt(snippet: string): string {
   return `Add this script to my app, exactly as it is, as the first <script> inside the page's <head>, so it loads before everything else:
