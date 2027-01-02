@@ -1,116 +1,123 @@
-# Indie Hackers: Publishub is now Pearcrow
+# Indie Hackers: Pearcrow Cloud
 
-Post de troca de nome e de venda, em inglês (o idioma da comunidade). Todo link leva `utm_campaign=rename` para medir o que veio deste post.
+*Atualizado em 2027-01-02. Substitui o post da troca de nome, que vendia o relatório de US$ 29.*
 
-Ordem: publicar o post (1 e 2), logo depois o primeiro comentário (3), usar as respostas prontas (4) nos comentários e mandar a mensagem privada (5) para quem testou.
+Post em inglês (o idioma da comunidade). Todo link leva `utm_campaign=cloud`. O objetivo é começar conversas com quem já tem app no ar com usuários, não juntar visitas.
+
+Ordem: publicar o post (1 e 2), logo depois o primeiro comentário (3), usar as respostas prontas (4) e mandar a mensagem privada (5) só para quem interagiu.
 
 ---
 
 ## 1. Título
 
 ```
-Publishub is now Pearcrow. Paste your URL and see what your AI agent broke (free, 60 seconds)
+Nobody signed up. Bad idea, or broken button?
+```
+
+Alternativa:
+```
+Your customer couldn't pay. Would you know?
 ```
 
 ## 2. Texto do post
 
 ```
-**Publishub is now Pearcrow.**
+If your sign-up broke this morning, how would you find out?
 
-If you've seen Publishub here before: same product, same builder, new name. "Publishub" sounded like a content-publishing tool, and I had to explain it every single time. So on Dec 19 I renamed it to Pearcrow, a name with a stronger identity that's easier to remember. getpublishub.com redirects to pearcrow.com, so old links still work.
+For many small apps, the answer is "a customer would tell me". Most won't. They leave, and you see a quiet day. Then you rewrite the landing page, or drop the idea, when the problem was a request returning 403.
 
-**What Pearcrow does**
+I build with AI agents, and they make this easier to miss. The agent says "done", the build passes, you deploy. Nobody checks what happens for a visitor on another device, with a new account and no data.
 
-If you built your app with Lovable, Bolt, Cursor or Claude Code, it probably has a bug your users found before you did.
+**So I built Pearcrow Cloud.** You add one line to your app. When a visitor hits something new, you get an email with:
 
-Not because you're careless. Because nobody opened the app. The agent finished, the build passed, you deployed. Meanwhile:
+- what failed, for example "Sign-up: POST /rest/v1/profiles → 403"
+- the likely cause, in plain words
+- when it started and about how many visitors hit it
+- a report to paste into Cursor, Lovable or Claude Code
 
-- /pricing returns 500 because an env var is missing in production
-- /dashboard throws "TypeError: plan is undefined" and shows a blank screen
-- the footer links to a page that 404s
+**What it can't do:** read your server logs, see inside Stripe's card field, or fix the code for you. If you already use Sentry, you may not need it.
 
-Your visitors see that and leave. They don't send a bug report.
+**Price:** $19/month for one app. Cancel yourself anytime, and the first payment is refundable within 14 days. There's also a free open-source script that shows the failures on your own screen, with no account.
 
-**Paste your URL and see for yourself:** https://pearcrow.com/?utm_source=indiehackers&utm_medium=community&utm_campaign=rename
+**Where I am:** no paying customers yet. Over the next two weeks I'm not adding features. I'm looking for founders whose app already has users, and I'll install it with each of them.
 
-Pearcrow opens your app in a real browser (desktop and phone), visits every public page, and lists what's broken. It takes about a minute. No sign-up, no SDK, no access to your code. Read-only: it never logs in or changes anything.
+You can see an example dashboard without signing up: https://pearcrow.com/cloud/example?utm_source=indiehackers&utm_medium=community&utm_campaign=cloud
 
-On our demo app with planted bugs it finds 4 problems in 41 seconds.
-
-**The free check shows the worst problems. $29 unlocks all of them**, each with:
-- the exact request that failed and a screenshot
-- steps to reproduce
-- a ready prompt: paste it into Cursor or Claude Code and the agent fixes it without guessing
-- re-checks to confirm the fix worked
-
-One-time payment. No subscription. Refundable on request within 14 days.
-
-**Want it watched every day?** $19/month checks your app daily and emails you only when something new breaks. Cancel anytime yourself: https://pearcrow.com/founding?utm_source=indiehackers&utm_medium=community&utm_campaign=rename
-
-Covers public pages today. Login and checkout flows are next.
-
-**Lesson from the rename:** if your product's name needs a sentence after it every time, the name is doing the wrong job.
+How did you find out about the last bug that reached your customers?
 ```
 
 ## 3. Primeiro comentário (logo depois do post)
 
-Promete que você olha o app de quem comentar: use só se puder responder no mesmo dia.
+Promete instalar junto: use só se puder responder no mesmo dia.
 
 ```
-Builder here. Happy to run the check on your app myself and tell you what I see: drop your URL below.
+Builder here. If your app is live and has users, comment what it does and what you built it with. I'll install this with you: about 10 minutes, and we trigger a test error so you can see the alert arrive.
 
-Two things I'd love to know:
-1. How do you check what your agent shipped today? Clicking around by hand?
-2. Would you rather pay $29 once to see everything, or $19/month to have it watched?
+If you don't have users yet, the free script is enough: https://pearcrow.com/?utm_source=indiehackers&utm_medium=comment&utm_campaign=cloud#install
 ```
 
 ## 4. Respostas prontas
 
-**"Why not just Playwright / tests?"**
+**"How is this different from Sentry?"**
 ```
-You can, and if you have tests, keep them. Pearcrow is for when you don't: no setup, no test files, nothing to maintain. You paste a URL and get evidence in a minute. If you want it in your own repo, stillworks is the free open-source version that runs locally.
-```
-
-**"Does it access my code or data?"**
-```
-No. It only opens the app you deployed, like a visitor would. It never logs in, submits forms or clicks anything that changes data, and it has no access to your repo.
+Sentry goes much deeper and is made for developers. If you have it set up and read it, keep it. Pearcrow is for founders without a dev team: one line, an email in plain words, and a report to paste into your AI.
 ```
 
-**"What about login and checkout?"**
+**"Why not just write tests?"**
 ```
-Not yet. Today it covers public pages only. Login and checkout are next, and I'd rather say that up front than promise it.
-```
-
-**"It found problems, now what?"**
-```
-The free report shows the worst ones. The $29 report has all of them with the failing request, screenshot and a prompt for your agent. Paste the prompt into Cursor or Claude Code and it fixes it. Re-checks are included to confirm.
+If you have tests, keep them. They check the paths you thought of, before you deploy. This tells you what failed for a real visitor afterwards.
 ```
 
-**"It found zero problems"**
+**"What data do you collect?"**
 ```
-Good news: you found that out before your users did. If you ship often, the $19/month monitor re-runs it daily and only emails you when something new breaks.
-```
-
-**"Why the new name?"**
-```
-"Publishub" sounded like a blogging tool and needed a sentence after it every time. Pearcrow gives the product a stronger identity and is easier to remember. Same product, same prices, old links redirect.
+The failures: the request and its status, the error message, the page and when it happened. Keys, tokens, emails and address parameters are filtered out by pattern before anything is sent, and IP addresses aren't stored. The free script sends nothing. Details: https://pearcrow.com/privacy
 ```
 
-## 5. Mensagem privada (para quem comentou e testou)
-
-Troque `[APP]` e `[N]` pelo app da pessoa e pelo número de problemas.
-
+**"Does it slow down my app?"**
 ```
-Hey, saw you ran the check on [APP]. It found [N] problems: the free report shows the worst ones. Want me to walk you through the fix for the top one? If you want the full list with prompts for your agent, it's $29 one-time from the report page.
+It's one small file, and your visitors don't see anything. The free version's code is public if you want to read it first: https://github.com/valmirjunior2109-spec/stillworks/tree/main/probe
 ```
 
-Para quem já decidiu assinar o Monitor, o link vai direto ao pagamento:
-`https://pearcrow.com/founding/checkout?utm_source=indiehackers&utm_medium=dm&utm_campaign=rename`
+**"Will I get flooded with emails?"**
+```
+No. You get an email when something new breaks or comes back, at most one an hour, plus one if it's checkout or sign-up. You can turn the emails off in the dashboard.
+```
+
+**"$19 is too much for my small app"**
+```
+Fair. If nobody is paying you yet, use the free script. Cloud makes sense when one lost customer costs you more than $19.
+```
+
+**"What happened to the $29 report?"**
+```
+It's gone. The check by URL and its full report are free now. The paid product is Cloud, which watches what your visitors hit.
+```
+
+## 5. Mensagem privada (só para quem comentou)
+
+Troque `[APP]`.
+
+**Primeira mensagem, sem link:**
+```
+Hey, thanks for the comment. Is [APP] live with users already? If so, how do you find out today when something fails for one of them?
+```
+
+**Se a pessoa sentir a dor:**
+```
+That's the case I built this for. Want to install it together? About 10 minutes: you add one line, we trigger a test error, and you see the email arrive. It's $19/month, and the first payment is refundable within 14 days if it isn't useful.
+```
+
+**Se disser sim, o link vai direto à assinatura:**
+```
+https://pearcrow.com/cloud?utm_source=indiehackers&utm_medium=dm&utm_campaign=cloud#subscribe
+```
 
 ---
 
 ## Antes de postar
 
-- Confira se "I had to explain it every single time" é verdade; ajuste se não for.
-- O Indie Hackers derruba posts que parecem só anúncio. Se cair, reposte com o começo em formato de história (por que você constrói isso sozinho) e o link só no fim.
-- Nada aqui é inventado: os três erros são os do relatório de exemplo do site; "4 problems in 41 seconds" é o teste do app de demonstração da home. Sem depoimentos nem números de clientes até eles existirem.
+- Confira se "no paying customers yet" ainda é verdade.
+- Confira se você pode mesmo instalar junto com quem responder e ficar duas semanas sem feature nova. O post promete as duas coisas.
+- Teste o fluxo inteiro no seu próprio app: assinar, colar a linha, provocar um erro e receber o e-mail.
+- O erro do post é do exemplo da home, não de um cliente. Não apresente como caso real.
+- Sem depoimentos nem números de clientes até eles existirem.
