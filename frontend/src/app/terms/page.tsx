@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 import Link from "next/link";
-import { CLOUD_ISSUE_LIMIT, CLOUD_MONTH_LIMIT } from "@/lib/cloud";
+import { CLOUD_FREE_DAYS, CLOUD_FREE_MONTH_LIMIT, CLOUD_FREE_PROJECTS, CLOUD_ISSUE_LIMIT, CLOUD_MONTH_LIMIT, CLOUD_PRO_DAYS } from "@/lib/cloud";
 import { BILLING_PATH, FOUNDING_PLAN_ON_SALE, FOUNDING_TERMS, FOUNDING_TERMS_ANCHOR, PRO_PRICE } from "@/lib/founding";
 import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
@@ -13,8 +13,8 @@ export default function TermsPage() {
       <p>By using {SITE_NAME} you agree to these terms.</p>
       <h2>The service</h2>
       <p>
-        {SITE_NAME} helps you find what is breaking in applications built with AI coding tools. pearcrow.com offers an open-source script (free, under its MIT license), Pearcrow Cloud (a paid subscription that records the failures
-        your visitors hit), Pearcrow Check (a free app check) and Pearcrow Monitor (a free, automated daily check of public pages), described below.
+        {SITE_NAME} helps you find what is breaking in applications built with AI coding tools. pearcrow.com offers an open-source script (free, under its MIT license), Pearcrow Cloud (which records the failures your visitors hit, with a free
+        plan and a paid one), Pearcrow Check (a free app check) and Pearcrow Monitor (a free, automated daily check of public pages), described below.
       </p>
       <h2>Acceptable use</h2>
       <ul>
@@ -22,20 +22,25 @@ export default function TermsPage() {
         <li>Don&apos;t try to bypass rate limits, disrupt the site or access systems you aren&apos;t authorized to use.</li>
         <li>Only run free app checks, and only turn on Pearcrow Monitor, for apps you own or have permission to test.</li>
       </ul>
-      <h2 id="cloud">Pearcrow Cloud (paid subscription)</h2>
+      <h2 id="cloud">Pearcrow Cloud (free and Pro)</h2>
       <p>
         Pearcrow Cloud receives the failures that the Pearcrow script, installed by you with your key, sees in your visitors&apos; browsers, shows them in a dashboard and emails you when something new breaks. It is a best-effort
         service: it can miss failures, the causes it shows are guesses, and it doesn&apos;t guarantee that your app works.
       </p>
       <ul>
         <li>
-          <strong>Price and billing.</strong> {PRO_PRICE} a month for one app, charged by Stripe when you subscribe and then monthly. There is no free trial. Subscriptions that started with free days before this update keep them. The price you subscribe at stays the same while your subscription stays active.
+          <strong>Free plan.</strong> {CLOUD_FREE_PROJECTS} project, up to {CLOUD_FREE_MONTH_LIMIT.toLocaleString("en-US")} failures a month and {CLOUD_FREE_DAYS} days of history, with no card. Without a confirmed email, the project is deleted {CLOUD_FREE_DAYS} days after you create it. We may limit, change or end the free plan, and
+          we&apos;ll email you before ending it.
         </li>
         <li>
-          <strong>Limits.</strong> Up to {CLOUD_MONTH_LIMIT.toLocaleString("en-US")} failures and {CLOUD_ISSUE_LIMIT} different problems per app. Past the monthly limit, new failures aren&apos;t saved until the next month. We never charge extra.
+          <strong>Pro, price and billing.</strong> {PRO_PRICE} a month for all your projects, charged by Stripe when you subscribe and then monthly. There is no free trial: the free plan is how you try it. Subscriptions bought for one app before this update are now Pro, at the same price. The price you
+          subscribe at stays the same while your subscription stays active.
         </li>
         <li>
-          <strong>Cancel anytime,</strong> in your dashboard or at <Link href={BILLING_PATH}>{SITE_URL.replace(/^https?:\/\//, "")}{BILLING_PATH}</Link>. It takes effect at the end of the current period. Your first payment is refundable on request within{" "}
+          <strong>Pro limits.</strong> Up to {CLOUD_MONTH_LIMIT.toLocaleString("en-US")} failures a month, shared by your projects, and {CLOUD_PRO_DAYS} days of history. On both plans, up to {CLOUD_ISSUE_LIMIT} different problems per project. Past the monthly limit, new failures aren&apos;t saved until the next month. We never charge extra.
+        </li>
+        <li>
+          <strong>Cancel anytime,</strong> in your dashboard or at <Link href={BILLING_PATH}>{SITE_URL.replace(/^https?:\/\//, "")}{BILLING_PATH}</Link>. It takes effect at the end of the current period. After that, your oldest project stays on the free plan and the others are paused. Your first payment is refundable on request within{" "}
           {FOUNDING_TERMS.refundDays} days of the charge.
         </li>
         <li>

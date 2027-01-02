@@ -3,6 +3,7 @@
 begin;
 insert into public.cloud_apps (id, key, app_url, app_host, email, status) values
   ('00000000-0000-4000-8000-000000000003', 'pk_' || repeat('c', 24), 'https://c.com', 'c.com', 'c@c.com', 'active');
+update public.cloud_accounts set plan = 'pro', email_verified_at = now();
 create function pg_temp.send(f text, c text, area text, route text, v text default 'v1') returns uuid language sql as $$
   select public.cloud_ingest('pk_' || repeat('c', 24), v, false, jsonb_build_array(jsonb_build_object('fingerprint', f, 'cause', c, 'area', area, 'method', '', 'route', route, 'status', 500, 'message', '', 'page', '/', 'count', 1)), 100, 50) $$;
 create function pg_temp.claimed() returns text language sql as $$

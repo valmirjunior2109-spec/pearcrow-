@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { InstallSnippet } from "@/components/home/InstallSnippet";
+import { CloudStartForm } from "@/components/cloud/CloudForms";
 import { WaitlistTracker } from "@/components/waitlist/WaitlistTracker";
 import { parseSharedProblem, PROBE_CAUSES, sharedProblemQuery, sharedProblemTitle } from "@/lib/probe";
 import { SITE_NAME } from "@/lib/site";
@@ -60,11 +60,11 @@ export default async function SharedProblemPage({ searchParams }: { searchParams
           Is your app hiding one too?
         </h2>
         <p className="mb-5 mt-3 text-lg text-muted">
-          Paste this as the first script in your page&apos;s head, deploy, and open your app with <code className="whitespace-nowrap font-mono">?pearcrow</code> at the end of the address. Open source, no account.
+          Add one line and see what breaks for your visitors, with a prompt your AI can use to fix it. Free for one project.
         </p>
-        <InstallSnippet place="shared" locale="en" />
+        <CloudStartForm locale="en" place="shared" />
         <p className="mt-5">
-          <Link href="/#how-it-works">How it works</Link>
+          <Link href="/#install">Or use the open-source script on your own screen</Link>
         </p>
       </section>
     </div>

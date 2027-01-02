@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
 import { CheckForm } from "@/components/check/CheckForm";
 import { FaqList } from "@/components/FaqList";
 import { InstallSnippet } from "@/components/home/InstallSnippet";
-import { buttonClasses } from "@/components/ui/Button";
+import { CloudStartForm } from "@/components/cloud/CloudForms";
+import { CloudPlans } from "@/components/cloud/CloudPage";
 import { WaitlistTracker } from "@/components/waitlist/WaitlistTracker";
+import { CLOUD_COPY } from "@/content/cloud";
 import { HOME_COPY } from "@/content/home";
 import { CLOUD_PATH, CLOUD_PRICE_CENTS } from "@/lib/cloud";
 import { PRICING_ANCHOR, STILLWORKS_URL } from "@/lib/founding";
@@ -13,8 +14,8 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
  * A home nos dois idiomas: a estrutura é a mesma, os textos vêm de content/home.tsx.
- * A história, na ordem (2027-01-01): o cliente que não conseguiu pagar e o Cloud; o script grátis; como instalar; o que falta no Claude e no Sentry; grátis e Cloud;
- * o teste por URL para quem não quer instalar; dúvidas. As âncoras #how-it-works, #pricing, #start e #faq continuam
+ * A história, na ordem (2027-01-01): o cliente que não conseguiu pagar e o começo grátis; como instalar; o que falta no Claude e no Sentry; grátis e Pro;
+ * o script sem servidor; o teste por URL para quem não quer instalar; dúvidas. As âncoras #how-it-works, #pricing, #start e #faq continuam
  * existindo: o cabeçalho e links antigos apontam para elas.
  */
 
@@ -33,8 +34,8 @@ function homeJsonLd(locale: Locale): string {
       description: t.meta.description,
       license: `${STILLWORKS_URL}/blob/main/LICENSE`,
       offers: [
-        { "@type": "Offer", name: "Open source", price: "0", priceCurrency: "USD" },
-        { "@type": "Offer", name: "Pearcrow Cloud", price: String(CLOUD_PRICE_CENTS / 100), priceCurrency: "USD", url: `${SITE_URL}${localePath(locale, CLOUD_PATH)}` },
+        { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Pro", price: String(CLOUD_PRICE_CENTS / 100), priceCurrency: "USD", url: `${SITE_URL}${localePath(locale, CLOUD_PATH)}` },
       ],
     },
     {
@@ -51,11 +52,11 @@ function homeJsonLd(locale: Locale): string {
 
 const H2 = "text-3xl font-bold sm:text-[2.5rem] sm:leading-[1.1]";
 
-/** O painel do script, com problemas inventados (a legenda diz isso). */
+/** O painel, com problemas inventados (a legenda diz isso). */
 function PanelExample({ locale }: { locale: Locale }) {
   const t = HOME_COPY[locale].panel;
   return (
-    <figure aria-label={t.label} lang="en" className="mx-auto w-full max-w-md">
+    <figure aria-label={t.label} className="mx-auto w-full max-w-md">
       <div className="overflow-hidden rounded-2xl border border-line-strong bg-card shadow-raised">
         <p className="border-b border-line px-5 py-4 font-bold">
           <span aria-hidden="true">🍐 </span>
@@ -74,7 +75,7 @@ function PanelExample({ locale }: { locale: Locale }) {
           <span className="inline-block rounded-lg bg-ink px-3.5 py-2 text-[14px] font-semibold text-bg">{t.copy}</span>
         </div>
       </div>
-      <figcaption lang={HTML_LANG[locale]} className="mt-3 text-center text-[13px] text-muted">
+      <figcaption className="mt-3 text-center text-[13px] text-muted">
         {t.caption}
       </figcaption>
     </figure>
@@ -83,6 +84,7 @@ function PanelExample({ locale }: { locale: Locale }) {
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = HOME_COPY[locale];
+  const { plans } = CLOUD_COPY[locale];
   const [before, after] = t.hero.h1.split(t.hero.h1Mark);
 
   return (
@@ -101,28 +103,14 @@ export function HomePage({ locale }: { locale: Locale }) {
             {after}
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted">{t.hero.sub}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link href={localePath(locale, CLOUD_PATH)} data-cta="hero_cloud" className={buttonClasses("primary", "lg", "w-full sm:w-auto")}>
-              {t.hero.cloud}
-            </Link>
-            <p className="text-[15px] text-muted">{t.hero.cloudNote}</p>
+          <div className="mt-8 max-w-xl">
+            <CloudStartForm locale={locale} place="home" />
           </div>
-          <a href="#install" data-cta="hero_script" className="mt-3 inline-flex min-h-11 items-center font-semibold">
-            {t.hero.free}
-          </a>
+          <Link href={localePath(locale, `${CLOUD_PATH}/example`)} data-cta="hero_example" className="mt-3 inline-flex min-h-11 items-center font-semibold">
+            {t.hero.example}
+          </Link>
         </div>
         <PanelExample locale={locale} />
-        </div>
-      </section>
-
-      {/* ---------- o começo grátis: o script na própria tela ---------- */}
-      <section id="install" aria-labelledby="install-heading" className="container-page scroll-mt-24 py-16 sm:py-20">
-        <div className="max-w-3xl">
-          <h2 id="install-heading" className={H2}>
-            {t.hero.freeTitle}
-          </h2>
-          <p className="mb-6 mt-4 text-lg text-muted">{t.hero.freeNote}</p>
-          <InstallSnippet place="hero" locale={locale} />
         </div>
       </section>
 
@@ -163,72 +151,42 @@ export function HomePage({ locale }: { locale: Locale }) {
         </ul>
       </section>
 
-      {/* ---------- 4. grátis e Cloud ---------- */}
+      {/* ---------- 4. grátis e Pro ---------- */}
       <section id={PRICING_ANCHOR} aria-labelledby="pricing-heading" className="scroll-mt-20 border-y border-line bg-surface">
         <div className="container-page py-16 sm:py-24">
           <h2 id="pricing-heading" className={H2}>
-            {t.plans.title}
+            {plans.title}
           </h2>
-          <p className="mt-4 max-w-2xl text-lg text-muted">{t.plans.sub}</p>
-          <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            <div className="flex flex-col rounded-2xl border border-line-strong bg-card p-6 sm:p-8">
-              <h3 className="text-xl font-bold">{t.plans.free.name}</h3>
-              <p className="mt-1 text-muted">{t.plans.free.tagline}</p>
-              <p className="mt-5 text-4xl font-extrabold">{t.plans.free.price}</p>
-              <ul className="mt-6 grid gap-3">
-                {t.plans.free.items.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-success" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto pt-8">
-                <a href="#install" data-cta="pricing_script" className={buttonClasses("secondary", "lg", "w-full")}>
-                  {t.plans.free.cta}
-                </a>
-              </div>
-            </div>
-            <div className="flex flex-col rounded-2xl border-2 border-action bg-card p-6 sm:p-8">
-              <h3 className="text-xl font-bold">{t.plans.cloud.name}</h3>
-              <p className="mt-1 text-muted">{t.plans.cloud.tagline}</p>
-              <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
-                <span className="text-4xl font-extrabold">{t.plans.cloud.price}</span>
-                <span className="text-muted">{t.plans.cloud.cadence}</span>
-              </p>
-              <ul className="mt-6 grid gap-3">
-                {t.plans.cloud.items.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-success" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto pt-8 text-center">
-                <Link href={localePath(locale, CLOUD_PATH)} data-cta="pricing_cloud" className={buttonClasses("primary", "lg", "w-full")}>
-                  {t.plans.cloud.cta}
-                </Link>
-                <Link href={localePath(locale, `${CLOUD_PATH}/example`)} data-cta="pricing_cloud_example" className="mt-3 inline-flex min-h-11 items-center font-semibold">
-                  {t.plans.cloud.example}
-                </Link>
-              </div>
-            </div>
+          <p className="mt-4 max-w-2xl text-lg text-muted">{plans.sub}</p>
+          <CloudPlans locale={locale} startHref="#hero-heading" />
+        </div>
+      </section>
+
+      {/* ---------- 5. o script open source, sem servidor ---------- */}
+      <section id="install" aria-labelledby="install-heading" className="container-page scroll-mt-24 py-16 sm:py-20">
+        <div className="max-w-3xl">
+          <h2 id="install-heading" className={H2}>
+            {t.hero.freeTitle}
+          </h2>
+          <p className="mb-6 mt-4 text-lg text-muted">{t.hero.freeNote}</p>
+          <InstallSnippet place="hero" locale={locale} />
+        </div>
+      </section>
+
+      {/* ---------- 6. o teste por URL ---------- */}
+      <section id="start" aria-labelledby="check-heading" className="scroll-mt-20 border-t border-line">
+        <div className="container-page py-16 sm:py-24">
+          <div className="max-w-2xl">
+            <h2 id="check-heading" className={H2}>
+              {t.check.title}
+            </h2>
+            <p className="mb-6 mt-4 text-lg text-muted">{t.check.text}</p>
+            <CheckForm source="home_check" locale={locale} submitLabel={t.check.submit} />
           </div>
         </div>
       </section>
 
-      {/* ---------- 5. o teste por URL ---------- */}
-      <section id="start" aria-labelledby="check-heading" className="container-page scroll-mt-20 py-16 sm:py-24">
-        <div className="max-w-2xl">
-          <h2 id="check-heading" className={H2}>
-            {t.check.title}
-          </h2>
-          <p className="mb-6 mt-4 text-lg text-muted">{t.check.text}</p>
-          <CheckForm source="home_check" locale={locale} submitLabel={t.check.submit} />
-        </div>
-      </section>
-
-      {/* ---------- 6. dúvidas ---------- */}
+      {/* ---------- 7. dúvidas ---------- */}
       <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-20 border-t border-line">
         <div className="container-page grid gap-8 pt-16 sm:pt-24 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-16">
           <h2 id="faq-heading" className={H2}>

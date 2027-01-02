@@ -53,13 +53,13 @@ export default function PrivacyPage() {
           never reaches the code that does the fix. We keep the repository name, the branch and the pull request link. You can remove the app from GitHub at any time.
         </li>
         <li>
-          <strong>Pearcrow Cloud (paid):</strong> your email, your app&apos;s address and the Stripe ids of your subscription. For your app, we keep each failure your visitors hit (its type, address
-          without domain or parameters, status code, error message, the page it happened on and when), after the script and our server remove keys, tokens and emails they recognize. We email you when something new
-          breaks.
+          <strong>Pearcrow Cloud:</strong> your app&apos;s address, your email if you save your dashboard, and, on Pro, the Stripe ids of your subscription and the webhook address you give us. For your app, we keep each failure your visitors hit (its type, address
+          without domain or parameters, status code, error message and code, the page it happened on, where in the page&apos;s code it happened, the name of the last button or link clicked, and when), after the script and our server remove keys, tokens and emails they recognize. We email you when something new
+          breaks. On Pro, if you add a Discord, Slack or other webhook, we also send the alerts there.
         </li>
         <li>
           <strong>Visitors of apps that use Pearcrow Cloud, including this site:</strong> the failures above, on behalf of the app&apos;s owner. We never store the visitor&apos;s IP address or browser: to count about how many people hit a problem, we
-          turn them into a one-way code that changes every day and is deleted after 30 days. Nothing is stored in the visitor&apos;s browser, and we don&apos;t record what they type or see. The filter works by patterns, so an
+          turn them into a one-way code, different for each problem, that is deleted after 30 days. Nothing is stored in the visitor&apos;s browser, and we don&apos;t record what they type. The only text we take from the screen is the name of the last button or link they clicked before a failure. The filter works by patterns, so an
           app that puts personal data in its error messages could still send some; its owner can ask us to delete it.
         </li>
         <li>
@@ -85,7 +85,7 @@ export default function PrivacyPage() {
 
       <h2>Your browser</h2>
       <p>
-        The site stores only what a feature needs, in your own browser, and none of it is sent to third parties: the key that lets you delete a report you ran, your
+        The site stores only what a feature needs, in your own browser, and none of it is sent to third parties: the key that lets you delete a report you ran, the key that opens your Cloud dashboard, your
         light or dark theme, whether you dismissed the language suggestion, the code of a friend&apos;s referral link for 30 days if you arrived through one, and, for this
         tab only, the campaign link you arrived from and an anonymous analytics id. The cookie <code>publishub_attribution</code>, used until December 2026 to remember how you first found us, is no longer set and is deleted on your next visit.
       </p>
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
 
       <h2>Retention and your rights</h2>
       <p>
-        Check reports stay until you delete them. Pearcrow Cloud failures are deleted 90 days after they were last seen, and 30 days after the subscription ends. Monitor and subscription data stay while the service is active, and payment records as long as the law requires. Data from our
+        Check reports stay until you delete them. Pearcrow Cloud failures are deleted 90 days after they were last seen on Pro, and 7 days after on the free plan. When a Pro subscription ends, we wait 30 days before the free plan&apos;s 7 days apply. A Cloud project with no confirmed email is deleted 7 days after it was created, and you can delete any project in its dashboard. Monitor and subscription data stay while the service is active, and payment records as long as the law requires. Data from our
         discontinued accessibility scanner (scanned store URLs, scan results and the emails left to see reports) is no longer collected and is kept only as an archive until it is
         deleted. You can ask us to access, correct or delete your personal information, or to stop contacting you, by emailing{" "}
         <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. If you&apos;re in the EU or UK, you also have rights under the GDPR; in Brazil, under the LGPD. You can

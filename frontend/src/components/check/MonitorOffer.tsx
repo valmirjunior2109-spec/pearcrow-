@@ -2,15 +2,14 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { BellRing } from "lucide-react";
+import { CloudStartButton } from "@/components/cloud/CloudForms";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { PixelIcon, PixelLoader } from "@/components/ui/Pixel";
 import { track } from "@/lib/analytics";
 import { deleteTokenKey } from "@/lib/check/types";
-import { CLOUD_PATH } from "@/lib/cloud";
-import { PRO_PRICE } from "@/lib/founding";
 import { attribution, sendFunnelEvent } from "@/lib/funnel";
-import { apiError, localePath, type Locale } from "@/lib/i18n";
+import { apiError, type Locale } from "@/lib/i18n";
 import { WAITLIST_EMAIL_RE } from "@/lib/waitlist";
 
 const COPY = {
@@ -32,8 +31,8 @@ const COPY = {
     pendingNoMail: "We couldn't send the confirmation email. Reload the page and try again.",
     pendingHint: "The monitor only starts after you confirm, so no one can sign up someone else's email. Can't find it? Check your spam folder.",
     active: "This app is already monitored for this email. You'll hear from us when something new breaks.",
-    cloudLead: `Want the errors your visitors hit, as they happen? That's Pearcrow Cloud, ${PRO_PRICE}/month.`,
-    cloudLink: "See Cloud",
+    cloudLead: "This check sees what it can reach once a day. To see the errors your real visitors hit, add one line to your app. Free for one project, no card.",
+    cloudLink: "Create my dashboard",
   },
   pt: {
     badge: "Pearcrow Monitor · Grátis para um app",
@@ -53,8 +52,8 @@ const COPY = {
     pendingNoMail: "Não conseguimos enviar o e-mail de confirmação. Recarregue a página e tente de novo.",
     pendingHint: "O monitor só começa depois da confirmação, para ninguém cadastrar o e-mail de outra pessoa. Não achou? Veja no spam.",
     active: "Este app já é monitorado para este e-mail. Você recebe um aviso quando algo novo quebrar.",
-    cloudLead: `Quer ver os erros que seus visitantes encontram, na hora? Isso é o Pearcrow Cloud, ${PRO_PRICE}/mês.`,
-    cloudLink: "Ver o Cloud",
+    cloudLead: "Este teste vê o que alcança uma vez por dia. Para ver os erros que seus visitantes de verdade encontram, coloque uma linha no seu app. Grátis para um projeto, sem cartão.",
+    cloudLink: "Criar meu painel",
   },
 } satisfies Record<Locale, unknown>;
 
@@ -207,9 +206,7 @@ export function MonitorOffer({ checkId, appUrl, locale, problems }: { checkId: s
       </p>
       <div className="mt-6 max-w-xl border-t border-line pt-5">
         <p className="text-[15px]">{t.cloudLead}</p>
-        <a href={localePath(locale, CLOUD_PATH)} data-cta="report_cloud" className="inline-flex min-h-11 items-center font-semibold">
-          {t.cloudLink}
-        </a>
+        <CloudStartButton locale={locale} url={appUrl} label={t.cloudLink} />
       </div>
     </section>
   );

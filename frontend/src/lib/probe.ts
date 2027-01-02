@@ -27,6 +27,7 @@ export const PROBE_CAUSES = {
   not_found: { title: "Address not found", why: "The page asked for something that isn't there.", fix: "Check that the route exists in production and that its name matches exactly." },
   missing_file: { title: "File didn't load", why: "A script, style or image of the page is missing or blocked.", fix: "Check that the file is in the deployed build and that its address is right." },
   js_crash: { title: "JavaScript crash", why: "Code in the page stopped with an error, so whatever came next didn't run.", fix: "Start from the error message. Data that hasn't loaded yet is a common cause." },
+  dead_click: { title: "Button that does nothing", why: "Someone clicked it several times in a row and the page didn't react.", fix: "Check that the click handler is attached and that its errors are shown. If it is waiting for something, show that on the button." },
   hidden_text: { title: "Text you can't see", why: "The text has almost the same color as what is behind it.", fix: "Set the text and background colors together for this state (dark mode, hover, focus), then look at it again in a real browser." },
 } as const;
 /** O título e o que tentar em português, para o painel do Cloud (o painel do script é só em inglês). */
@@ -44,6 +45,7 @@ export const PROBE_CAUSES_PT: Record<keyof typeof PROBE_CAUSES, { title: string;
   not_found: { title: "Endereço não encontrado", why: "A página pediu algo que não existe.", fix: "Confira se a rota existe em produção e se o nome é exatamente o mesmo." },
   missing_file: { title: "Arquivo não carregou", why: "Um script, estilo ou imagem da página está faltando ou bloqueado.", fix: "Confira se o arquivo está na versão publicada e se o endereço está certo." },
   js_crash: { title: "Erro de JavaScript", why: "Um código da página parou com erro, e o que vinha depois não rodou.", fix: "Comece pela mensagem de erro. Dados que ainda não carregaram são uma causa comum." },
+  dead_click: { title: "Botão que não faz nada", why: "Alguém clicou várias vezes seguidas e a página não reagiu.", fix: "Confira se o clique está ligado a uma função e se os erros dela aparecem. Se ela estiver esperando algo, mostre isso no botão." },
   hidden_text: { title: "Texto que não dá para ver", why: "O texto tem quase a mesma cor do que está atrás dele.", fix: "Defina as cores do texto e do fundo juntas para este estado (modo escuro, mouse em cima, foco) e olhe de novo num navegador de verdade." },
 };
 export const PROBE_AREAS = { checkout: "Checkout", signup: "Sign-up", login: "Login", ai: "AI", request: "App", page: "Page" } as const;
