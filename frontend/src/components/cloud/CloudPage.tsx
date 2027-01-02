@@ -37,8 +37,7 @@ export function CloudPage({ locale }: { locale: Locale }) {
           </div>
           <div id="subscribe" className="scroll-mt-28 self-start rounded-2xl border border-line-strong bg-card p-6 shadow-raised sm:p-8">
             <h2 className="text-xl font-bold">{t.form.title}</h2>
-            <p className="mt-3 font-semibold text-success">{t.trial}</p>
-            <p className="mb-6 mt-1 flex flex-wrap items-baseline gap-x-2">
+            <p className="mb-6 mt-3 flex flex-wrap items-baseline gap-x-2">
               <span className="text-4xl font-extrabold">{t.price}</span>
               <span className="text-muted">{t.per}</span>
             </p>
