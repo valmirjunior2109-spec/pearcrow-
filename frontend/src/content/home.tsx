@@ -23,7 +23,7 @@ const en = {
     keywords: ["open source error tracking", "vibe coding errors", "AI-built app debugging", "Lovable", "Bolt", "v0", "Cursor", "Claude Code", "API rate limit 429", "checkout not working"],
   },
   hero: {
-    tag: "For apps built with Lovable, Cursor, Claude Code and others",
+    tag: "For founders who launch with Lovable, Cursor or Claude Code",
     h1: "A customer couldn't pay. Did you know?",
     h1Mark: "Did you know?",
     sub: "Checkouts, sign-ups and AI calls fail without telling you. Pearcrow emails you when a visitor hits something new, with the likely cause and a report your AI can use to fix it.",
@@ -53,12 +53,14 @@ const en = {
     ],
     visitors: "Your visitors see nothing: without ?pearcrow, the script stops at once. Nothing leaves your browser.",
   },
-  share: {
-    title: "Ask for help without leaking anything",
-    text: "Turn a problem into a post for Reddit, X or Discord, or a link with a preview. It carries the type of problem and the status code, never your domain, address, error message or keys.",
-    label: "Example of a post made from a problem",
-    post: ["🍐 Pearcrow caught a silent failure in my live app", "Checkout · Rate limit hit · HTTP 429", "Likely cause: Too many requests in a short time, so this one was refused.", "Seen 3 times in one session"],
-    link: "See an example link",
+  compare: {
+    title: "Be the founder who finds out first",
+    text: "You launch fast. When something breaks, hear it before your customer gives up, not after you gave up on the idea.",
+    items: [
+      { name: "Claude, ChatGPT, Cursor", does: "Fix the bug you tell them about.", gap: "Nobody told you about the customer who got an error and left." },
+      { name: "Sentry", does: "Records errors in depth, for developers.", gap: "You set it up and read technical details to find what matters." },
+      { name: "Pearcrow Cloud", does: "Emails you when a visitor gets stuck, in plain words, with a report to paste into your AI.", gap: "It can't read your server's logs or fix the code by itself." },
+    ],
   },
   plans: {
     title: "Free on your screen. Cloud for everyone else's.",
@@ -92,7 +94,7 @@ const en = {
     { q: "Can someone else open the panel on my site?", a: "Yes, anyone can add ?pearcrow. They only see the errors of their own tab, the same ones their browser's developer tools already show." },
     { q: "What can't it see?", a: "Errors in other people's browsers (that takes Cloud), the reason behind a plain 500 (that is in your server's logs), failures your server answers as a success, and whatever happens inside frames from other sites, such as the Stripe card field." },
     { q: "How does it know the cause?", a: "With rules that read the status and the error message. It isn't AI, and it can be wrong, so it says likely cause." },
-    { q: "How is this different from Sentry?", a: "Sentry records errors from all your users and needs an account and setup. The Pearcrow script is a quick look: one line, no account, in plain words, on your own screen. Cloud adds your visitors with the same line plus a key. If you already use Sentry, you may not need either." },
+    { q: "How is this different from Sentry?", a: "Sentry records errors from all your users and needs an account and setup. It goes deeper than we do and has a free plan. Pearcrow is for founders who don't want to read technical details: one line, and an email in plain words when a visitor gets stuck. If you already use Sentry and read it, keep it." },
     { q: "What do I pay for in Cloud?", a: `${PRO_PRICE} a month for one app, with up to 50,000 failures a month. You cancel yourself anytime, and the first payment is refundable on request within ${FOUNDING_TERMS.refundDays} days. The script stays free and open source either way. Questions: ${SUPPORT_EMAIL}.` },
     {
       q: "What happens to my data in the check by address?",
@@ -114,7 +116,7 @@ const pt: HomeCopy = {
     keywords: ["monitorar erros open source", "erros vibe coding", "app feito com IA", "Lovable", "Bolt", "v0", "Cursor", "Claude Code", "erro 429", "checkout não funciona"],
   },
   hero: {
-    tag: "Para apps feitos com Lovable, Cursor, Claude Code e outros",
+    tag: "Para founders que lançam com Lovable, Cursor ou Claude Code",
     h1: "Seu cliente não conseguiu pagar. Você ficou sabendo?",
     h1Mark: "Você ficou sabendo?",
     sub: "Checkouts, cadastros e chamadas de IA falham sem te avisar. A Pearcrow manda um e-mail quando um visitante encontra algo novo, com a causa provável e um relatório para a sua IA corrigir.",
@@ -140,12 +142,14 @@ const pt: HomeCopy = {
     ],
     visitors: "Seus visitantes não veem nada: sem ?pearcrow, o script para na hora. Nada sai do seu navegador.",
   },
-  share: {
-    title: "Peça ajuda sem vazar nada",
-    text: "Transforme um problema em post para o Reddit, X ou Discord, ou em um link com prévia. Ele leva o tipo do problema e o código de status, nunca seu domínio, endereço, mensagem de erro ou chaves.",
-    label: "Exemplo de post feito a partir de um problema",
-    post: en.share.post,
-    link: "Ver um link de exemplo (em inglês)",
+  compare: {
+    title: "Seja o founder que descobre primeiro",
+    text: "Você lança rápido. Quando algo quebrar, saiba antes de o cliente desistir, e não depois de você desistir da ideia.",
+    items: [
+      { name: "Claude, ChatGPT, Cursor", does: "Corrigem o erro que você conta.", gap: "Ninguém te contou do cliente que viu um erro e foi embora." },
+      { name: "Sentry", does: "Registra erros a fundo, para desenvolvedores.", gap: "Você configura e lê detalhes técnicos para achar o que importa." },
+      { name: "Pearcrow Cloud", does: "Manda um e-mail quando um visitante trava, em linguagem simples, com um relatório para colar na sua IA.", gap: "Não lê os logs do seu servidor nem corrige o código sozinho." },
+    ],
   },
   plans: {
     title: "Grátis na sua tela. Cloud para a tela dos outros.",
@@ -179,7 +183,7 @@ const pt: HomeCopy = {
     { q: "Outra pessoa pode abrir o painel no meu site?", a: "Sim, qualquer um pode colocar ?pearcrow. A pessoa só vê os erros da própria aba, os mesmos que as ferramentas de desenvolvedor do navegador já mostram." },
     { q: "O que ele não vê?", a: "Erros no navegador de outras pessoas (para isso existe o Cloud), o motivo por trás de um erro 500 (ele está nos logs do seu servidor), falhas que o seu servidor responde como sucesso e o que acontece dentro de quadros de outros sites, como o campo de cartão do Stripe." },
     { q: "Como ele sabe a causa?", a: "Com regras que leem o status e a mensagem de erro. Não é IA e pode errar, por isso ele diz causa provável." },
-    { q: "Qual é a diferença para o Sentry?", a: "O Sentry registra erros de todos os seus usuários e precisa de conta e configuração. O script da Pearcrow é uma olhada rápida: uma linha, sem conta, em linguagem simples, na sua própria tela. O Cloud inclui seus visitantes, com a mesma linha e uma chave. Se você já usa o Sentry, talvez não precise de nenhum dos dois." },
+    { q: "Qual é a diferença para o Sentry?", a: "O Sentry registra erros de todos os seus usuários e precisa de conta e configuração. Ele vai mais fundo que a gente e tem plano grátis. A Pearcrow é para founders que não querem ler detalhes técnicos: uma linha, e um e-mail em linguagem simples quando um visitante trava. Se você já usa o Sentry e lê os avisos, continue com ele." },
     { q: "O que eu pago no Cloud?", a: `${PRO_PRICE} por mês para um app, com até 50 mil falhas por mês. Você cancela sozinho quando quiser, e a primeira mensalidade é reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias. O script continua grátis e open source de qualquer forma. Dúvidas: ${SUPPORT_EMAIL}.` },
     {
       q: "O que acontece com meus dados no teste por endereço?",

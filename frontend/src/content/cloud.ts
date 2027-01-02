@@ -5,13 +5,13 @@ import type { Locale } from "@/lib/i18n";
 /** Os textos de /cloud, /pt/cloud e do painel. Só promete o que lib/server/cloud.ts faz hoje. */
 const en = {
   meta: { title: "Pearcrow Cloud: see what breaks for your visitors", description: `The failures every visitor hits in your AI-built app, with history and an email when something new breaks. ${PRO_PRICE}/month per app.` },
-  h1: "Know what breaks for your visitors, even when you're not looking.",
-  lead: "The same open-source script plus a key. Each failure your visitors hit goes to your dashboard, and you get an email when something new breaks.",
+  h1: "Nobody signed up. Bad idea, or broken button?",
+  lead: "Most people who hit an error just leave. Pearcrow Cloud emails you when a visitor gets stuck in your app, so you don't drop an idea that was only broken.",
   price: PRO_PRICE,
   per: "/month, for one app",
   includes: [
     "Failures from every visitor: requests, crashes and files that don't load",
-    "An email when something new breaks or comes back, at most one an hour",
+    "An email when something new breaks or comes back: at most one an hour, plus one for checkout or sign-up",
     "When it started, how often it happens and about how many visitors hit it",
     "The likely cause, what to try and a report for your coding agent",
     `Up to ${CLOUD_MONTH_LIMIT.toLocaleString("en-US")} failures a month`,
@@ -94,13 +94,13 @@ export type CloudCopy = typeof en;
 const n = (value: number) => value.toLocaleString("pt-BR");
 const pt: CloudCopy = {
   meta: { title: "Pearcrow Cloud: veja o que quebra para seus visitantes", description: `As falhas que cada visitante encontra no seu app feito com IA, com histórico e um e-mail quando algo novo quebra. ${PRO_PRICE}/mês por app.` },
-  h1: "Saiba o que quebra para seus visitantes, mesmo sem estar olhando.",
-  lead: "O mesmo script open source com uma chave. Cada falha que um visitante encontra vai para o seu painel, e você recebe um e-mail quando algo novo quebra.",
+  h1: "Ninguém se cadastrou. A ideia é ruim ou o botão estava quebrado?",
+  lead: "Quem encontra um erro costuma só ir embora. O Pearcrow Cloud te manda um e-mail quando um visitante trava no seu app, para você não desistir de uma ideia que só estava quebrada.",
   price: PRO_PRICE,
   per: "/mês, para um app",
   includes: [
     "Falhas de todos os visitantes: requisições, erros de JavaScript e arquivos que não carregam",
-    "Um e-mail quando algo novo quebra ou volta, no máximo um por hora",
+    "Um e-mail quando algo novo quebra ou volta: no máximo um por hora, mais um para pagamento ou cadastro",
     "Quando começou, com que frequência acontece e cerca de quantos visitantes encontraram",
     "A causa provável, o que tentar e um relatório para o seu agente de IA",
     `Até ${n(CLOUD_MONTH_LIMIT)} falhas por mês`,
