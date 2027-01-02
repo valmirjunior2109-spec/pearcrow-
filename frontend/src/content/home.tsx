@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { FaqItem } from "@/components/FaqList";
-import { CLOUD_TRIAL_DAYS } from "@/lib/cloud";
 import { FOUNDING_TERMS, PRO_PRICE } from "@/lib/founding";
 import type { Locale } from "@/lib/i18n";
 import { SUPPORT_EMAIL } from "@/lib/site";
@@ -9,7 +8,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
  * Os textos da home nos dois idiomas. A estrutura fica em components/home/HomePage.tsx; aqui só o que se lê.
  *
  * Posicionamento (2027-01-01, docs/marca/posicionamento.md): o topo fala do cliente que não conseguiu pagar, que é o que
- * o Cloud pega (erros de todos os visitantes, em /cloud, com dias grátis). O script open source é o começo sem conta:
+ * o Cloud pega (erros de todos os visitantes, em /cloud, pago desde o primeiro dia). O script open source é o começo sem conta:
  * a pessoa abre o próprio app com ?pearcrow e vê o que falha com ela. O cartão só promete o que o Cloud faz hoje.
  *
  * Regra de honestidade: "disponível" só o que roda hoje: o script (probe/ no repositório stillworks), o teste por URL
@@ -28,8 +27,8 @@ const en = {
     h1: "A customer couldn't pay. Did you know?",
     h1Mark: "Did you know?",
     sub: "Checkouts, sign-ups and AI calls fail without telling you. Pearcrow emails you when a visitor hits something new, with the likely cause and a report your AI can use to fix it.",
-    cloud: `Try Cloud free for ${CLOUD_TRIAL_DAYS} days`,
-    cloudNote: `Then ${PRO_PRICE}/month. Cancel yourself anytime.`,
+    cloud: `Turn on alerts for ${PRO_PRICE}/month`,
+    cloudNote: `Cancel yourself anytime. First payment refundable within ${FOUNDING_TERMS.refundDays} days.`,
     free: "Or start free, on your own screen",
     freeTitle: "Start free, on your own screen",
     freeNote: "Open source, no account. Shows what fails while you use your app.",
@@ -74,10 +73,10 @@ const en = {
     cloud: {
       name: "Cloud",
       price: PRO_PRICE,
-      cadence: `/month per app, after ${CLOUD_TRIAL_DAYS} free days`,
+      cadence: "/month per app",
       tagline: "What fails for your visitors, while you're away",
       items: ["Failures from all your visitors", "An email when something new breaks", "When it started, how often and about how many visitors", "The likely cause and what to try", "A report for your coding agent"],
-      cta: `Try it free for ${CLOUD_TRIAL_DAYS} days`,
+      cta: "Get Cloud",
       example: "See an example dashboard",
     },
   },
@@ -94,7 +93,7 @@ const en = {
     { q: "What can't it see?", a: "Errors in other people's browsers (that takes Cloud), the reason behind a plain 500 (that is in your server's logs), failures your server answers as a success, and whatever happens inside frames from other sites, such as the Stripe card field." },
     { q: "How does it know the cause?", a: "With rules that read the status and the error message. It isn't AI, and it can be wrong, so it says likely cause." },
     { q: "How is this different from Sentry?", a: "Sentry records errors from all your users and needs an account and setup. The Pearcrow script is a quick look: one line, no account, in plain words, on your own screen. Cloud adds your visitors with the same line plus a key. If you already use Sentry, you may not need either." },
-    { q: "What do I pay for in Cloud?", a: `Nothing for the first ${CLOUD_TRIAL_DAYS} days, once per app and email. Then ${PRO_PRICE} a month for one app, with up to 50,000 failures a month. You cancel yourself anytime, and the first payment is refundable on request within ${FOUNDING_TERMS.refundDays} days. The script stays free and open source either way. Questions: ${SUPPORT_EMAIL}.` },
+    { q: "What do I pay for in Cloud?", a: `${PRO_PRICE} a month for one app, with up to 50,000 failures a month. You cancel yourself anytime, and the first payment is refundable on request within ${FOUNDING_TERMS.refundDays} days. The script stays free and open source either way. Questions: ${SUPPORT_EMAIL}.` },
     {
       q: "What happens to my data in the check by address?",
       a: (
@@ -119,8 +118,8 @@ const pt: HomeCopy = {
     h1: "Seu cliente não conseguiu pagar. Você ficou sabendo?",
     h1Mark: "Você ficou sabendo?",
     sub: "Checkouts, cadastros e chamadas de IA falham sem te avisar. A Pearcrow manda um e-mail quando um visitante encontra algo novo, com a causa provável e um relatório para a sua IA corrigir.",
-    cloud: `Testar o Cloud grátis por ${CLOUD_TRIAL_DAYS} dias`,
-    cloudNote: `Depois, ${PRO_PRICE}/mês. Cancele sozinho quando quiser.`,
+    cloud: `Ligar os alertas por ${PRO_PRICE}/mês`,
+    cloudNote: `Cancele sozinho quando quiser. Primeira mensalidade reembolsável em até ${FOUNDING_TERMS.refundDays} dias.`,
     free: "Ou comece grátis, na sua tela",
     freeTitle: "Comece grátis, na sua tela",
     freeNote: "Open source, sem conta. Mostra o que falha enquanto você usa seu app.",
@@ -161,10 +160,10 @@ const pt: HomeCopy = {
     cloud: {
       name: "Cloud",
       price: PRO_PRICE,
-      cadence: `/mês por app, depois de ${CLOUD_TRIAL_DAYS} dias grátis`,
+      cadence: "/mês por app",
       tagline: "O que falha com seus visitantes, enquanto você está longe",
       items: ["Falhas de todos os visitantes", "Um e-mail quando algo novo quebra", "Quando começou, com que frequência e cerca de quantos visitantes", "A causa provável e o que tentar", "Um relatório para o seu agente de IA"],
-      cta: `Testar grátis por ${CLOUD_TRIAL_DAYS} dias`,
+      cta: "Assinar o Cloud",
       example: "Ver um painel de exemplo",
     },
   },
@@ -181,7 +180,7 @@ const pt: HomeCopy = {
     { q: "O que ele não vê?", a: "Erros no navegador de outras pessoas (para isso existe o Cloud), o motivo por trás de um erro 500 (ele está nos logs do seu servidor), falhas que o seu servidor responde como sucesso e o que acontece dentro de quadros de outros sites, como o campo de cartão do Stripe." },
     { q: "Como ele sabe a causa?", a: "Com regras que leem o status e a mensagem de erro. Não é IA e pode errar, por isso ele diz causa provável." },
     { q: "Qual é a diferença para o Sentry?", a: "O Sentry registra erros de todos os seus usuários e precisa de conta e configuração. O script da Pearcrow é uma olhada rápida: uma linha, sem conta, em linguagem simples, na sua própria tela. O Cloud inclui seus visitantes, com a mesma linha e uma chave. Se você já usa o Sentry, talvez não precise de nenhum dos dois." },
-    { q: "O que eu pago no Cloud?", a: `Nada nos primeiros ${CLOUD_TRIAL_DAYS} dias, uma vez por app e por e-mail. Depois, ${PRO_PRICE} por mês para um app, com até 50 mil falhas por mês. Você cancela sozinho quando quiser, e a primeira mensalidade é reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias. O script continua grátis e open source de qualquer forma. Dúvidas: ${SUPPORT_EMAIL}.` },
+    { q: "O que eu pago no Cloud?", a: `${PRO_PRICE} por mês para um app, com até 50 mil falhas por mês. Você cancela sozinho quando quiser, e a primeira mensalidade é reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias. O script continua grátis e open source de qualquer forma. Dúvidas: ${SUPPORT_EMAIL}.` },
     {
       q: "O que acontece com meus dados no teste por endereço?",
       a: (

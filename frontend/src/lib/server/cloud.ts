@@ -1,6 +1,6 @@
 import { createHash, randomInt } from "node:crypto";
 import type Stripe from "stripe";
-import { CLOUD_ISSUE_LIMIT, CLOUD_KEY_RE, CLOUD_MONTH_LIMIT, CLOUD_PATH, CLOUD_PRICE_CENTS, CLOUD_PRODUCT, CLOUD_TRIAL_DAYS, cloudSnippet, issueWhere, SOFT_CAUSES, type Area, type Cause, type CloudApp, type CloudIssue } from "@/lib/cloud";
+import { CLOUD_ISSUE_LIMIT, CLOUD_KEY_RE, CLOUD_MONTH_LIMIT, CLOUD_PATH, CLOUD_PRICE_CENTS, CLOUD_PRODUCT, cloudSnippet, issueWhere, SOFT_CAUSES, type Area, type Cause, type CloudApp, type CloudIssue } from "@/lib/cloud";
 import { redact } from "@/lib/check/redact";
 import { FOUNDING_TERMS, PRO_PRICE } from "@/lib/founding";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -57,18 +57,9 @@ function newKey(): string {
   return `pk_${Array.from({ length: 24 }, () => chars[randomInt(chars.length)]).join("")}`;
 }
 
-/** Os dias grátis valem uma vez por app e uma vez por e-mail: quem já assinou paga na hora. */
-async function trialDays(email: string, host: string): Promise<number> {
-  const used = () => db().from("cloud_apps").select("id").neq("status", "pending").limit(1);
-  const found = await Promise.all([used().eq("app_host", host), used().ilike("email", emailPattern(email))]);
-  for (const { error } of found) if (error) throw error;
-  return found.some(({ data }) => data?.length) ? 0 : CLOUD_TRIAL_DAYS;
-}
-
 export async function createCloudCheckout(input: { email: string; appUrl: string; locale: Locale; utm: Utm }): Promise<string> {
   const pt = input.locale === "pt";
   const host = new URL(input.appUrl).hostname.replace(/^www\./, "");
-  const trial = await trialDays(input.email, host);
   const { data, error } = await db().from("cloud_apps").insert({ key: newKey(), app_url: input.appUrl, app_host: host, email: input.email, locale: input.locale }).select("id").single();
   if (error) throw error;
   const appId = data.id as string;
@@ -91,7 +82,7 @@ export async function createCloudCheckout(input: { email: string; appUrl: string
     ],
     customer_email: input.email,
     metadata,
-    subscription_data: { metadata, description: `Pearcrow Cloud for ${host}`, ...(trial ? { trial_period_days: trial } : {}) },
+    subscription_data: { metadata, description: `Pearcrow Cloud for ${host}` },
     ui_mode: "hosted_page",
     billing_address_collection: "auto",
     phone_number_collection: { enabled: false },
@@ -101,8 +92,8 @@ export async function createCloudCheckout(input: { email: string; appUrl: string
     custom_text: {
       submit: {
         message: pt
-          ? `${trial ? `${trial} dias grátis, depois ` : ""}${PRO_PRICE} por mês, para um app. Cancele sozinho quando quiser. A primeira mensalidade é reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias.`
-          : `${trial ? `${trial} days free, then ` : ""}${PRO_PRICE} a month, for one app. Cancel yourself anytime. Your first payment is refundable on request within ${FOUNDING_TERMS.refundDays} days.`,
+          ? `${PRO_PRICE} por mês, para um app. Cancele sozinho quando quiser. A primeira mensalidade é reembolsável a pedido em até ${FOUNDING_TERMS.refundDays} dias.`
+          : `${PRO_PRICE} a month, for one app. Cancel yourself anytime. Your first payment is refundable on request within ${FOUNDING_TERMS.refundDays} days.`,
       },
     },
     success_url: `${SITE_URL}${CLOUD_PATH}/app/${appId}?session_id={CHECKOUT_SESSION_ID}`,
@@ -129,7 +120,7 @@ async function activate(session: Stripe.Checkout.Session): Promise<void> {
   const app = data?.[0] as AppRow | undefined;
   if (!app) return;
   await sendWelcome(app);
-  await emailOwner({ subject: `New Pearcrow Cloud customer: ${app.app_host}`, fields: [["App", app.app_host], ["Email", app.email], ["Price", `${PRO_PRICE}/month${session.payment_status === "no_payment_required" ? `, after ${CLOUD_TRIAL_DAYS} free days` : ""}`]], replyTo: app.email });
+  await emailOwner({ subject: `New Pearcrow Cloud customer: ${app.app_host}`, fields: [["App", app.app_host], ["Email", app.email], ["Price", `${PRO_PRICE}/month`]], replyTo: app.email });
   await captureServer("cloud_subscription_started", app.email, { utm_source: session.metadata?.utm_source, utm_campaign: session.metadata?.utm_campaign });
 }
 
@@ -294,9 +285,6 @@ const MAIL = {
     alert: (host: string) => `Your visitors just hit this on ${host}:`,
     back: "is back",
     alertFoot: "One email an hour at most, and only for problems that are new or came back. You can turn alerts off in the dashboard.",
-    trialSubject: (host: string) => `Your free days of Pearcrow Cloud end soon: ${host}`,
-    trial: (host: string, date: string) => `Your free days for ${host} end on ${date}. After that, it's ${PRO_PRICE} a month, charged to your card.`,
-    trialCancel: "Want to stop? Open your dashboard and choose Manage subscription before that date, and you pay nothing. To keep it, you don't need to do anything.",
     linkSubject: "Your Pearcrow Cloud dashboard",
     link: "Here is the link to each dashboard for this email:",
   },
@@ -311,9 +299,6 @@ const MAIL = {
     alert: (host: string) => `Seus visitantes acabaram de encontrar isto em ${host}:`,
     back: "voltou",
     alertFoot: "No máximo um e-mail por hora, e só para problemas novos ou que voltaram. Você pode desligar os alertas no painel.",
-    trialSubject: (host: string) => `Seus dias grátis do Pearcrow Cloud estão acabando: ${host}`,
-    trial: (host: string, date: string) => `Seus dias grátis para ${host} acabam em ${date}. Depois, são ${PRO_PRICE} por mês, cobrados no seu cartão.`,
-    trialCancel: "Quer parar? Abra seu painel e escolha Gerenciar assinatura antes dessa data, e você não paga nada. Para continuar, não precisa fazer nada.",
     linkSubject: "Seu painel do Pearcrow Cloud",
     link: "Aqui está o link de cada painel deste e-mail:",
   },
@@ -343,28 +328,6 @@ async function sendWelcome(app: AppRow): Promise<boolean> {
         p(T.keep, small) +
         p(T.help),
     ),
-  });
-}
-
-const DAY_MS = 86_400_000;
-
-/** O aviso antes da primeira cobrança. Roda uma vez por dia, então a janela de 24 a 48 horas pega cada app uma vez só. */
-export async function sendTrialReminder(appId: string, sub: Pick<Stripe.Subscription, "status" | "trial_end" | "cancel_at" | "cancel_at_period_end">, now = Date.now()): Promise<boolean> {
-  const left = (sub.trial_end ?? 0) * 1000 - now;
-  if (sub.status !== "trialing" || sub.cancel_at || sub.cancel_at_period_end || left < DAY_MS || left >= 2 * DAY_MS) return false;
-  const app = await appRow(appId);
-  if (!app) return false;
-  const T = MAIL[app.locale];
-  const url = cloudDashboardUrl(app.id);
-  const date = new Intl.DateTimeFormat(app.locale === "pt" ? "pt-BR" : "en-US", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(sub.trial_end! * 1000));
-  return sendEmail({
-    from: FROM(),
-    to: app.email,
-    replyTo: ownerEmail(),
-    idempotencyKey: `cloud-trial-${app.id}`,
-    subject: T.trialSubject(app.app_host),
-    text: `${T.trial(app.app_host, date)}\n\n${T.trialCancel}\n\n${T.open}: ${url}`,
-    html: wrap(p(T.trial(app.app_host, date)) + p(T.trialCancel) + cta(T.open, url)),
   });
 }
 
@@ -471,9 +434,7 @@ async function reconcile(): Promise<void> {
         const session = await stripe().checkout.sessions.retrieve(app.stripe_session_id as string);
         if (paid(session)) await activate(session);
       } else if (app.status === "active" && app.stripe_subscription_id) {
-        const sub = await stripe().subscriptions.retrieve(app.stripe_subscription_id as string);
-        await applySubscription(app.id as string, sub, new Date().toISOString());
-        await sendTrialReminder(app.id as string, sub);
+        await applySubscription(app.id as string, await stripe().subscriptions.retrieve(app.stripe_subscription_id as string), new Date().toISOString());
       }
     } catch (err) {
       console.error("cloud reconcile failed", app.id, err);

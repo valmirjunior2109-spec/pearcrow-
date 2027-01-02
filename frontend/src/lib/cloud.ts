@@ -12,8 +12,6 @@ export const CLOUD_PRODUCT = "pearcrow_cloud";
 export const CLOUD_PATH = "/cloud";
 /** Em centavos de dólar. O texto na tela é PRO_PRICE (lib/founding.ts): mude os dois juntos. */
 export const CLOUD_PRICE_CENTS = 1900;
-/** Os dias grátis da primeira assinatura de um app, com cartão. Os textos e os termos leem daqui. */
-export const CLOUD_TRIAL_DAYS = 7;
 export const CLOUD_MONTH_LIMIT = 50_000;
 export const CLOUD_ISSUE_LIMIT = 500;
 export const CLOUD_KEY_RE = /^pk_[a-z0-9]{24}$/;
