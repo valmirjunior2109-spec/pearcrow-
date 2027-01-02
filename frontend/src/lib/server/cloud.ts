@@ -284,7 +284,7 @@ const MAIL = {
     alertSubject: (n: number, host: string) => (n === 1 ? `Something is breaking for visitors of ${host}` : `${n} things are breaking for visitors of ${host}`),
     alert: (host: string) => `Your visitors just hit this on ${host}:`,
     back: "is back",
-    alertFoot: "One email an hour at most, and only for problems that are new or came back. You can turn alerts off in the dashboard.",
+    alertFoot: "At most one email an hour, plus one for a failed checkout or sign-up, and only for problems that are new or came back. You can turn alerts off in the dashboard.",
     linkSubject: "Your Pearcrow Cloud dashboard",
     link: "Here is the link to each dashboard for this email:",
   },
@@ -298,7 +298,7 @@ const MAIL = {
     alertSubject: (n: number, host: string) => (n === 1 ? `Algo está quebrando para os visitantes de ${host}` : `${n} coisas estão quebrando para os visitantes de ${host}`),
     alert: (host: string) => `Seus visitantes acabaram de encontrar isto em ${host}:`,
     back: "voltou",
-    alertFoot: "No máximo um e-mail por hora, e só para problemas novos ou que voltaram. Você pode desligar os alertas no painel.",
+    alertFoot: "No máximo um e-mail por hora, mais um para falha no pagamento ou no cadastro, e só para problemas novos ou que voltaram. Você pode desligar os alertas no painel.",
     linkSubject: "Seu painel do Pearcrow Cloud",
     link: "Aqui está o link de cada painel deste e-mail:",
   },
@@ -341,7 +341,7 @@ interface AlertRow {
   reopened_at: string | null;
 }
 
-/** Manda o alerta dos problemas novos, se houver. O banco garante um e-mail por hora e nunca o mesmo problema duas vezes. */
+/** Manda o alerta dos problemas novos, se houver. O banco garante um e-mail por hora (mais um para pagamento e cadastro) e nunca o mesmo problema duas vezes. */
 export async function sendCloudAlerts(appId: string): Promise<number> {
   const { data, error } = await db().rpc("cloud_claim_alerts", { p_app: appId, p_soft: SOFT_CAUSES });
   if (error) throw error;

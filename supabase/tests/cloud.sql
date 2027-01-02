@@ -1,4 +1,4 @@
--- Pearcrow Cloud: run on an empty Postgres with the roles anon, authenticated and service_role, after 20261231100000_cloud.sql.
+-- Pearcrow Cloud: run on an empty Postgres with the roles anon, authenticated and service_role, after 20261231100000_cloud.sql and 20270102010000_cloud_alert_priority.sql.
 \set ON_ERROR_STOP on
 begin;
 insert into public.cloud_apps (id, key, app_url, app_host, email, status) values
@@ -24,7 +24,7 @@ begin
   assert (select count(*) from public.cloud_claim_alerts(app, array['bad_request'])) = 0, 'no repeat';
   perform pg_temp.send('a', 'v1', pg_temp.ev('f2', 'no_response', 1));
   assert (select count(*) from public.cloud_claim_alerts(app, array['bad_request'])) = 0, 'one email an hour';
-  update public.cloud_apps set last_alert_at = now() - interval '2 hours' where id = app;
+  update public.cloud_apps set last_alert_at = now() - interval '2 hours', last_urgent_alert_at = now() - interval '2 hours' where id = app;
   assert (select count(*) from public.cloud_claim_alerts(app, array['bad_request'])) = 0, 'one visitor without an answer is not a problem';
   perform pg_temp.send('a', 'v2', pg_temp.ev('f2', 'no_response', 1));
   perform pg_temp.send('a', 'v3', pg_temp.ev('f2', 'no_response', 1));
