@@ -46,7 +46,8 @@ export default function SecurityPage() {
           limit how many we accept.
         </li>
         <li>
-          <strong>Your dashboard:</strong> it opens with a private link sent to your email, with no password. Anyone with that link can open it, so keep it to yourself. If it leaks, write to us.
+          <strong>Your dashboard:</strong> it opens with a private link sent to your email, with no password. Anyone with that link can open it, so keep it to yourself. If it leaks, get a new one in
+          the dashboard: the old link stops working right away, and the new one goes only to your email.
         </li>
         <li>
           <strong>The database:</strong> only our server can read the Cloud tables. They don&apos;t accept requests from browsers.

@@ -13,6 +13,7 @@ export interface CloudActions {
   alerts: (on: boolean) => Promise<void>;
   billing: () => Promise<void>;
   refresh: () => Promise<void>;
+  newLink: () => Promise<void>;
 }
 
 /** Os últimos 14 dias em barras. O texto de cada dia vai para quem usa leitor de tela e aparece ao passar o mouse. */
@@ -128,6 +129,34 @@ function Install({ app }: { app: CloudApp }) {
   );
 }
 
+/** Cancela o link do painel e manda outro por e-mail. Pede confirmação, porque a pessoa sai do painel. */
+function NewLink({ app, busy, onConfirm }: { app: CloudApp; busy: boolean; onConfirm: () => void }) {
+  const t = CLOUD_COPY[app.locale].dash.newLink;
+  const [asking, setAsking] = useState(false);
+  const textId = useId();
+  if (!asking)
+    return (
+      <Button variant="ghost" onClick={() => setAsking(true)} className="mt-3 whitespace-normal">
+        {t.button}
+      </Button>
+    );
+  return (
+    <div role="group" aria-labelledby={textId} className="mt-5 max-w-2xl rounded-lg border border-line-strong p-5">
+      <p id={textId} className="break-words">
+        {t.text(app.email)}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button autoFocus disabled={busy} onClick={onConfirm} className="whitespace-normal">
+          {t.confirm}
+        </Button>
+        <Button variant="ghost" disabled={busy} onClick={() => setAsking(false)}>
+          {t.cancel}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** O painel de um app. Sem `actions`, é o exemplo público: mesmos componentes, dados inventados. */
 export function CloudDashboard({ app, issues, now, actions }: { app: CloudApp; issues: CloudIssue[]; now: number; actions: CloudActions | null }) {
   const t = CLOUD_COPY[app.locale].dash;
@@ -231,6 +260,9 @@ export function CloudDashboard({ app, issues, now, actions }: { app: CloudApp; i
           <Button variant="secondary" disabled={busy} onClick={() => void run(actions.billing)} className="mt-5">
             {t.billing}
           </Button>
+          <div>
+            <NewLink app={app} busy={busy} onConfirm={() => void run(actions.newLink)} />
+          </div>
           {app.connectedAt && app.status === "active" && (
             <details className="mt-6">
               <summary className="cursor-pointer py-2 font-semibold">{t.install.again}</summary>
