@@ -91,7 +91,7 @@ const en = {
     newLink: {
       button: "Get a new dashboard link",
       text: (email: string) => `Did someone else see your link? The current one stops working right away, and we email a new one to ${email}.`,
-      confirm: "Cancel this link and email me a new one",
+      confirm: "Cancel it and email a new one",
       cancel: "Keep this link",
       done: (email: string) => `Done. The old link no longer works. We sent the new one to ${email}.`,
       unsent: "The old link no longer works, but the email with the new one didn't go out. Ask for it below.",
@@ -192,7 +192,7 @@ const pt: CloudCopy = {
     newLink: {
       button: "Gerar um link novo do painel",
       text: (email) => `Outra pessoa viu seu link? O atual para de funcionar na hora, e mandamos um novo para ${email}.`,
-      confirm: "Cancelar este link e me mandar um novo",
+      confirm: "Cancelar e mandar um novo",
       cancel: "Manter este link",
       done: (email) => `Pronto. O link antigo não funciona mais. Mandamos o novo para ${email}.`,
       unsent: "O link antigo não funciona mais, mas o e-mail com o novo não saiu. Peça abaixo.",

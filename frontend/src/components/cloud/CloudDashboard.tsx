@@ -146,10 +146,10 @@ function NewLink({ app, busy, onConfirm }: { app: CloudApp; busy: boolean; onCon
         {t.text(app.email)}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Button autoFocus disabled={busy} onClick={onConfirm} className="whitespace-normal">
+        <Button autoFocus disabled={busy} onClick={onConfirm} className="w-full !whitespace-normal sm:w-auto">
           {t.confirm}
         </Button>
-        <Button variant="ghost" disabled={busy} onClick={() => setAsking(false)}>
+        <Button variant="ghost" disabled={busy} onClick={() => setAsking(false)} className="w-full sm:w-auto">
           {t.cancel}
         </Button>
       </div>
