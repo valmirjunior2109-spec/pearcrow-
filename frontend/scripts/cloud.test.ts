@@ -98,7 +98,8 @@ test("o fim da assinatura desliga o app; eventos de outro produto ficam para os 
 test("a linha de instalação aponta para o arquivo do site, que aceita a chave", () => {
   assert.equal(cloudSnippet(KEY), `<script src="https://pearcrow.com/cloud.js" data-key="${KEY}" crossorigin="anonymous"></script>`);
   const file = readFileSync(new URL("../public/cloud.js", import.meta.url), "utf8");
-  assert.match(file, /Pearcrow probe 0\.3\.0/);
+  assert.match(file, /Pearcrow probe 0\.3\.2/);
+  for (const word of ["pagamento", "assinatura", "pix", "cadastr"]) assert.ok(file.includes(word), word);
   assert.ok(file.includes("data-key") && file.includes("/api/cloud/events"));
 });
 
