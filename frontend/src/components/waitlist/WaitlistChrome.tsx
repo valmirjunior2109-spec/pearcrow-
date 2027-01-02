@@ -196,7 +196,7 @@ export function WaitlistFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/security" className={link}>
+              <Link href={localePath(locale, "/security")} className={link}>
                 {t.links.security}
               </Link>
             </li>

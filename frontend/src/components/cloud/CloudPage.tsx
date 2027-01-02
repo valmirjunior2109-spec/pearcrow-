@@ -42,6 +42,9 @@ export function CloudPage({ locale }: { locale: Locale }) {
               <span className="text-muted">{t.per}</span>
             </p>
             <CloudCheckoutForm locale={locale} />
+            <Link href={localePath(locale, "/security")} data-cta="cloud_security" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold">
+              {t.securityLink}
+            </Link>
           </div>
         </div>
       </section>

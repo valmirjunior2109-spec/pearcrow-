@@ -1,25 +1,64 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
+import { STILLWORKS_URL } from "@/lib/founding";
 import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Security",
-  description: `How ${SITE_NAME} keeps your app, your code and your data safe: read-only checks, no passwords, no tracking cookies, short-lived GitHub tokens.`,
-  alternates: { canonical: "/security" },
+  description: `How ${SITE_NAME} keeps your app, your code and your data safe: what the Cloud script sends, what it never stores, and how to report a vulnerability.`,
+  alternates: { canonical: "/security", languages: { "en-US": "/security", "pt-BR": "/pt/security", "x-default": "/security" } },
 };
 
 /**
- * A página de segurança: o que a Pearcrow nunca pede, como o teste e as correções funcionam, e como reportar uma falha.
- * Cada frase tem que bater com o código (next.config.ts, lib/server/fix-agent.ts, lib/server/request.ts, /privacy).
+ * A página de segurança: o que o Cloud recebe, o que a Pearcrow nunca pede, como o teste e as correções funcionam, e como reportar uma falha.
+ * A versão em português é src/app/pt/security/page.tsx: mudou aqui, muda lá.
+ * Cada frase tem que bater com o código (public/cloud.js, lib/server/cloud.ts, next.config.ts, lib/server/fix-agent.ts, lib/server/request.ts, /privacy).
  */
 export default function SecurityPage() {
   return (
-    <LegalPage title="Security" updated="December 21, 2026">
+    <LegalPage title="Security" updated="January 2, 2027">
       <p>
-        {SITE_NAME} tests apps in a real browser and can fix them on GitHub. That only works if you can trust it with your app and your code, so we built it to ask for as
-        little as possible and to keep the rest locked down.
+        {SITE_NAME} runs inside your app, or opens it in a real browser. That only works if you can trust it, so we built it to ask for as little as possible. This page says
+        what it can see, what it can&apos;t, and what to do if you find a problem.
       </p>
+
+      <h2 id="cloud">Pearcrow Cloud: the script in your app</h2>
+      <ul>
+        <li>
+          <strong>What it sends:</strong> only failures. For each one: the type of problem, the address without parameters, the status code, the error message, the page and how
+          many times it happened.
+        </li>
+        <li>
+          <strong>What it never sends:</strong> what your visitors type, the data your app sends, cookies, recordings or pictures of the screen, and answers that worked. When a
+          request fails, it reads the answer in the browser to find the error message.
+        </li>
+        <li>
+          <strong>Cleaned twice:</strong> keys, tokens, emails, ids and long codes it recognizes are removed in the visitor&apos;s browser and again on our server. It works by
+          patterns, so it can miss something: don&apos;t put personal data in error messages.
+        </li>
+        <li>
+          <strong>Your visitors:</strong> no cookies and nothing stored in their browser. We don&apos;t store their IP address or browser: we turn them into a one-way code that changes every
+          day and is deleted after 30 days.
+        </li>
+        <li>
+          <strong>The key in the script is public.</strong> It can only send failures. It can&apos;t read your dashboard or anything else. Someone could use it to send false failures, so we
+          limit how many we accept.
+        </li>
+        <li>
+          <strong>Your dashboard:</strong> it opens with a private link sent to your email, with no password. Anyone with that link can open it, so keep it to yourself. If it leaks, write to us.
+        </li>
+        <li>
+          <strong>The database:</strong> only our server can read the Cloud tables. They don&apos;t accept requests from browsers.
+        </li>
+        <li>
+          <strong>How long we keep it:</strong> failures are deleted 90 days after they were last seen, and 30 days after your subscription ends.
+        </li>
+        <li>
+          <strong>Updates:</strong> the Cloud script comes from pearcrow.com and updates by itself, so fixes reach you without work. That means you trust us with that file, as with any
+          hosted script. Its source code is <a href={STILLWORKS_URL}>open on GitHub</a>. The free script is pinned to one version, and the browser refuses it if the file changes.
+        </li>
+      </ul>
 
       <h2>What we never ask for</h2>
       <ul>
@@ -91,7 +130,16 @@ export default function SecurityPage() {
         <li>Secrets live only on the server, never in the code sent to your browser.</li>
       </ul>
 
-      <h2>Report a vulnerability</h2>
+      <h2>What we don&apos;t have</h2>
+      <p>
+        {SITE_NAME} is a small company. We don&apos;t have a SOC 2 or ISO 27001 certificate, an outside audit or a paid bug bounty. If your company requires one of them, we&apos;re not the right
+        choice yet.
+      </p>
+
+      <h2>If something goes wrong</h2>
+      <p>If a security incident affects your data, we&apos;ll email you what happened, which data was involved and what to do.</p>
+
+      <h2 id="report">Report a vulnerability</h2>
       <p>
         If you find a security problem, email <a href={`mailto:${SUPPORT_EMAIL}?subject=Security`}>{SUPPORT_EMAIL}</a> with &quot;Security&quot; in the subject, the steps to
         reproduce it and its impact. We reply within 3 business days, fix confirmed issues as a priority and credit you if you want. Please don&apos;t access other people&apos;s
