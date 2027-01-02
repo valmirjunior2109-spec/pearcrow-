@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { buttonClasses } from "@/components/ui/Button";
+import { CLOUD_PATH } from "@/lib/cloud";
 import { STILLWORKS_URL } from "@/lib/founding";
 import { counterpart, HTML_LANG, localeOf, localePath, type Locale } from "@/lib/i18n";
 import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/site";
@@ -25,8 +26,8 @@ const COPY = {
       { href: "/#faq", label: "FAQ", cta: "nav_faq" },
     ],
     main: "Main",
-    join: "Get the script",
-    joinShort: "Script",
+    join: "Turn on alerts",
+    joinShort: "Alerts",
     logo: `${SITE_NAME} home`,
     switchLabel: "Ver em português",
     switchShort: "PT",
@@ -42,8 +43,8 @@ const COPY = {
       { href: "/#faq", label: "Dúvidas", cta: "nav_faq" },
     ],
     main: "Principal",
-    join: "Pegar o script",
-    joinShort: "Script",
+    join: "Ligar alertas",
+    joinShort: "Alertas",
     logo: `${SITE_NAME}, início`,
     switchLabel: "View in English",
     switchShort: "EN",
@@ -141,7 +142,7 @@ export function WaitlistHeader() {
           {/* abaixo de 360 px não cabe tudo: o tema segue o do sistema */}
           <ThemeToggle className="max-[359px]:hidden" />
           {/* no celular (até 640 px) o texto longo não cabe ao lado da marca: vira a versão curta. O nome acessível contém o texto visível */}
-          <Link href={localePath(locale, "/#install")} data-cta="nav_script" className={buttonClasses("primary", "md", "whitespace-nowrap max-sm:px-3 max-sm:text-[14px]")}>
+          <Link href={`${localePath(locale, CLOUD_PATH)}#subscribe`} data-cta="nav_cloud" className={buttonClasses("primary", "md", "whitespace-nowrap max-sm:px-3 max-sm:text-[14px]")}>
             <span className="sm:hidden">{t.joinShort}</span>
             <span className="hidden sm:inline">{t.join}</span>
           </Link>
