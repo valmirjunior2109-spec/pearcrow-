@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import test, { after, before, beforeEach } from "node:test";
 import type Stripe from "stripe";
-import { cloudReport, cloudSnippet, type CloudIssue } from "../src/lib/cloud";
+import { cloudReport, cloudSnippet, installPrompt, type CloudIssue } from "../src/lib/cloud";
 
 /** O Pearcrow Cloud com um Stripe e um Supabase de mentira. As regras do banco têm o próprio teste: supabase/tests/cloud.sql. */
 const APP = "8e8c7bab-49d7-47f7-b345-48d168dd4d41";
@@ -12,6 +12,7 @@ const SESSION = "cs_test_abcdefghij1234";
 const KEY = `pk_${"a1".repeat(12)}`;
 let server: Server;
 let session: Record<string, unknown> = {};
+let past: unknown[] = [];
 let calls: { method: string; url: string; body: Record<string, unknown> }[] = [];
 let cloud: typeof import("../src/lib/server/cloud");
 
@@ -22,7 +23,13 @@ before(async () => {
     request.on("end", () => {
       response.setHeader("content-type", "application/json");
       if (request.url?.startsWith("/v1/checkout/sessions/")) return response.end(JSON.stringify(session));
+      if (request.url === "/v1/checkout/sessions") {
+        calls.push({ method: "STRIPE", url: request.url, body: Object.fromEntries(new URLSearchParams(body)) });
+        return response.end(JSON.stringify({ ...session, url: "https://checkout.stripe.com/x" }));
+      }
+      if (request.method === "GET" && request.url?.includes("status=neq.pending")) return response.end(JSON.stringify(past));
       calls.push({ method: request.method ?? "", url: request.url ?? "", body: body ? JSON.parse(body) : {} });
+      if (request.method === "POST" && request.url?.includes("/cloud_apps")) return response.end(JSON.stringify({ id: APP }));
       response.end(request.url?.includes("/rpc/") ? JSON.stringify(APP) : "[]");
     });
   });
@@ -35,6 +42,7 @@ before(async () => {
 after(() => server.close());
 beforeEach(() => {
   calls = [];
+  past = [];
   session = { id: SESSION, object: "checkout.session", mode: "subscription", status: "complete", payment_status: "paid", created: Math.floor(Date.now() / 1000), customer: "cus_1", subscription: "sub_1", customer_details: { email: "A@b.com" }, metadata: { product: "pearcrow_cloud", cloud_app_id: APP } };
 });
 
@@ -46,6 +54,38 @@ test("o que chega do navegador é conferido e limpo de novo no servidor", () => 
   assert.equal(batch?.events[0].fingerprint, batch?.events[1].fingerprint);
   assert.deepEqual([batch?.events[2].status, batch?.events[2].count, batch?.events[2].method], [0, 1, ""]);
   for (const bad of ["", "null", "[]", "{}", '{"key":"pk_x"}']) assert.equal(cloud.parseBatch(bad), null);
+});
+
+test("os dias grátis valem uma vez: quem já assinou paga na hora", async () => {
+  const input = { email: "a@b.com", appUrl: "https://app.com", locale: "pt" as const, utm: {} as never };
+  await cloud.createCloudCheckout(input);
+  const first = calls.find((c) => c.method === "STRIPE")!.body;
+  assert.equal(first["subscription_data[trial_period_days]"], "7");
+  assert.match(String(first["custom_text[submit][message]"]), /^7 dias grátis, depois US\$ 19/);
+  calls = [];
+  past = [{ id: APP }];
+  await cloud.createCloudCheckout(input);
+  const again = calls.find((c) => c.method === "STRIPE")!.body;
+  assert.equal(again["subscription_data[trial_period_days]"], undefined);
+  assert.match(String(again["custom_text[submit][message]"]), /^US\$ 19/);
+});
+
+test("um período grátis, sem cobrança ainda, abre o painel", async () => {
+  session.payment_status = "no_payment_required";
+  assert.ok(await cloud.claimCloudSession(APP, SESSION));
+});
+
+test("o aviso do fim dos dias grátis só procura o app um dia antes, e nunca para quem cancelou", async () => {
+  const now = Date.now();
+  const sub = (hours: number, change = {}) => ({ status: "trialing" as const, trial_end: Math.floor(now / 1000) + hours * 3600, cancel_at: null, cancel_at_period_end: false, ...change });
+  for (const quiet of [sub(12), sub(60), sub(36, { cancel_at_period_end: true }), sub(36, { status: "active" })]) await cloud.sendTrialReminder(APP, quiet, now);
+  assert.equal(calls.length, 0);
+  await cloud.sendTrialReminder(APP, sub(36), now);
+  assert.equal(calls.length, 1);
+});
+
+test("o pedido para a IA leva a linha inteira", () => {
+  assert.ok(installPrompt(cloudSnippet(KEY)).includes(cloudSnippet(KEY)));
 });
 
 test("o IP nunca vai para o banco", async () => {

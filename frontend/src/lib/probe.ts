@@ -2,11 +2,12 @@ import { STILLWORKS_URL } from "@/lib/founding";
 
 /**
  * O script open source (pasta probe/ do repositório stillworks): a pessoa cola uma linha no app e abre com ?pearcrow.
- * A tag e o hash andam juntos: ao publicar uma versão nova, troque os dois (o README do script traz o hash).
+ * O commit (ou a tag) e o hash andam juntos: ao publicar uma versão nova, troque os dois.
  */
-export const PROBE_TAG = "probe-v0.2.1";
-const PROBE_INTEGRITY = "sha384-OwhiLKgA2TkugR8wvtpxKuzRsSwDVMjGWDFkuBrbEq2XCV7ioCKz10nFKIP/5Ai/";
-export const PROBE_SNIPPET = `<script src="https://cdn.jsdelivr.net/gh/valmirjunior2109-spec/stillworks@${PROBE_TAG}/probe/pearcrow.js"
+/** A versão 0.3.1, pelo commit: a tag dela ainda não existe no stillworks. */
+const PROBE_REF = "8bdda356e6fffd60d3ce7f28b95846b6d533f816";
+const PROBE_INTEGRITY = "sha384-gcOM/k3EjFbkA1wK7ZP5psHe7gr4OunWUcm4tZ2ksP2EdRRrJCUBbtzCit5IGzc7";
+export const PROBE_SNIPPET = `<script src="https://cdn.jsdelivr.net/gh/valmirjunior2109-spec/stillworks@${PROBE_REF}/probe/pearcrow.js"
         integrity="${PROBE_INTEGRITY}"
         crossorigin="anonymous"></script>`;
 export const PROBE_URL = `${STILLWORKS_URL}/tree/main/probe#readme`;

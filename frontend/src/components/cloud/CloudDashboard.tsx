@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { CopyButton } from "@/components/check/CopyButton";
 import { Button } from "@/components/ui/Button";
 import { CLOUD_COPY } from "@/content/cloud";
-import { CLOUD_MONTH_LIMIT, cloudReport, cloudSnippet, issueShareUrl, issueWhere, SOFT_CAUSES, type CloudApp, type CloudIssue } from "@/lib/cloud";
+import { CLOUD_MONTH_LIMIT, cloudReport, cloudSnippet, installPrompt, issueShareUrl, issueWhere, SOFT_CAUSES, type CloudApp, type CloudIssue } from "@/lib/cloud";
 import { INTL_LOCALE } from "@/lib/i18n";
 import { PROBE_AREAS, PROBE_AREAS_PT, PROBE_CAUSES, PROBE_CAUSES_PT } from "@/lib/probe";
 
@@ -119,7 +119,10 @@ function Install({ app }: { app: CloudApp }) {
       <pre tabIndex={0} aria-label={t.again} className="mt-4 overflow-x-auto rounded-lg border border-line-strong bg-card p-4 font-mono text-[13px] text-ink">
         <code>{snippet}</code>
       </pre>
-      <CopyButton text={snippet} label={t.copy} copiedLabel={t.copied} failedLabel={t.failed} variant="primary" className="mt-4" />
+      <div className="mt-4 flex flex-wrap gap-3">
+        <CopyButton text={installPrompt(snippet)} label={t.ai} copiedLabel={t.copied} failedLabel={t.failed} variant="primary" />
+        <CopyButton text={snippet} label={t.copy} copiedLabel={t.copied} failedLabel={t.failed} />
+      </div>
       <p className="mt-4 text-sm text-muted">{t.csp}</p>
     </>
   );

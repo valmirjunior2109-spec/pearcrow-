@@ -12,6 +12,8 @@ export const CLOUD_PRODUCT = "pearcrow_cloud";
 export const CLOUD_PATH = "/cloud";
 /** Em centavos de dólar. O texto na tela é PRO_PRICE (lib/founding.ts): mude os dois juntos. */
 export const CLOUD_PRICE_CENTS = 1900;
+/** Os dias grátis da primeira assinatura de um app, com cartão. Os textos e os termos leem daqui. */
+export const CLOUD_TRIAL_DAYS = 7;
 export const CLOUD_MONTH_LIMIT = 50_000;
 export const CLOUD_ISSUE_LIMIT = 500;
 export const CLOUD_KEY_RE = /^pk_[a-z0-9]{24}$/;
@@ -19,6 +21,20 @@ export const CLOUD_KEY_RE = /^pk_[a-z0-9]{24}$/;
 /** A linha que o assinante cola. O arquivo é o mesmo do repositório, servido por nós para as correções chegarem sozinhas. */
 export function cloudSnippet(key: string): string {
   return `<script src="${SITE_URL}/cloud.js" data-key="${key}" crossorigin="anonymous"></script>`;
+}
+
+/** O pedido pronto para o agente de IA da pessoa (Lovable, Cursor, Claude Code…) instalar a linha. Sempre em inglês, como os relatórios. */
+export function installPrompt(snippet: string): string {
+  return `Add this script to my app, exactly as it is, as the first <script> inside the page's <head>, so it loads before everything else:
+
+${snippet}
+
+- Plain HTML, Vite, Lovable or Bolt: in index.html, right after <head>.
+- Next.js (App Router): in app/layout.tsx, as a plain <script> inside <head> in the root layout. In JSX, write crossOrigin instead of crossorigin.
+- If another Pearcrow script is already there, replace it.
+- If the app sets a Content Security Policy, allow the script's domain in script-src${snippet.includes("data-key") ? " and connect-src" : ""}.
+
+Change nothing else. When you're done, tell me to publish the app and open it once with ?pearcrow at the end of the address.`;
 }
 
 export type Cause = SharedProblem["cause"];

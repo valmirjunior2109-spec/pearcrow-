@@ -13,7 +13,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
  * A home nos dois idiomas: a estrutura é a mesma, os textos vêm de content/home.tsx.
- * A história, na ordem (2026-12-31): o script e o painel; como instalar; o post para pedir ajuda; grátis e Cloud;
+ * A história, na ordem (2027-01-01): o cliente que não conseguiu pagar e o Cloud; o script grátis; como instalar; o post para pedir ajuda; grátis e Cloud;
  * o teste por URL para quem não quer instalar; dúvidas. As âncoras #how-it-works, #pricing, #start e #faq continuam
  * existindo: o cabeçalho e links antigos apontam para elas.
  */
@@ -100,15 +100,29 @@ export function HomePage({ locale }: { locale: Locale }) {
             <span className="hero-mark">{t.hero.h1Mark}</span>
             {after}
           </h1>
-          <p className="mb-8 mt-5 max-w-xl text-lg text-muted">{t.hero.sub}</p>
-          <div id="install" className="scroll-mt-28">
-            <InstallSnippet place="hero" locale={locale} />
+          <p className="mt-5 max-w-xl text-lg text-muted">{t.hero.sub}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link href={localePath(locale, CLOUD_PATH)} data-cta="hero_cloud" className={buttonClasses("primary", "lg", "w-full sm:w-auto")}>
+              {t.hero.cloud}
+            </Link>
+            <p className="text-[15px] text-muted">{t.hero.cloudNote}</p>
           </div>
-          <a href={`#${PRICING_ANCHOR}`} data-cta="hero_cloud" className="mt-2 inline-flex min-h-11 items-center font-semibold">
-            {t.hero.cloud}
+          <a href="#install" data-cta="hero_script" className="mt-3 inline-flex min-h-11 items-center font-semibold">
+            {t.hero.free}
           </a>
         </div>
         <PanelExample locale={locale} />
+        </div>
+      </section>
+
+      {/* ---------- o começo grátis: o script na própria tela ---------- */}
+      <section id="install" aria-labelledby="install-heading" className="container-page scroll-mt-24 py-16 sm:py-20">
+        <div className="max-w-3xl">
+          <h2 id="install-heading" className={H2}>
+            {t.hero.freeTitle}
+          </h2>
+          <p className="mb-6 mt-4 text-lg text-muted">{t.hero.freeNote}</p>
+          <InstallSnippet place="hero" locale={locale} />
         </div>
       </section>
 
