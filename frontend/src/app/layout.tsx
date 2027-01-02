@@ -5,6 +5,7 @@ import { AnalyticsInit } from "@/components/AnalyticsInit";
 import { FeedbackWidget } from "@/components/feedback/FeedbackWidget";
 import { WaitlistFooter, WaitlistHeader } from "@/components/waitlist/WaitlistChrome";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { OWN_CLOUD_SCRIPT } from "@/lib/cloud";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { WAITLIST_TAGLINE } from "@/lib/waitlist";
 import "./globals.css";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // suppressHydrationWarning: o script do <head> muda data-theme e a classe "js" antes do React
     <html lang="en-US" className={`${inter.variable} ${geistMono.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: OWN_CLOUD_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>

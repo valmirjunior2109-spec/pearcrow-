@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Privacy policy", alternates: { canon
  */
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="December 31, 2026">
+    <LegalPage title="Privacy policy" updated="January 2, 2027">
       <p>
         {SITE_NAME} is built to need as little about you as possible. The free check needs no account, no email and no password. We never ask for your own
         password (a test account for the area behind your login is optional), and we never ask for your name, phone number or address. This page lists everything we do collect, and why.
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
           breaks.
         </li>
         <li>
-          <strong>Visitors of apps that use Pearcrow Cloud:</strong> the failures above, on behalf of the app&apos;s owner. We never store the visitor&apos;s IP address or browser: to count about how many people hit a problem, we
+          <strong>Visitors of apps that use Pearcrow Cloud, including this site:</strong> the failures above, on behalf of the app&apos;s owner. We never store the visitor&apos;s IP address or browser: to count about how many people hit a problem, we
           turn them into a one-way code that changes every day and is deleted after 30 days. Nothing is stored in the visitor&apos;s browser, and we don&apos;t record what they type or see. The filter works by patterns, so an
           app that puts personal data in its error messages could still send some; its owner can ask us to delete it.
         </li>
