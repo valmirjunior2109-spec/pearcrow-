@@ -13,7 +13,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
  * A home nos dois idiomas: a estrutura é a mesma, os textos vêm de content/home.tsx.
- * A história, na ordem (2027-01-01): o cliente que não conseguiu pagar e o Cloud; o script grátis; como instalar; o post para pedir ajuda; grátis e Cloud;
+ * A história, na ordem (2027-01-01): o cliente que não conseguiu pagar e o Cloud; o script grátis; como instalar; o que falta no Claude e no Sentry; grátis e Cloud;
  * o teste por URL para quem não quer instalar; dúvidas. As âncoras #how-it-works, #pricing, #start e #faq continuam
  * existindo: o cabeçalho e links antigos apontam para elas.
  */
@@ -146,24 +146,21 @@ export function HomePage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {/* ---------- 3. compartilhar para pedir ajuda ---------- */}
-      <section aria-labelledby="share-heading" className="container-page grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <h2 id="share-heading" className={H2}>
-            {t.share.title}
-          </h2>
-          <p className="mt-4 text-lg text-muted">{t.share.text}</p>
-          <Link href="/e?k=rate_limit&a=checkout&s=429&n=3" data-cta="home_share_example" className="mt-4 inline-flex min-h-11 items-center font-semibold">
-            {t.share.link}
-          </Link>
-        </div>
-        <blockquote aria-label={t.share.label} lang="en" className="grid gap-3 rounded-2xl border border-line-strong bg-card p-6 text-[17px]">
-          {t.share.post.map((line, index) => (
-            <p key={line} className={index === 1 ? "font-bold" : undefined}>
-              {line}
-            </p>
+      {/* ---------- 3. o que falta nas ferramentas que a pessoa já usa ---------- */}
+      <section aria-labelledby="compare-heading" className="container-page py-16 sm:py-24">
+        <h2 id="compare-heading" className={H2}>
+          {t.compare.title}
+        </h2>
+        <p className="mt-4 max-w-2xl text-lg text-muted">{t.compare.text}</p>
+        <ul className="mt-10 grid gap-8 md:grid-cols-3">
+          {t.compare.items.map(({ name, does, gap }) => (
+            <li key={name} className="border-t-2 border-line-strong pt-5">
+              <h3 className="text-xl font-bold">{name}</h3>
+              <p className="mt-2">{does}</p>
+              <p className="mt-2 text-muted">{gap}</p>
+            </li>
           ))}
-        </blockquote>
+        </ul>
       </section>
 
       {/* ---------- 4. grátis e Cloud ---------- */}
@@ -174,7 +171,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-muted">{t.plans.sub}</p>
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            <div className="flex flex-col rounded-2xl border-2 border-action bg-card p-6 sm:p-8">
+            <div className="flex flex-col rounded-2xl border border-line-strong bg-card p-6 sm:p-8">
               <h3 className="text-xl font-bold">{t.plans.free.name}</h3>
               <p className="mt-1 text-muted">{t.plans.free.tagline}</p>
               <p className="mt-5 text-4xl font-extrabold">{t.plans.free.price}</p>
@@ -187,12 +184,12 @@ export function HomePage({ locale }: { locale: Locale }) {
                 ))}
               </ul>
               <div className="mt-auto pt-8">
-                <a href="#install" data-cta="pricing_script" className={buttonClasses("primary", "lg", "w-full")}>
+                <a href="#install" data-cta="pricing_script" className={buttonClasses("secondary", "lg", "w-full")}>
                   {t.plans.free.cta}
                 </a>
               </div>
             </div>
-            <div className="flex flex-col rounded-2xl border border-line-strong bg-card p-6 sm:p-8">
+            <div className="flex flex-col rounded-2xl border-2 border-action bg-card p-6 sm:p-8">
               <h3 className="text-xl font-bold">{t.plans.cloud.name}</h3>
               <p className="mt-1 text-muted">{t.plans.cloud.tagline}</p>
               <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
@@ -208,7 +205,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                 ))}
               </ul>
               <div className="mt-auto pt-8 text-center">
-                <Link href={localePath(locale, CLOUD_PATH)} data-cta="pricing_cloud" className={buttonClasses("secondary", "lg", "w-full")}>
+                <Link href={localePath(locale, CLOUD_PATH)} data-cta="pricing_cloud" className={buttonClasses("primary", "lg", "w-full")}>
                   {t.plans.cloud.cta}
                 </Link>
                 <Link href={localePath(locale, `${CLOUD_PATH}/example`)} data-cta="pricing_cloud_example" className="mt-3 inline-flex min-h-11 items-center font-semibold">
