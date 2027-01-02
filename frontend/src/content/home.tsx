@@ -64,7 +64,7 @@ const en = {
   },
   faqTitle: "Questions",
   faq: [
-    { q: "Does it slow down my app or change anything for visitors?", a: "Visitors download one small file, about 12 KB compressed. They see no panel, and your app's requests work as before. With a key, it watches for failures; without one, it stops at once unless the address has ?pearcrow." },
+    { q: "Does it slow down my app or change anything for visitors?", a: "Visitors download one small file, under 20 KB compressed. They see no panel, and your app's requests work as before. With a key, it watches for failures; without one, it stops at once unless the address has ?pearcrow." },
     { q: "Does the script send my data anywhere?", a: "With a Cloud key, it sends failures to your dashboard: the error, the page, the request without parameters and the name of the last button clicked, never what people type. Without a key, it sends nothing. In both cases, keys, tokens, emails and address parameters are removed first. The filter works by patterns, so read a report before you post it in public." },
     { q: "Can someone else open the panel on my site?", a: "Yes, anyone can add ?pearcrow. They only see the errors of their own tab, the same ones their browser's developer tools already show." },
     { q: "What can't it see?", a: "The reason behind a plain 500 (that is in your server's logs), failures your server answers as a success, and whatever happens inside frames from other sites, such as the Stripe card field." },
@@ -131,7 +131,7 @@ const pt: HomeCopy = {
   },
   faqTitle: "Dúvidas",
   faq: [
-    { q: "Ele deixa meu app lento ou muda algo para os visitantes?", a: "Os visitantes baixam um arquivo pequeno, de cerca de 12 KB comprimido. Eles não veem painel nenhum, e as requisições do seu app funcionam como antes. Com uma chave, ele fica de olho nas falhas; sem chave, para na hora se o endereço não tiver ?pearcrow." },
+    { q: "Ele deixa meu app lento ou muda algo para os visitantes?", a: "Os visitantes baixam um arquivo pequeno, de menos de 20 KB comprimido. Eles não veem painel nenhum, e as requisições do seu app funcionam como antes. Com uma chave, ele fica de olho nas falhas; sem chave, para na hora se o endereço não tiver ?pearcrow." },
     { q: "O script envia meus dados para algum lugar?", a: "Com uma chave do Cloud, ele manda as falhas para o seu painel: o erro, a página, a requisição sem parâmetros e o nome do último botão clicado, nunca o que as pessoas digitam. Sem chave, não manda nada. Nos dois casos, chaves, tokens, e-mails e parâmetros do endereço são removidos antes. O filtro funciona por padrões, então leia o relatório antes de postar em público." },
     { q: "Outra pessoa pode abrir o painel no meu site?", a: "Sim, qualquer um pode colocar ?pearcrow. A pessoa só vê os erros da própria aba, os mesmos que as ferramentas de desenvolvedor do navegador já mostram." },
     { q: "O que ele não vê?", a: "O motivo por trás de um erro 500 (ele está nos logs do seu servidor), falhas que o seu servidor responde como sucesso e o que acontece dentro de quadros de outros sites, como o campo de cartão do Stripe." },
